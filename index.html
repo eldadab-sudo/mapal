@@ -344,6 +344,13 @@ button.chip{cursor:pointer}
 .tsCard.teacher{border-color:#1565c0}.tsCard.student{border-color:#2e7d32}.tsCard.board{border-color:#e65100;background:#fff8ec}
 .tsCard h3{margin-top:0}
 .tsStatus{font-weight:900;min-height:28px;color:#1b5e20;text-align:center}
+.tsAuthCard{max-width:560px;margin:18px auto;text-align:right}
+.tsAuthCard h3{text-align:center;font-size:26px}
+.tsAuthHint{text-align:center;font-weight:700;color:var(--muted);margin:0 0 6px}
+.tsAuthBtnWrap{text-align:center;margin:18px 0 4px}
+.tsAuthBtn{width:100%;min-height:60px;font-size:22px;border-radius:16px}
+.tsWelcome{font-size:22px;margin:10px auto}
+.tsAuthCard input.tsErr{border-color:#c62828;outline:3px solid #ffcdd2}
 .tsHello{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;font-size:21px;font-weight:900;margin:14px 0}
 .tsPoints{display:inline-block;background:#fde047;color:#422006;border-radius:999px;padding:6px 20px;font-weight:900}
 .tsPost{background:#fff;border:2px solid #f0c48c;border-radius:16px;padding:16px 18px;margin:14px 0;text-align:right}
@@ -550,25 +557,21 @@ button.cta{font:inherit;cursor:pointer}
 <button type="button" data-ts-role="teacher" aria-pressed="true">👩‍🏫 כניסת מורים</button>
 <button type="button" data-ts-role="student" aria-pressed="false">🎒 כניסת תלמידים</button>
 </div>
-<div class="tsGrid">
-<div class="tsCard" id="tsRegisterCard">
-<h3 id="tsRegisterTitle">הרשמת מורה</h3>
-<label for="tsRegName">שם מלא</label><input id="tsRegName" autocomplete="name" placeholder="לדוגמה: דנה לוי">
-<label for="tsRegUser">שם משתמש</label><input id="tsRegUser" autocomplete="username" placeholder="לדוגמה: dana.teacher">
-<label for="tsRegPass">סיסמה</label><input id="tsRegPass" type="password" autocomplete="new-password" placeholder="סיסמה ייעודית למפ״ל">
-<p><button class="btn" type="button" id="tsRegister">נרשמים ומתחילים</button></p>
+<div class="tsCard tsAuthCard" id="tsAuthCard">
+<h3 id="tsAuthTitle">כניסת מורה</h3>
+<p class="tsAuthHint" id="tsAuthHint">שם משתמש וסיסמה, ולחיצה אחת. משתמש חדש נרשם אוטומטית באותה לחיצה.</p>
+<div id="tsNameWrap" hidden>
+<label for="tsAuthName">שם מלא</label><input id="tsAuthName" autocomplete="name" placeholder="לדוגמה: דנה לוי">
 </div>
-<div class="tsCard" id="tsLoginCard">
-<h3 id="tsLoginTitle">כניסת מורה</h3>
-<label for="tsLoginUser">שם משתמש</label><input id="tsLoginUser" autocomplete="username" placeholder="שם המשתמש מההרשמה">
-<label for="tsLoginPass">סיסמה</label><input id="tsLoginPass" type="password" autocomplete="current-password" placeholder="הסיסמה שלכם">
-<p><button class="btn" type="button" id="tsLogin">נכנסים</button></p>
-</div>
+<label for="tsAuthUser">שם משתמש</label><input id="tsAuthUser" autocomplete="username" placeholder="לדוגמה: dana.teacher">
+<label for="tsAuthPass">סיסמה</label><input id="tsAuthPass" type="password" autocomplete="current-password" placeholder="סיסמה ייעודית למפ״ל">
+<p class="tsAuthBtnWrap"><button class="btn tsAuthBtn" type="button" id="tsAuthGo">נכנסים</button></p>
 </div>
 <p class="tsStatus" id="tsAuthStatus" aria-live="polite"></p>
 </div>
 
 <div id="tsApp" hidden>
+<p class="tsStatus tsWelcome" id="tsWelcome" aria-live="polite"></p>
 <div class="tsHello"><span id="tsHello"></span><span class="tsPoints" id="tsPointsBadge"></span><button class="btn ghost" type="button" id="tsLogout">יציאה</button></div>
 
 <div class="tsCard teacher" id="tsTeacherPanel" hidden>
@@ -1356,34 +1359,36 @@ function safeLink(l){ l=String(l||"").trim(); return /^https?:\/\//i.test(l)?l:"
 
 function setRole(r){ tsRole=r;
  document.querySelectorAll("[data-ts-role]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-ts-role")===r?"true":"false"); });
- $("tsRegisterTitle").textContent = r==="teacher"?"הרשמת מורה":"הרשמת תלמיד";
- $("tsLoginTitle").textContent = r==="teacher"?"כניסת מורה":"כניסת תלמיד";
+ $("tsAuthTitle").textContent = r==="teacher"?"כניסת מורה":"כניסת תלמיד";
 }
 document.querySelectorAll("[data-ts-role]").forEach(function(b){ b.onclick=function(){ setRole(b.getAttribute("data-ts-role")); }; });
 
-$("tsRegister").onclick=function(){
- var name=$("tsRegName").value.trim(), user=$("tsRegUser").value.trim().toLowerCase(), pass=$("tsRegPass").value;
- if(!name||!user||pass.length<4){ $("tsAuthStatus").textContent="ממלאים שם, שם משתמש וסיסמה של 4 תווים ומעלה, ומתחילים."; return; }
- if(accounts.users.some(function(u){return u.username===user;})){ $("tsAuthStatus").textContent="שם המשתמש הזה כבר רשום במכשיר. בוחרים שם נוסף או נכנסים איתו."; return; }
+function tsFindUser(user){ return accounts.users.filter(function(x){return x.username===user;})[0]||null; }
+function tsAuthFail(msg,field){ $("tsAuthStatus").textContent=msg; if(field){ field.classList.add("tsErr"); field.focus(); setTimeout(function(){field.classList.remove("tsErr");},2500); } }
+function tsEnter(u,welcome){ session={username:u.username}; store(SES_KEY,session); $("tsAuthPass").value=""; $("tsAuthStatus").textContent=""; renderApp(); var w=$("tsWelcome"); if(w) w.textContent=welcome; var app=$("tsApp"); if(app&&app.scrollIntoView) app.scrollIntoView({behavior:"smooth",block:"start"}); }
+function tsCheckNew(){ var user=$("tsAuthUser").value.trim().toLowerCase(); var isNew=user&&!tsFindUser(user); $("tsNameWrap").hidden=!isNew; if(isNew) $("tsAuthHint").textContent="משתמש חדש במכשיר הזה: מוסיפים שם מלא, ולחיצה אחת רושמת ומכניסה."; else $("tsAuthHint").textContent="שם משתמש וסיסמה, ולחיצה אחת. משתמש חדש נרשם אוטומטית באותה לחיצה."; return isNew; }
+$("tsAuthUser").addEventListener("input",tsCheckNew);
+$("tsAuthUser").addEventListener("blur",tsCheckNew);
+function tsAuthGo(){
+ var user=$("tsAuthUser").value.trim().toLowerCase(), pass=$("tsAuthPass").value, name=$("tsAuthName").value.trim();
+ if(!user){ tsAuthFail("ממלאים שם משתמש, ולחיצה אחת מכניסה.",$("tsAuthUser")); return; }
+ if(pass.length<4){ tsAuthFail("הסיסמה היא 4 תווים ומעלה.",$("tsAuthPass")); return; }
+ var u=tsFindUser(user);
+ if(u){
+   if(u.passHash!==hashPass(pass,u.salt)){ tsAuthFail("הסיסמה לשם המשתמש הזה דורשת בדיקה נוספת. מנסים שוב את הסיסמה מהכניסה הקודמת במכשיר הזה.",$("tsAuthPass")); return; }
+   if(u.role!==tsRole) setRole(u.role);
+   tsEnter(u,"ברוך שובך, "+u.display+"!");
+   return;
+ }
+ if(!name){ $("tsNameWrap").hidden=false; tsAuthFail("משתמש חדש: מוסיפים שם מלא, ולחיצה נוספת רושמת ומכניסה מיד.",$("tsAuthName")); return; }
  var salt=uid("s");
- accounts.users.push({username:user,display:name,role:tsRole,salt:salt,passHash:hashPass(pass,salt),created:Date.now()});
- store(ACC_KEY,accounts);
- session={username:user}; store(SES_KEY,session);
- $("tsRegPass").value="";
- $("tsAuthStatus").textContent="ברוכים הבאים, "+name+"! ההרשמה הושלמה.";
- renderApp();
-};
-$("tsLogin").onclick=function(){
- var user=$("tsLoginUser").value.trim().toLowerCase(), pass=$("tsLoginPass").value;
- var u=accounts.users.filter(function(x){return x.username===user;})[0];
- if(!u||u.passHash!==hashPass(pass,u.salt)){ $("tsAuthStatus").textContent="הפרטים דורשים בדיקה נוספת: שם המשתמש והסיסמה מההרשמה במכשיר הזה פותחים את הדלת."; return; }
- if(u.role!==tsRole){ setRole(u.role); }
- session={username:user}; store(SES_KEY,session);
- $("tsLoginPass").value="";
- $("tsAuthStatus").textContent="שלום שוב, "+u.display+"!";
- renderApp();
-};
-$("tsLogout").onclick=function(){ session=null; store(SES_KEY,null); tsClassId=null; renderApp(); $("tsAuthStatus").textContent="התנתקתם בהצלחה. להתראות בקרוב!"; };
+ u={username:user,display:name,role:tsRole,salt:salt,passHash:hashPass(pass,salt),created:Date.now()};
+ accounts.users.push(u); store(ACC_KEY,accounts);
+ tsEnter(u,"ברוך הבא, "+name+"! נרשמת ונכנסת בלחיצה אחת.");
+}
+$("tsAuthGo").onclick=tsAuthGo;
+["tsAuthName","tsAuthUser","tsAuthPass"].forEach(function(id){ $(id).addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); tsAuthGo(); } }); });
+$("tsLogout").onclick=function(){ session=null; store(SES_KEY,null); tsClassId=null; var w=$("tsWelcome"); if(w) w.textContent=""; renderApp(); $("tsAuthStatus").textContent="התנתקתם בהצלחה. להתראות בקרוב!"; };
 
 var gradeSel=$("tsClassGrade");
 GRADE_NAMES.forEach(function(n,i){ var o=document.createElement("option"); o.value=i+1; o.textContent="כיתה "+n; gradeSel.appendChild(o); });
