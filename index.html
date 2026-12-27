@@ -497,20 +497,25 @@ button.cta{font:inherit;cursor:pointer}
 .subjectMenu button[aria-selected="true"]{background:var(--c,#1565c0);color:#fff;outline:4px solid #14213d;outline-offset:2px}
 /* חלון חיפוש */
 .searchBox{max-width:760px;margin:6px auto 22px;text-align:center}
-.searchBox h3{font-size:clamp(24px,5vw,34px);font-weight:900;margin:0 0 6px;color:#0d47a1}
-.searchBox p{margin:0 auto 14px;color:var(--muted);font-weight:700}
+.searchBox h3{font-size:clamp(26px,6vw,34px);font-weight:900;margin:0 0 4px;color:#0d47a1;line-height:1.2}
+.searchBox p{margin:0 auto 12px;color:var(--muted);font-weight:700;line-height:1.4}
 .searchRow{display:flex;gap:10px;justify-content:center;align-items:stretch;max-width:640px;margin:0 auto}
 .searchRow input{flex:1;text-align:center;font-size:19px;border:3px solid #1565c0;border-radius:999px;padding:14px 20px;min-height:58px}
 .searchRow button{flex:0 0 auto;border:0;border-radius:999px;background:#1565c0;color:#fff;font-weight:900;font-size:18px;padding:0 26px;min-height:58px}
-#searchStatus{font-weight:900;text-align:center;min-height:28px;margin:12px auto 0;color:#0d47a1}
+#searchStatus{font-weight:900;text-align:center;margin:10px auto 0;color:#0d47a1;line-height:1.4}
+#searchStatus:empty{margin:0}
 /* חיפוש מהיר: לחיצה על השדה פותחת תפריט עם כל המקצועות לפי חטיבה */
-.searchMenu{margin:12px auto 0;max-width:640px;max-height:min(420px,55vh);overflow-y:auto;overscroll-behavior:contain;border:3px solid #1565c0;border-radius:20px;background:#fff;padding:10px;display:grid;grid-template-columns:1fr;gap:10px;box-shadow:0 14px 34px rgba(20,33,61,.18);text-align:center}
+.searchMenu{margin:10px auto 0;max-width:640px;max-height:min(460px,60dvh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:3px solid #1565c0;border-radius:20px;background:#fff;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;box-shadow:0 14px 34px rgba(20,33,61,.18);text-align:center;scrollbar-width:thin}
 .searchMenu[hidden]{display:none!important}
-.searchMenuGroup{position:sticky;top:-10px;z-index:1;margin:2px 0 0;padding:10px 12px;border-radius:14px;background:#e3f2fd;color:#0d47a1;font-size:18px;font-weight:900;line-height:1.3}
-.searchMenu button{width:100%;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 18px;border-radius:999px;border:3px solid var(--c,#1565c0);background:color-mix(in srgb,var(--c,#1565c0) 12%,#fff);color:var(--ink);font-size:18px;font-weight:900;line-height:1.3;cursor:pointer}
-.searchMenu button small{display:block;font-weight:700;color:var(--muted);font-size:15px}
-.searchMenuEmpty{margin:0;padding:16px;font-weight:800;color:var(--muted);line-height:1.5}
-@media(max-width:640px){.searchRow{flex-direction:column}.searchRow button{min-height:54px}}
+.searchMenuBar{grid-column:1/-1;position:sticky;top:-12px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px -2px 0;padding:6px 2px 6px 8px;background:#fff;color:#0d47a1;font-size:18px;font-weight:900;line-height:1.3}
+.searchMenu .searchMenuBar button{flex:0 0 42px;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:3px solid #1565c0;background:#e3f2fd;color:#0d47a1;font-size:18px;font-weight:900;line-height:1}
+.searchMenuGroup{grid-column:1/-1;position:sticky;top:42px;z-index:2;margin:4px 0 0;padding:9px 12px;border-radius:14px;background:#0d47a1;color:#fff;font-size:18px;font-weight:900;line-height:1.3;box-shadow:0 4px 10px rgba(20,33,61,.18)}
+.searchMenu button{width:100%;min-height:62px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 10px;border-radius:18px;border:3px solid var(--c,#1565c0);background:color-mix(in srgb,var(--c,#1565c0) 12%,#fff);color:var(--ink);font-size:17px;font-weight:900;line-height:1.25;cursor:pointer}
+.searchMenu button.subjectBtn{height:94px;font-size:16.5px}
+.searchMenu button.topicBtn{grid-column:1/-1;min-height:62px;height:auto;border-radius:18px;padding:8px 16px}
+.searchMenu button small{display:block;font-weight:700;color:var(--muted);font-size:13.5px;line-height:1.3;margin-top:2px}
+.searchMenuEmpty{grid-column:1/-1;margin:0;padding:16px;font-weight:800;color:var(--muted);line-height:1.5}
+@media(max-width:640px){.searchBox{display:flex;flex-direction:column}.searchRow{display:contents}.searchBox h3{order:0}.searchBox>p{order:1}#searchInput{order:2;width:100%}.searchMenu{order:3;width:100%}.searchRow button{order:4;min-height:54px;margin-top:10px}#searchStatus{order:5}}
 /* תיקון 27.12 ב׳: מעבר צעד נפתח מהכותרת גם בטלפון אמיתי.
    בלי scroll anchoring שמזיז את הדף אחרי הגלילה, ריפוד עליון בתוך המדור
    כך שהכותרת בתוך תיבת המדור, ומרווח גלילה אחד בלבד. */
@@ -537,8 +542,8 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 
 <section id="start" aria-label="בחירת למידה בחמישה צעדים">
 <div class="searchBox" id="searchBox">
-<h3>🔎 חיפוש מהיר של מקצוע או נושא</h3>
-<p>לוחצים על שדה החיפוש ונפתח תפריט עם כל המקצועות לפי חטיבה. אפשר גם לכתוב שם מקצוע או נושא, למשל התפלגות נורמלית, והתפריט מסתנן מיד.</p>
+<h3>🔎 חיפוש מהיר</h3>
+<p>בוחרים מקצוע מהתפריט, או כותבים נושא.</p>
 <div class="searchRow"><input id="searchInput" type="search" placeholder="חפשו מקצוע או נושא…" aria-label="חיפוש מקצוע או נושא. לחיצה פותחת תפריט עם כל המקצועות" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchMenu" autocomplete="off"><button type="button" id="searchGo">מחפשים</button></div>
 <div class="searchMenu" id="searchMenu" role="listbox" aria-label="תפריט מקצועות ונושאים" hidden></div>
 <p id="searchStatus" aria-live="polite"></p>
@@ -1630,26 +1635,36 @@ renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); rende
  function subjectButton(r){
   var b=document.createElement("button"); b.type="button"; b.setAttribute("role","option");
   b.style.setProperty("--c",r.color||"#1565c0");
-  b.innerHTML=esc((r.icon||"📚")+" "+r.subjectName)+"<small>"+esc(r.divisionName)+" · "+esc(gradeRange(r))+"</small>";
+  b.className="subjectBtn";
+  b.innerHTML=esc((r.icon||"📚")+" "+r.subjectName)+"<small>"+esc(gradeRange(r))+"</small>";
   b.onclick=function(){ goSubject(r); };
   menu.appendChild(b);
  }
  function topicButton(r){
   var b=document.createElement("button"); b.type="button"; b.setAttribute("role","option");
+  b.className="topicBtn";
   b.style.setProperty("--c",r.color||"#1565c0");
   b.innerHTML=esc(r.topicName)+"<small>"+esc(r.subjectName)+" · "+esc(r.divisionName)+" · כיתה "+GRADE_NAMES[r.grade-1]+"</small>";
   b.onclick=function(){ go(r); };
   menu.appendChild(b);
  }
+ function menuBar(){
+  var bar=document.createElement("div"); bar.className="searchMenuBar";
+  var t=document.createElement("span"); t.textContent="בוחרים מקצוע או נושא";
+  var x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.setAttribute("aria-label","סגירת תפריט המקצועות");
+  x.onclick=function(){ closeMenu(); inp.blur(); };
+  bar.appendChild(t); bar.appendChild(x); menu.appendChild(bar);
+ }
  function renderMenu(){
   var q=norm(inp.value);
   menu.innerHTML="";
+  menuBar();
   if(!q){
    DIVISIONS.forEach(function(div,di){
     groupTitle(div.icon+" "+div.name);
     SUBJECTS.filter(function(r){ return r.division===di; }).forEach(subjectButton);
    });
-   st.textContent="כל המקצועות לפי חטיבה. בוחרים מקצוע מהתפריט, או כותבים שם נושא לסינון.";
+   st.textContent="";
    return;
   }
   var subs=SUBJECTS.filter(function(r){ return norm(r.subjectName).indexOf(q)>=0; });
@@ -1676,17 +1691,38 @@ renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); rende
    groupTitle("נושאים");
    topics.forEach(topicButton);
   }
-  st.textContent="נמצאו "+subs.length+" מקצועות ו־"+topics.length+" נושאים. לוחצים על מקצוע לבחירת נושא, או על נושא לפתיחת ההסבר.";
+  st.textContent="נמצאו "+subs.length+" מקצועות ו־"+topics.length+" נושאים.";
  }
- function openMenu(){ renderMenu(); menu.hidden=false; inp.setAttribute("aria-expanded","true"); }
- inp.addEventListener("focus",openMenu);
- inp.addEventListener("click",openMenu);
- inp.addEventListener("input",openMenu);
+ function fitMenu(){
+  if(menu.hidden) return;
+  var vv=window.visualViewport, vh=vv?vv.height:window.innerHeight;
+  var top=menu.getBoundingClientRect().top-(vv?vv.offsetTop:0);
+  var avail=Math.floor(vh-top-12);
+  menu.style.maxHeight=Math.max(190,Math.min(460,avail))+"px";
+ }
+ function scrollSearchToTop(){
+  var box=document.getElementById("searchBox");
+  var y=box.getBoundingClientRect().top+window.scrollY-8;
+  try{ window.scrollTo({top:y,behavior:"instant"}); }catch(e){ window.scrollTo(0,y); }
+ }
+ function openMenu(fromTap){
+  var wasHidden=menu.hidden;
+  renderMenu(); menu.hidden=false; inp.setAttribute("aria-expanded","true");
+  if(fromTap&&wasHidden){
+   scrollSearchToTop(); fitMenu();
+   setTimeout(function(){ scrollSearchToTop(); fitMenu(); },320);
+  } else fitMenu();
+ }
+ inp.addEventListener("focus",function(){ openMenu(true); });
+ inp.addEventListener("click",function(){ openMenu(true); });
+ inp.addEventListener("input",function(){ openMenu(false); });
+ if(window.visualViewport) window.visualViewport.addEventListener("resize",fitMenu);
+ window.addEventListener("resize",fitMenu);
  inp.addEventListener("keydown",function(e){
-  if(e.key==="Enter"){ e.preventDefault(); openMenu(); var first=menu.querySelector("button"); if(first) first.focus({preventScroll:true}); }
+  if(e.key==="Enter"){ e.preventDefault(); openMenu(false); var first=menu.querySelector("button.subjectBtn,button.topicBtn"); if(first) first.focus({preventScroll:true}); }
   if(e.key==="Escape"){ closeMenu(); }
  });
- document.getElementById("searchGo").onclick=function(){ openMenu(); };
+ document.getElementById("searchGo").onclick=function(){ openMenu(true); };
  document.addEventListener("click",function(e){
   if(!document.getElementById("searchBox").contains(e.target)) closeMenu();
  });
