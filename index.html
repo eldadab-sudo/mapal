@@ -498,7 +498,7 @@ button.cta{font:inherit;cursor:pointer}
 <div class="brandSub">מורה פרטי לתלמיד</div><div class="brandSlogan" style="font-size:clamp(20px,5vw,30px);font-weight:900;color:#ffd54f;margin-top:8px;text-align:center">המורה המאמן שלך</div>
 <h1 style="text-align:center">לומדים מכל מקום,<br><span class="hl">בקלות, בכיף ובמקצועיות</span></h1>
 <p class="lead">בוחרים חטיבה, כיתה ומקצוע לפי תוכניות משרד החינוך. מקבלים הסבר ברור, תרגול עם פתרונות, ורמה שמתאימה את עצמה לתשובות.</p>
-<a class="cta" href="#start">מתחילים ללמוד</a>
+<a class="cta" href="#start">לבחירת חטיבה, כיתה ומקצוע</a>
 <div class="shareBar" data-share><b>משתפים את מפ״ל:</b></div>
 </div>
 
@@ -536,8 +536,6 @@ button.cta{font:inherit;cursor:pointer}
 </div>
 </div>
 <div id="flowSummary" aria-live="polite">צעד 1 מתוך 5: בוחרים חטיבה כדי להמשיך.</div>
-<p style="text-align:center"><button class="btn" id="startLearn" type="button" hidden style="font-size:21px;padding:16px 36px;border-radius:999px">מתחילים ללמוד עם מפ״ל</button></p>
-<div class="shareBar" data-share data-print="schoolPanel"><b>משתפים ומדפיסים את השיעור:</b></div>
 <div class="panel" id="schoolPanel" aria-live="polite" hidden><p><b>מסיימים את חמשת צעדי הבחירה למעלה, וההסבר מופיע כאן:</b> קודם הסבר קצר, ורק אחריו תרגול עם פתרונות.</p></div>
 <section id="exam" aria-labelledby="exam-h" hidden>
 <h2 id="exam-h">מבחן לדוגמה עם פתרונות</h2>
@@ -795,7 +793,7 @@ function renderSubjects(){
       state.subject=null; renderLearn();
       document.getElementById("gradeTitle").textContent="צעד 2 · "+DIVISIONS[subjectDivision].name+" · באיזו כיתה לומדים?";
       renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); renderSubjects(); clearLesson();
-      bubble("בוחרים כיתה בצעד 2, אחר כך מקצוע, נושא ורמה, ורק אז מתחילים ללמוד "+s.name+".");
+      bubble("בוחרים כיתה בצעד 2, אחר כך מקצוע, נושא ורמה, ורק אז נפתח ההסבר של "+s.name+".");
       goFlowStep();
     };
     d.appendChild(b); g.appendChild(d);
@@ -1076,13 +1074,12 @@ DIVISIONS=[{name:"יסודי",icon:"🎒",from:1,to:6},{name:"חטיבת בינ�
 var selDivision=0;
 var chosen={division:false,grade:false,subject:false,topic:false,level:false};
 function flowComplete(){ return chosen.division&&chosen.grade&&chosen.subject&&chosen.topic&&chosen.level; }
-function flowStepEl(){ if(!chosen.division) return document.getElementById("divisionGrid"); if(!chosen.grade) return document.getElementById("gradeWrap"); if(!chosen.subject) return document.getElementById("subjectWrap"); if(!chosen.topic) return document.getElementById("topicWrap"); if(!chosen.level) return document.getElementById("levelWrap"); return document.getElementById("startLearn"); }
+function flowStepEl(){ if(!chosen.division) return document.getElementById("divisionGrid"); if(!chosen.grade) return document.getElementById("gradeWrap"); if(!chosen.subject) return document.getElementById("subjectWrap"); if(!chosen.topic) return document.getElementById("topicWrap"); if(!chosen.level) return document.getElementById("levelWrap"); return document.getElementById("schoolPanel"); }
 function updateFlow(){
  document.getElementById("gradeWrap").hidden=!chosen.division;
  document.getElementById("subjectWrap").hidden=!chosen.grade;
  document.getElementById("topicWrap").hidden=!chosen.subject;
  document.getElementById("levelWrap").hidden=!chosen.topic;
- document.getElementById("startLearn").hidden=!flowComplete();
  if(!flowComplete()) document.getElementById("schoolPanel").hidden=true;
  var parts=[];
  if(chosen.division) parts.push(DIVISIONS[selDivision].name);
@@ -1090,7 +1087,7 @@ function updateFlow(){
  if(chosen.subject){ var subj=subjectsFor(sel.grade)[sel.subject]; if(subj) parts.push(subj.name); }
  if(chosen.topic){ var subj2=subjectsFor(sel.grade)[sel.subject]; if(subj2&&subj2.topics[sel.topic]) parts.push(subj2.topics[sel.topic]); }
  if(chosen.level) parts.push("רמה "+LEVELS[sel.level]);
- var next=!chosen.division?"צעד 1 מתוך 5: בוחרים חטיבה כדי להמשיך.":!chosen.grade?"צעד 2 מתוך 5: בוחרים כיתה כדי להמשיך.":!chosen.subject?"צעד 3 מתוך 5: בוחרים מקצוע כדי להמשיך.":!chosen.topic?"צעד 4 מתוך 5: בוחרים נושא כדי להמשיך.":!chosen.level?"צעד 5 מתוך 5: בוחרים רמה כדי להמשיך.":"הבחירה הושלמה. לוחצים מתחילים ללמוד עם מפ״ל ומגיעים להסבר.";
+ var next=!chosen.division?"צעד 1 מתוך 5: בוחרים חטיבה כדי להמשיך.":!chosen.grade?"צעד 2 מתוך 5: בוחרים כיתה כדי להמשיך.":!chosen.subject?"צעד 3 מתוך 5: בוחרים מקצוע כדי להמשיך.":!chosen.topic?"צעד 4 מתוך 5: בוחרים נושא כדי להמשיך.":!chosen.level?"צעד 5 מתוך 5: בוחרים רמה כדי להמשיך.":"הבחירה הושלמה. ההסבר מופיע כאן למטה.";
  document.getElementById("flowSummary").textContent=(parts.length?"נבחר עד כה: "+parts.join(" · ")+". ":"")+next;
 }
 function goFlowStep(){ updateFlow(); var el=flowStepEl(); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.style.outline="4px solid #ffb300"; el.style.borderRadius="20px"; setTimeout(function(){el.style.outline="";},1400); } }
@@ -1154,7 +1151,7 @@ document.querySelectorAll("#levelGrid .level").forEach(function(b){
  b.onclick=function(){ if(!chosen.topic){ bubble("קודם בוחרים חטיבה, כיתה, מקצוע ונושא לפי הצעדים."); goFlowStep(); return; }
    sel.level=+b.getAttribute("data-level"); chosen.level=true;
    document.querySelectorAll("#levelGrid .level").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
-   clearLesson(); bubble("רמה "+LEVELS[sel.level]+" נבחרה. הבחירה הושלמה, לוחצים מתחילים ללמוד עם מפ״ל."); goFlowStep(); };
+   bubble("רמה "+LEVELS[sel.level]+" נבחרה. הבחירה הושלמה, וההסבר מופיע כאן למטה."); renderLesson(true); };
 });
 function mathQuestions(g,level){
  var qs=[],seed=g*10+level;
@@ -1251,7 +1248,6 @@ function renderLesson(scroll){
  document.getElementById("examSubject").textContent=s.name+" · כיתה "+GRADE_NAMES[sel.grade-1]+" · "+s.topics[sel.topic]+" · רמה "+LEVELS[sel.level];document.getElementById("exam").hidden=false;
  document.documentElement.style.setProperty("--subj", s.c||"#1565c0");
  var html="<h3>"+esc(s.icon||"📚")+" "+esc(s.name)+" · כיתה "+GRADE_NAMES[sel.grade-1]+" · רמה "+LEVELS[sel.level]+"</h3>";
- html+="<div class='adapt'><b>הצעד הבא ב"+esc(s.name)+":</b> "+esc(nextStepText({grade:sel.grade,subject:s.name,level:sel.level}))+"</div>";
  currentCtx={grade:sel.grade,subject:s.name,level:sel.level}; var _ps=document.getElementById("planSubject"); if(_ps){ for(var _i=0;_i<_ps.options.length;_i++){ if(_ps.options[_i].value===s.name){ _ps.selectedIndex=_i; break; } } }
  var lvlNote={1:"ברמה הבסיסית מתחילים לאט: הסבר פשוט, דוגמה אחת ברורה, ושאלות חימום שנותנות ביטחון.",
   2:"ברמה הבינונית לומדים בקצב הכיתה: הסבר מלא, תרגול מגוון ופתרון מנומק לכל שאלה.",
@@ -1271,13 +1267,13 @@ function renderLesson(scroll){
   if(qs.length){ var exq=qs[0]; html+="<div class='adapt'><b>דוגמה פתורה בנושא "+esc(s.topics[sel.topic])+":</b><br>"+esc(exq.q)+"<br><b>התשובה:</b> "+esc(exq.opts[exq.a])+". "+esc(exq.why)+"</div>"; }
   html+="<h4>רמה "+LEVELS[sel.level]+" — עונים שאלה אחרי שאלה</h4>";
  qs.forEach(function(q,i){ html+=questionHtml(q,"school",i); });
- html+="<div class='subjectActions'><button class='cta alt' type='button' data-stage-target='explain'>חזרה להסבר</button><button class='cta' type='button' id='goExam'>למבחן לדוגמה</button></div></div></div>";
+ html+="<div class='subjectActions'><button class='cta alt' type='button' data-stage-target='explain'>חזרה להסבר</button><button class='cta' type='button' id='goExam'>למבחן לדוגמה</button><button class='cta alt' type='button' id='printLesson'>הדפסת השיעור והתרגילים</button></div></div></div>";
  panel.innerHTML=html; bindQuestions(panel);
  var _ge=panel.querySelector("#goExam"); if(_ge) _ge.onclick=function(){ var ex=document.getElementById("exam"); ex.hidden=false; ex.scrollIntoView({behavior:"smooth"}); ex.classList.remove("flash"); void ex.offsetWidth; ex.classList.add("flash"); };
+ var _pl=panel.querySelector("#printLesson"); if(_pl) _pl.onclick=function(){ window.print(); };
  renderLearn();
  if(scroll){ panel.scrollIntoView({behavior:"smooth"}); panel.classList.remove("flash"); void panel.offsetWidth; panel.classList.add("flash"); }
 }
-document.getElementById("startLearn").onclick=function(){ if(!flowComplete()){ bubble("מסיימים קודם את חמשת צעדי הבחירה לפי הסדר."); goFlowStep(); return; } renderLesson(true); };
 
 /* נושאי בגרות שנוספו 27.12.2026 לפי תוכנית הלימודים: כל נושא עם הסבר, צעדים ותרגול */
 (function(){
