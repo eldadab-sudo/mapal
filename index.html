@@ -1403,24 +1403,37 @@ function renderLesson(scroll){
  var lvlNote={1:"ברמה הבסיסית מתחילים לאט: הסבר פשוט, דוגמה אחת ברורה, ושאלות חימום שנותנות ביטחון.",
   2:"ברמה הבינונית לומדים בקצב הכיתה: הסבר מלא, תרגול מגוון ופתרון מנומק לכל שאלה.",
   3:"ברמה המתקדמת מעמיקים: שאלות חשיבה, חיבורים בין נושאים ואתגר שמקדם למצוינות."}[sel.level];
- html+="<div id='topicBox' class='stageWrap'><div class='stageExplain'><div class='topicTitle'>📌 "+esc(s.topics[sel.topic])+"</div>";
+ var qs=lessonQuestions(s,band);
+ var enr=enrichOf(s,band);
+ var topicName=s.topics[sel.topic];
+ /* סדר למידה קבוע בכל נושא: קודם הסבר מפורט ופשוט מהיסוד (כל סימן ומושג
+    מוסבר לפני השימוש בו), אחר כך איך ניגשים לפתרון, דוגמה פתורה והעשרה,
+    ורק בסוף תרגול. תקציר הצעדים מופיע כסיכום אחרי השאלות, לא לפניהן. */
+ html+="<div id='topicBox' class='stageWrap'><div class='stageExplain'><div class='topicTitle'>📌 "+esc(topicName)+"</div>";
+ html+="<h4>הסבר מפורט ופשוט, מהיסוד</h4>";
  html+="<p>"+richText(topicExplanation(s,band))+"</p>";
+ html+="<div class='adapt'><b>איך ניגשים לפתרון בנושא "+esc(topicName)+", צעד אחר צעד:</b><ol class='steps'>"
+   +"<li><b>מה נתון?</b> קוראים את השאלה לאט ורושמים את כל הנתונים, עם המשמעות של כל סימן ומושג מההסבר למעלה.</li>"
+   +"<li><b>מה שואלים?</b> מסמנים מה בדיוק צריך למצוא, במילים פשוטות שלנו.</li>"
+   +"<li><b>מה עושים קודם, ולמה?</b> בוחרים את הכלל או הנוסחה מההסבר שמתאימים לנתונים, ומציבים מספרים רק אחרי שהבנו מה כל סימן אומר.</li>"
+   +"<li><b>פותרים לאט:</b> צעד אחד בכל שורה, ומנמקים כל צעד במילים שלנו, כמו בדוגמה הפתורה למטה.</li>"
+   +"<li><b>בודקים סבירות:</b> האם התשובה הגיונית בגודל ובסימן? מציבים חזרה או משווים לדוגמה, ומתקנים אם צריך.</li>"
+   +"</ol></div>";
+ if(enr&&enr.example){ html+="<div class='adapt'><b>דוגמה פתורה שלב־שלב בנושא "+esc(topicName)+":</b><br>"+richText(enr.example)+"</div>"; }
+ else if(qs.length){ var exq=qs[0]; html+="<div class='adapt'><b>דוגמה פתורה בנושא "+esc(topicName)+":</b><br>"+esc(exq.q)+"<br><b>התשובה:</b> "+esc(exq.opts[exq.a])+". "+esc(exq.why)+"</div>"; }
+ if(enr&&enr.enrich){ html+="<div class='adapt'><b>העשרה עשירה בנושא "+esc(topicName)+":</b><br>"+richText(enr.enrich)+"</div>"; }
+ html+="<p>"+lvlNote+(s.note?" · "+esc(s.note):"")+"</p>";
  html+="<div class='subjectActions single'><button class='cta' type='button' data-stage-target='practice'>לתרגול</button></div></div>";
- html+="<div class='stagePractice' hidden><div class='practiceTitle'>תרגול "+esc(s.topics[sel.topic])+" עם פתרונות</div>";
+ html+="<div class='stagePractice' hidden><div class='practiceTitle'>תרגול "+esc(topicName)+" עם פתרונות</div>";
+ html+="<p>עונים שאלה אחרי שאלה. לפני כל שאלה זוכרים: מה נתון, מה שואלים, מה עושים קודם ולמה, ובסוף בודקים סבירות. ההסבר המלא והדוגמה הפתורה נמצאים במסך הקודם, בכפתור חזרה להסבר.</p>";
+ html+="<h4>רמה "+LEVELS[sel.level]+" — עונים שאלה אחרי שאלה</h4>";
+ qs.forEach(function(q,i){ html+=questionHtml(q,"school",i); });
  if(band==="high"){
    var t=DATA.subjects[s.high].topics[sel.topic];
-   html+="<h4>צעד אחר צעד בנושא "+esc(s.topics[sel.topic])+"</h4><ol class='steps'>"+t.steps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol>";
+   html+="<h4>סיכום: צעד אחר צעד בנושא "+esc(topicName)+"</h4><ol class='steps'>"+t.steps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol>";
  } else {
-   html+="<h4>דוגמה פתורה בנושא "+esc(s.topics[sel.topic])+"</h4><ol class='steps'><li>קוראים את ההסבר על "+esc(s.topics[sel.topic])+" ומסמנים את מילות המפתח של "+esc(s.name)+"</li><li>מזהים מה נתון ומה מבקשים, ומחברים את הנושא לידע קודם ב"+esc(s.name)+"</li><li>פותרים צעד אחר צעד ומנמקים כל צעד במילים שלנו</li><li>בודקים את התשובה מול ההסבר ומתקנים טעות נפוצה אחת</li><li>עונים על תרגול "+esc(s.topics[sel.topic])+", שאלה אחרי שאלה, וקוראים את הפתרון המנומק</li></ol>";
+   html+="<h4>סיכום: איך פותרים בנושא "+esc(topicName)+"</h4><ol class='steps'><li>קוראים את ההסבר על "+esc(topicName)+" ומסמנים את מילות המפתח של "+esc(s.name)+"</li><li>מזהים מה נתון ומה מבקשים, ומחברים את הנושא לידע קודם ב"+esc(s.name)+"</li><li>פותרים צעד אחר צעד ומנמקים כל צעד במילים שלנו</li><li>בודקים את התשובה מול ההסבר ומתקנים טעות נפוצה אחת</li></ol>";
  }
-  html+="<p>"+lvlNote+(s.note?" · "+esc(s.note):"")+"</p>";
-  var qs=lessonQuestions(s,band);
-  var enr=enrichOf(s,band);
-  if(enr&&enr.example){ html+="<div class='adapt'><b>דוגמה פתורה שלב־שלב בנושא "+esc(s.topics[sel.topic])+":</b><br>"+richText(enr.example)+"</div>"; }
-  else if(qs.length){ var exq=qs[0]; html+="<div class='adapt'><b>דוגמה פתורה בנושא "+esc(s.topics[sel.topic])+":</b><br>"+esc(exq.q)+"<br><b>התשובה:</b> "+esc(exq.opts[exq.a])+". "+esc(exq.why)+"</div>"; }
-  if(enr&&enr.enrich){ html+="<div class='adapt'><b>העשרה עשירה בנושא "+esc(s.topics[sel.topic])+":</b><br>"+richText(enr.enrich)+"</div>"; }
-  html+="<h4>רמה "+LEVELS[sel.level]+" — עונים שאלה אחרי שאלה</h4>";
- qs.forEach(function(q,i){ html+=questionHtml(q,"school",i); });
  html+="<div class='subjectActions'><button class='cta alt' type='button' data-stage-target='explain'>חזרה להסבר</button><button class='cta' type='button' id='goExam'>למבחן לדוגמה</button><button class='cta alt' type='button' id='printLesson'>הדפסת השיעור והתרגילים</button></div></div></div>";
  panel.innerHTML=html; bindQuestions(panel);
  var _ge=panel.querySelector("#goExam"); if(_ge) _ge.onclick=function(){ var ex=document.getElementById("exam"); ex.hidden=false; scrollTopOf(ex); ex.classList.remove("flash"); void ex.offsetWidth; ex.classList.add("flash"); };
