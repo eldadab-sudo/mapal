@@ -498,7 +498,7 @@ button.cta{font:inherit;cursor:pointer}
 <div class="brandSub">מורה פרטי לתלמיד</div><div class="brandSlogan" style="font-size:clamp(20px,5vw,30px);font-weight:900;color:#ffd54f;margin-top:8px;text-align:center">המורה המאמן שלך</div>
 <h1 style="text-align:center">לומדים מכל מקום,<br><span class="hl">בקלות, בכיף ובמקצועיות</span></h1>
 <p class="lead">בוחרים חטיבה, כיתה ומקצוע לפי תוכניות משרד החינוך. מקבלים הסבר ברור, תרגול עם פתרונות, ורמה שמתאימה את עצמה לתשובות.</p>
-<a class="cta" href="#start">לבחירת חטיבה, כיתה ומקצוע</a>
+<a class="cta" href="#start">מתחילים ללמוד</a>
 <div class="shareBar" data-share><b>משתפים את מפ״ל:</b></div>
 </div>
 
@@ -1289,7 +1289,7 @@ function renderLesson(scroll){
   3:"ברמה המתקדמת מעמיקים: שאלות חשיבה, חיבורים בין נושאים ואתגר שמקדם למצוינות."}[sel.level];
  html+="<div id='topicBox' class='stageWrap'><div class='stageExplain'><div class='topicTitle'>📌 "+esc(s.topics[sel.topic])+"</div>";
  html+="<p>"+esc(topicExplanation(s,band))+"</p>";
- html+="<div class='subjectActions single'><button class='cta' type='button' data-stage-target='practice'>מתחילים ללמוד</button></div></div>";
+ html+="<div class='subjectActions single'><button class='cta' type='button' data-stage-target='practice'>לתרגול</button></div></div>";
  html+="<div class='stagePractice' hidden><div class='practiceTitle'>תרגול "+esc(s.topics[sel.topic])+" עם פתרונות</div>";
  if(band==="high"){
    var t=DATA.subjects[s.high].topics[sel.topic];
@@ -1546,7 +1546,7 @@ var _wf=document.getElementById("waFloat"); if(_wf) _wf.href="https://api.whatsa
   bar.appendChild(c);
   if(bar.getAttribute("data-print")){
    var pr=document.createElement("button"); pr.type="button"; pr.className="shareBtn print"; pr.title="הדפסת השיעור והתרגילים"; pr.setAttribute("aria-label","הדפסת השיעור והתרגילים"); pr.innerHTML=icons.print;
-   pr.onclick=function(){ var panel=document.getElementById("schoolPanel"); if(!panel||panel.hidden){ say("משלימים את חמשת הצעדים ולוחצים מתחילים ללמוד, והשיעור המלא מוכן להדפסה מיד."); document.getElementById("start").scrollIntoView({behavior:"smooth"}); return; } window.print(); };
+   pr.onclick=function(){ var panel=document.getElementById("schoolPanel"); if(!panel||panel.hidden){ say("משלימים את חמשת הצעדים, עוברים לתרגול, והשיעור המלא מוכן להדפסה מיד."); document.getElementById("start").scrollIntoView({behavior:"smooth"}); return; } window.print(); };
    bar.appendChild(pr);
   }
   bar.appendChild(status);
