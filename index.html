@@ -2469,5 +2469,282 @@ document.addEventListener("click",function(e){
  show(views[h]?h:"learn");
 })();
 </script>
+
+<style id="mapalModelsCss">
+.modelLayer{max-width:820px;margin:18px auto;text-align:right}
+.modelCard{background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 6px 20px rgba(20,33,61,.07)}
+.modelCard h4{margin:0 0 8px!important;text-align:right!important;font-size:24px;color:var(--subj,#1565c0)}
+.modelCard p{line-height:1.75}
+.pathGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.pathNode{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;background:#f8faff;font-weight:900;line-height:1.35}
+.pathNode small{display:block;font-weight:700;color:var(--muted);margin-top:4px}
+.pathNode.done{border-color:var(--good);background:#e6fcf5}
+.pathNode.now{border-color:var(--subj,#1565c0);background:#e8f3fb;box-shadow:0 0 0 3px rgba(21,101,192,.15)}
+.masteryBar{height:14px;background:#e3f2fd;border-radius:99px;overflow:hidden;margin:8px 0}
+.masteryBar div{height:100%;background:var(--brand2);width:0;transition:width .3s}
+.modelBtns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.modelBtns button{min-height:48px;border:2px solid var(--subj,#1565c0);background:#fff;color:var(--subj,#1565c0);border-radius:999px;padding:10px 18px;font-weight:900}
+.modelBtns button:hover{background:var(--subj,#1565c0);color:#fff}
+.modelOut{background:#f7fbff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.8}
+.modelOut:empty{display:none}
+.simBar{height:26px;background:#e3f2fd;border-radius:99px;overflow:hidden;margin:12px 0}
+.simBar div{height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand));width:25%;transition:width .2s}
+.simEq{direction:ltr;text-align:center;font-size:24px;font-weight:900;background:#f7fbff;border-radius:12px;padding:10px;margin:10px 0}
+.modelLayer input[type=range]{width:100%;min-height:44px}
+.modelLayer textarea{width:100%}
+.skillLine{text-align:center;font-weight:900;color:var(--subj,#1565c0);font-size:20px;margin:10px auto}
+.topicMasteryRow{border-top:1px solid var(--line);padding:12px 0;text-align:right}
+@media(max-width:640px){.pathGrid{grid-template-columns:repeat(2,1fr)}.modelCard{padding:16px}}
+</style>
+<script id="mapalModelsLayer">
+(function(){
+"use strict";
+var KEY="mapal-topic-mastery-v1", mode="practice";
+function load(){ try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){return {};} }
+function saveAll(d){ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
+function tkey(c){ return c.grade+"|"+c.subject+"|"+(c.topic||"")+"|"+c.level; }
+function rec(c){ var d=load(); return d[tkey(c)]||null; }
+function statusOf(r){
+ if(!r||!r.answered) return "עוד לא התחלנו";
+ var pct=Math.round(r.correct/r.answered*100);
+ if(r.answered>=3&&pct>=80) return "שליטה";
+ if(pct>=50) return "מתקדמים";
+ return "צריך חיזוק";
+}
+function pctOf(r){ return r&&r.answered?Math.round(r.correct/r.answered*100):0; }
+
+/* IXL: מעקב שליטה לפי נושא, בנוסף למעקב הקיים לפי כיתה/מקצוע/רמה */
+var origRecord=window.recordAnswer;
+window.recordAnswer=function(c,right){
+ if(origRecord) origRecord(c,right);
+ if(!c||!c.topic) return;
+ var d=load(), k=tkey(c), r=d[k]||{grade:c.grade,subject:c.subject,topic:c.topic,level:c.level,answered:0,correct:0,diagAnswered:0,diagCorrect:0,checkDone:false};
+ r.answered++; if(right) r.correct++;
+ if(mode==="diag"){ r.diagAnswered++; if(right) r.diagCorrect++; }
+ if(mode==="check") r.checkDone=true;
+ r.updated=Date.now(); d[k]=r; saveAll(d);
+ refreshPath(); refreshPracticeCounter();
+ if(typeof renderAdaptive==="function") renderAdaptive();
+};
+function answerAs(m,c,right){ mode=m; try{ window.recordAnswer(c,right); }finally{ mode="practice"; } }
+
+/* Khan + IXL: מפת שליטה לתלמיד ולהורה במסך ההתקדמות */
+var origAdaptive=window.renderAdaptive;
+window.renderAdaptive=function(){
+ if(origAdaptive) origAdaptive();
+ var out=document.getElementById("adaptiveOut"); if(!out) return;
+ var d=load(), rows=Object.keys(d).map(function(k){return d[k];}).filter(function(r){return r.answered>0;});
+ rows.sort(function(a,b){return (b.updated||0)-(a.updated||0);});
+ var box=document.createElement("div"); box.className="modelLayer"; box.id="topicMasteryMap";
+ if(!rows.length){
+  box.innerHTML="<div class='modelCard'><h4>מפת השליטה שלי</h4><p>עוד אין נתונים. בוחרים נושא, עונים על אבחון קצר, ורואים כאן בדיוק מה כבר שולטים בו ומה צריך חיזוק.</p><p class='src'>המעקב נשמר במכשיר הזה בלבד, בלי שרת.</p></div>";
+  out.appendChild(box); return;
+ }
+ var mastered=rows.filter(function(r){return statusOf(r)==="שליטה";}).length;
+ var need=rows.filter(function(r){return statusOf(r)==="צריך חיזוק";});
+ var next=need.slice().sort(function(a,b){return pctOf(a)-pctOf(b);})[0]||rows[0];
+ var html="<div class='modelCard'><h4>מפת השליטה שלי — לתלמיד ולהורה</h4>"
+  +"<p><b>"+mastered+"</b> נושאים בשליטה מתוך <b>"+rows.length+"</b> נושאים שהתחלנו. "
+  +(need.length?("<b>"+need.length+"</b> נושאים צריכים חיזוק. "):"אין כרגע נושא שצריך חיזוק. ")
+  +"הצעד הבא המומלץ: <b>"+esc(next.subject)+" · "+esc(next.topic)+"</b> ("+statusOf(next)+", "+pctOf(next)+"%).</p>";
+ rows.slice(0,8).forEach(function(r){
+  html+="<div class='topicMasteryRow'><b>"+esc(r.subject)+" · "+esc(r.topic)+"</b> · כיתה "+GRADE_NAMES[r.grade-1]+" · רמה "+LEVELS[r.level]
+   +" — "+statusOf(r)+" · "+pctOf(r)+"% ("+r.correct+"/"+r.answered+")"
+   +"<div class='masteryBar'><div style='width:"+pctOf(r)+"%'></div></div></div>";
+ });
+ html+="<p class='src'>המעקב נשמר במכשיר הזה בלבד, בלי שרת. שליטה = לפחות 3 תשובות ו־80% נכונות.</p></div>";
+ box.innerHTML=html; out.appendChild(box);
+};
+
+function firstSentences(t,n){
+ var parts=String(t||"").replace(/\s+/g," ").split(/(?<=[.!?])\s+/).filter(Boolean);
+ return parts.slice(0,n||2).join(" ");
+}
+function simHtml(topic,subject){
+ var t=topic+" "+subject;
+ if(/התפלגות נורמלית/.test(t)) return {kind:"normal",title:"ניסוי קטן: כמה נמצאים קרוב לממוצע?",label:"כמה סטיות תקן מהממוצע?",min:1,max:3,step:1,val:1};
+ if(/אחוז|שבר/.test(t)) return {kind:"percent",title:"ניסוי קטן: חלק מתוך שלם",label:"כמה חלקים מתוך 100?",min:0,max:100,step:5,val:25};
+ if(/פונקציה|שיפוע|גרף|ישר/.test(t)) return {kind:"slope",title:"ניסוי קטן: מה עושה השיפוע?",label:"שיפוע m",min:-2,max:3,step:1,val:2};
+ if(/שטח|היקף|ריבוע/.test(t)) return {kind:"area",title:"ניסוי קטן: שטח ריבוע",label:"אורך צלע",min:1,max:10,step:1,val:4};
+ if(/מהירות|תנועה/.test(t)) return {kind:"speed",title:"ניסוי קטן: מהירות ומרחק",label:"מהירות בקמ״ש",min:10,max:100,step:10,val:50};
+ if(/חשמל|מתח|זרם|התנגדות/.test(t)) return {kind:"ohm",title:"ניסוי קטן: מתח, זרם והתנגדות",label:"זרם באמפר, כשההתנגדות 10 אוהם",min:1,max:5,step:1,val:2};
+ return null;
+}
+function simUpdate(card){
+ var kind=card.getAttribute("data-sim"), v=+card.querySelector("input[type=range]").value;
+ var bar=card.querySelector(".simBar div"), eq=card.querySelector(".simEq"), txt=card.querySelector(".simText");
+ if(kind==="percent"){ bar.style.width=v+"%"; eq.textContent=v+" / 100 = "+v+"%"; txt.textContent="צבענו "+v+" חלקים מתוך 100. לכן זה "+v+" אחוז מהשלם."; }
+ else if(kind==="normal"){ var p=[0,68,95,99.7][v]; bar.style.width=p+"%"; eq.textContent="μ ± "+v+"σ  ≈  "+p+"%"; txt.textContent="בין "+v+" סטיות תקן מתחת לממוצע ל־"+v+" מעליו נמצאים כ־"+p+"% מהערכים."; }
+ else if(kind==="slope"){ bar.style.width=Math.max(5,Math.min(100,50+v*16))+"%"; eq.textContent="y = "+v+"x   ·   x=2 → y="+(2*v); txt.textContent=v>0?"שיפוע חיובי: ככל ש־x גדל, גם y גדל.":(v<0?"שיפוע שלילי: ככל ש־x גדל, y קטן.":"שיפוע אפס: y לא משתנה."); }
+ else if(kind==="area"){ bar.style.width=(v*v)+"%"; eq.textContent="S = "+v+" × "+v+" = "+(v*v); txt.textContent="צלע "+v+", לכן שטח הריבוע הוא "+(v*v)+" יחידות שטח. ההיקף הוא "+(4*v)+"."; }
+ else if(kind==="speed"){ bar.style.width=v+"%"; eq.textContent="S = "+v+" × 2 = "+(v*2)+" km"; txt.textContent="במהירות "+v+" קמ״ש, בשעתיים עוברים "+(v*2)+" ק״מ."; }
+ else if(kind==="ohm"){ bar.style.width=(v*20)+"%"; eq.textContent="V = I × R = "+v+" × 10 = "+(v*10)+" V"; txt.textContent="זרם "+v+" אמפר והתנגדות 10 אוהם נותנים מתח "+(v*10)+" וולט."; }
+}
+
+function refreshPath(){
+ var panel=document.getElementById("schoolPanel"); if(!panel||!window.currentCtx) return;
+ var r=rec(currentCtx), pct=pctOf(r);
+ var nodes=panel.querySelectorAll(".pathNode"); if(nodes.length<4) return;
+ var diagDone=r&&r.diagAnswered>=1, checkDone=r&&r.checkDone;
+ nodes[0].className="pathNode"+(diagDone?" done":" now");
+ nodes[0].querySelector("small").textContent=diagDone?("הושלם · "+r.diagCorrect+"/"+r.diagAnswered):"שאלות קצרות";
+ nodes[1].className="pathNode"+(diagDone?" now":"");
+ nodes[1].querySelector("small").textContent="קוראים ומבינים";
+ nodes[2].className="pathNode"+(checkDone?" done":"");
+ nodes[2].querySelector("small").textContent=checkDone?"הושלמה":"שאלה אחת באמצע";
+ nodes[3].className="pathNode"+(statusOf(r)==="שליטה"?" done":"");
+ nodes[3].querySelector("small").textContent=r&&r.answered?(statusOf(r)+" · "+pct+"%"):"עד שליטה";
+ var mb=panel.querySelector(".lessonMasteryBar div"); if(mb) mb.style.width=pct+"%";
+ var mt=panel.querySelector(".lessonMasteryText");
+ if(mt) mt.textContent=r&&r.answered?("שליטה בנושא: "+statusOf(r)+" · "+pct+"% ("+r.correct+"/"+r.answered+" תשובות)"):"שליטה בנושא: עוד לא התחלנו. האבחון הקצר הוא הצעד הראשון.";
+}
+function refreshPracticeCounter(){
+ var el=document.querySelector("#schoolPanel .practiceCounter"); if(!el) return;
+ var qs=document.querySelectorAll("#schoolPanel .stagePractice .q:not([data-model-hidden])");
+ var done=0; qs.forEach(function(q){ if(q.dataset.done) done++; });
+ el.textContent="מיומנות: "+(currentCtx?currentCtx.topic:"")+" · עניתם על "+done+" מתוך "+qs.length+" שאלות תרגול";
+}
+
+function bindModelQuestion(box,q,ctx,m,onDone){
+ box.innerHTML="<p><b>"+esc(q.q)+"</b></p><div class='opts'>"+q.opts.map(function(o,i){
+  return "<button type='button' class='opt' data-oi='"+i+"'>"+esc(o)+"</button>"; }).join("")+"</div><p class='feedback' aria-live='polite'></p>";
+ box.querySelectorAll(".opt").forEach(function(b){
+  b.onclick=function(){
+   if(box.dataset.done) return; box.dataset.done="1";
+   var mine=+b.getAttribute("data-oi"), right=mine===q.a;
+   box.querySelectorAll(".opt").forEach(function(x){ if(+x.getAttribute("data-oi")===q.a) x.classList.add("correct"); });
+   if(!right) b.classList.add("wrong");
+   var fb=box.querySelector(".feedback");
+   fb.textContent=(right?"מצוין, תשובה נכונה. ":"התשובה הנכונה מסומנת בירוק. ")+q.why;
+   fb.className="feedback "+(right?"good":"bad");
+   answerAs(m,ctx,right);
+   if(onDone) onDone(right);
+  };
+ });
+}
+
+function enhanceLesson(){
+ var panel=document.getElementById("schoolPanel");
+ if(!panel||panel.hidden||typeof flowComplete!=="function"||!flowComplete()) return;
+ if(panel.querySelector(".modelLayer")) return;
+ var s=subjectsFor(sel.grade)[sel.subject], band=bandOf(sel.grade), topic=s.topics[sel.topic];
+ currentCtx={grade:sel.grade,subject:s.name,level:sel.level,topic:topic};
+ var explain=panel.querySelector(".stageExplain"), practice=panel.querySelector(".stagePractice");
+ if(!explain||!practice) return;
+ var practiceQs=[].slice.call(practice.querySelectorAll(".q"));
+ var qs=practiceQs.map(function(el){
+  var opts=[].slice.call(el.querySelectorAll(".opt"));
+  return {q:el.querySelector("p b").textContent,opts:opts.map(function(o){return o.textContent;}),
+   a:opts.length?+opts[0].getAttribute("data-a"):0,why:opts.length?opts[0].getAttribute("data-why"):"",el:el};
+ });
+ var expl=topicExplanation(s,band), enr=enrichOf(s,band), ap=approachOf(s,topic);
+ var layer=document.createElement("div"); layer.className="modelLayer";
+
+ /* Khan: מסלול שיעור ברור ושליטה נראית */
+ var path=document.createElement("div"); path.className="modelCard";
+ path.innerHTML="<h4>מסלול השיעור</h4><div class='pathGrid'>"
+  +"<div class='pathNode now'>1 · אבחון קצר<small>2 שאלות קצרות</small></div>"
+  +"<div class='pathNode'>2 · הסבר<small>קוראים ומבינים</small></div>"
+  +"<div class='pathNode'>3 · בדיקה<small>שאלה אחת באמצע</small></div>"
+  +"<div class='pathNode'>4 · תרגול<small>עד שליטה</small></div></div>"
+  +"<p class='lessonMasteryText'></p><div class='masteryBar lessonMasteryBar'><div></div></div>";
+ layer.appendChild(path);
+
+ /* IXL: אבחון קצר בתחילת הנושא */
+ if(qs.length>=1){
+  var diag=document.createElement("div"); diag.className="modelCard";
+  diag.innerHTML="<h4>אבחון קצר — לפני שמתחילים</h4><p>שאלות קצרות בלבד. לפי התשובות נדע אם לקרוא את ההסבר לאט, או שאפשר להתקדם בביטחון. אותן שאלות יחזרו בתרגול אחרי ההסבר, כדי לראות את ההתקדמות. אפשר גם לדלג ישר להסבר.</p>"
+   +"<div class='diagQ'></div><div class='diagQ'></div><p class='modelOut diagResult' aria-live='polite'></p>"
+   +"<div class='modelBtns'><button type='button' class='diagSkip'>מדלגים להסבר</button></div>";
+  layer.appendChild(diag);
+  var answered=0, correct=0;
+  qs.slice(0,2).forEach(function(_,i){
+   bindModelQuestion(diag.querySelectorAll(".diagQ")[i],qs[i],currentCtx,"diag",function(right){
+    answered++; if(right) correct++;
+    if(answered===Math.min(2,qs.length)){
+     var msg=correct===answered&&answered===2?"יפה מאוד: 2 מתוך 2. קוראים את ההסבר בקצב רגיל, ואז מתרגלים לאתגר."
+      :correct===1&&answered===2?"טוב: 1 מתוך 2. קוראים את ההסבר לאט ושמים לב לדוגמה הפתורה."
+      :correct===1?"יפה: 1 מתוך 1. קוראים את ההסבר בקצב רגיל, ואז מתרגלים.":"בסדר גמור. מתחילים מההסבר מההתחלה, צעד אחרי צעד, בלי למהר.";
+     diag.querySelector(".diagResult").textContent=msg;
+    }
+   });
+  });
+  diag.querySelector(".diagSkip").onclick=function(){
+   diag.querySelector(".diagResult").textContent="דילגתם על האבחון. ההסבר מתחיל מיד מתחת, ואחריו תרגול מלא.";
+   explain.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+ }
+ explain.insertBefore(layer,explain.children[1]||null);
+
+ /* CK-12: בדיקה תוך כדי, ניסוי קטן ועוזר למידה על המכשיר */
+ var mid=document.createElement("div"); mid.className="modelLayer";
+ var checkQ=qs.length>=3?qs[2]:null;
+ if(checkQ){
+  var check=document.createElement("div"); check.className="modelCard";
+  check.innerHTML="<h4>בדיקה תוך כדי — הבנו?</h4><p>שאלה אחת באמצע ההסבר. נתקעים? לוחצים על רמז ומקבלים הסבר אחרת.</p>"
+   +"<div class='checkQ'></div><div class='modelBtns'><button type='button' class='hintBtn'>נתקעתי — רמז</button></div>"
+   +"<p class='modelOut hintOut' aria-live='polite'></p>";
+  mid.appendChild(check);
+  bindModelQuestion(check.querySelector(".checkQ"),checkQ,currentCtx,"check",function(){
+  });
+  check.querySelector(".hintBtn").onclick=function(){
+   check.querySelector(".hintOut").textContent="רמז: "+ap.reminder+". "+firstSentences(expl,1);
+  };
+ }
+ var sim=simHtml(topic,s.name);
+ if(sim){
+  var simCard=document.createElement("div"); simCard.className="modelCard"; simCard.setAttribute("data-sim",sim.kind);
+  simCard.innerHTML="<h4>"+esc(sim.title)+"</h4><p>מזיזים את המחוון ורואים מיד מה משתנה. ככה מרגישים את הרעיון, לא רק קוראים עליו.</p>"
+   +"<label>"+esc(sim.label)+"<input type='range' min='"+sim.min+"' max='"+sim.max+"' step='"+sim.step+"' value='"+sim.val+"' aria-label='"+esc(sim.label)+"'></label>"
+   +"<div class='simBar'><div></div></div><div class='simEq'></div><p class='simText'></p>";
+  mid.appendChild(simCard);
+  simCard.querySelector("input[type=range]").addEventListener("input",function(){ simUpdate(simCard); });
+  simUpdate(simCard);
+ } else {
+  var tryCard=document.createElement("div"); tryCard.className="modelCard";
+  tryCard.innerHTML="<h4>נסו בעצמכם — מסבירים במילים שלנו</h4><p>כותבים במשפט אחד מה הרעיון המרכזי בנושא "+esc(topic)+". אחר כך משווים למשפט המפתח מההסבר.</p>"
+   +"<textarea rows='3' aria-label='ההסבר שלי במילים שלי' placeholder='הרעיון המרכזי הוא…'></textarea>"
+   +"<div class='modelBtns'><button type='button' class='tryBtn'>בודקים את ההסבר שלי</button></div>"
+   +"<p class='modelOut tryOut' aria-live='polite'></p>";
+  mid.appendChild(tryCard);
+  tryCard.querySelector(".tryBtn").onclick=function(){
+   var v=tryCard.querySelector("textarea").value.trim();
+   tryCard.querySelector(".tryOut").textContent=(v.length>=12?"יפה, ניסחתם בעצמכם. ":"נסו לכתוב משפט מלא יותר. ")
+    +"משפט המפתח מההסבר: "+firstSentences(expl,1);
+  };
+ }
+ var helper=document.createElement("div"); helper.className="modelCard";
+ helper.innerHTML="<h4>עוזר הלמידה של מפ״ל</h4><p>נתקעים? בוחרים מה צריך. העוזר עובד על המכשיר בלבד, מתוך חומר השיעור, בלי שרת ובלי AI חי.</p>"
+  +"<div class='modelBtns'><button type='button' data-help='simple'>לא הבנתי — פשוט יותר</button>"
+  +"<button type='button' data-help='example'>תנו דוגמה</button>"
+  +"<button type='button' data-help='next'>מה הצעד הבא?</button></div>"
+  +"<p class='modelOut helpOut' aria-live='polite'></p>";
+ mid.appendChild(helper);
+ helper.querySelectorAll("[data-help]").forEach(function(b){
+  b.onclick=function(){
+   var out=helper.querySelector(".helpOut"), kind=b.getAttribute("data-help");
+   if(kind==="simple") out.textContent="בפשטות: "+firstSentences(expl,2);
+   else if(kind==="example") out.textContent="דוגמה: "+firstSentences(enr&&enr.example?enr.example:expl,3);
+   else out.textContent="הצעד הבא: "+ap.steps.map(function(x){return x.replace(/<[^>]+>/g,"");}).join(" ← ");
+  };
+ });
+ var toPractice=explain.querySelector("[data-stage-target='practice']");
+ if(toPractice) explain.insertBefore(mid,toPractice.parentNode); else explain.appendChild(mid);
+
+ /* IXL: תרגול לפי מיומנות עם מונה התקדמות */
+ var skill=document.createElement("p"); skill.className="skillLine practiceCounter";
+ practice.insertBefore(skill,practice.children[1]||null);
+ refreshPath(); refreshPracticeCounter();
+}
+
+var origRender=window.renderLesson;
+window.renderLesson=function(scroll){
+ origRender(scroll);
+ try{ enhanceLesson(); }catch(e){}
+};
+if(typeof renderAdaptive==="function") renderAdaptive();
+})();
+</script>
+
 </body>
 </html>
