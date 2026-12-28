@@ -540,10 +540,45 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 .stepWrap .stepTitle{margin-top:6px}
 .topicMenu{position:relative}
 </style>
+
+<style id="appShellCss">
+/* מפ״ל v57: מסך אחד למשימה אחת, כמו Khan/Duolingo/Bitesize */
+.appBar{position:sticky;top:0;z-index:90;background:#fff;border-bottom:2px solid #c7d8ea;margin:0 -18px 18px;padding:10px 14px;box-shadow:0 6px 20px rgba(20,33,61,.08)}
+.appBarRow{display:flex;align-items:center;gap:14px;max-width:980px;margin:auto}
+.appLogo{font-weight:900;font-size:26px;color:#0d47a1;white-space:nowrap}
+.appLogo small{display:block;font-size:12px;color:#44506b;line-height:1}
+.appTabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;padding:2px}
+.appTabs::-webkit-scrollbar{display:none}
+.appTabs button{flex:0 0 auto;min-height:48px;border:2px solid #c7d8ea;background:#eef4fb;color:#0d47a1;border-radius:999px;padding:9px 18px;font-weight:900;font-size:16px}
+.appTabs button[aria-selected="true"]{background:#0d47a1;color:#fff;border-color:#0d47a1}
+.view[hidden]{display:none!important}
+.hero{padding:30px 20px 26px!important}
+.brandName{font-size:clamp(48px,10vw,76px)!important}
+.hero h1{font-size:clamp(26px,5vw,40px)!important}
+.stepDots{display:flex;justify-content:center;gap:8px;margin:18px auto 4px;max-width:560px}
+.stepDots span{flex:1;height:10px;border-radius:99px;background:#dbe7f3}
+.stepDots span.on{background:#2e7d32}
+#flowSummary{max-width:760px;margin:14px auto;text-align:center;font-weight:900;background:#eef6ff;border:2px solid #c7d8ea;border-radius:14px;padding:12px 16px}
+.stepWrap{max-width:860px;margin:0 auto}
+.panel,.readBox,.adapt{max-width:760px;margin-inline:auto}
+#schoolPanel{font-size:19px;line-height:1.85}
+.btn,.cta{min-height:54px}
+@media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
+@media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
+</style>
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
 <main id="top">
+<div class="appBar" role="navigation" aria-label="ניווט ראשי"><div class="appBarRow"><div class="appLogo">מפ״ל<small>מורה פרטי לתלמיד</small></div><div class="appTabs" role="tablist">
+<button type="button" data-view="learn" aria-selected="true">🎓 לומדים</button>
+<button type="button" data-view="progress" aria-selected="false">📈 ההתקדמות שלי</button>
+<button type="button" data-view="classroom" aria-selected="false">👩‍🏫 מורים ותלמידים</button>
+<button type="button" data-view="plan" aria-selected="false">🗓️ תוכנית אישית</button>
+<button type="button" data-view="pricing" aria-selected="false">💙 להורים: מחירים</button>
+<button type="button" data-view="contact" aria-selected="false">✉️ צור קשר</button>
+</div></div></div>
+
 <div class="hero">
 <div class="brandName">מפ״ל</div>
 <div class="brandSub">מורה פרטי לתלמיד</div><div class="brandSlogan" style="font-size:clamp(20px,5vw,30px);font-weight:900;color:#ffd54f;margin-top:8px;text-align:center">המורה המאמן שלך</div>
@@ -589,6 +624,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <button type="button" class="level" data-level="3" aria-pressed="false"><b>🌳 מתקדמת</b><span>אתגר והעמקה, שאלות חשיבה ומצוינות</span></button>
 </div>
 </div>
+<div class="stepDots" id="stepDots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
 <div id="flowSummary" aria-live="polite">צעד 1 מתוך 5: בוחרים חטיבה כדי להמשיך.</div>
 <div class="panel" id="schoolPanel" aria-live="polite" hidden><p><b>מסיימים את חמשת צעדי הבחירה למעלה, וההסבר מופיע כאן:</b> קודם הסבר מפורט מהיסוד, ורק אחריו תרגול עם פתרונות.</p></div>
 <section id="exam" aria-labelledby="exam-h" hidden>
@@ -2388,5 +2424,50 @@ document.addEventListener("click",function(e){
  scrollTopOf(t);
  t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
 });
-</script></body>
+</script>
+<script id="appShellJs">
+(function(){
+ var views={learn:["start"],progress:["progress"],classroom:["classroom"],plan:["plan"],pricing:["pricing"],contact:["contact"]};
+ var hero=document.querySelector(".hero");
+ function show(name,focusEl){
+   if(!views[name]) name="learn";
+   Object.keys(views).forEach(function(k){ views[k].forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden=(k!==name); }); });
+   if(hero) hero.hidden=(name!=="learn");
+   document.querySelectorAll("[data-view]").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-view")===name?"true":"false"); });
+   try{ history.replaceState(null,"","#"+name); }catch(e){}
+   var target=focusEl||document.getElementById(views[name][0]);
+   requestAnimationFrame(function(){
+     if(focusEl){ var y=focusEl.getBoundingClientRect().top+window.scrollY-92; window.scrollTo(0,Math.max(0,y)); }
+     else window.scrollTo(0,0);
+     if(target){ target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash"); }
+   });
+ }
+ window.mapalShowView=show;
+ document.querySelectorAll("[data-view]").forEach(function(b){ b.onclick=function(){ show(b.getAttribute("data-view")); }; });
+ document.addEventListener("click",function(e){
+   var a=e.target.closest?e.target.closest("a[href^='#']"):null; if(!a||a.classList.contains("shareBtn")) return;
+   var id=a.getAttribute("href").slice(1); if(!id) return;
+   var view=null;
+   Object.keys(views).forEach(function(k){ if(views[k].indexOf(id)>=0) view=k; });
+   if(id==="top"||id==="start") view="learn";
+   if(!view){ var t=document.getElementById(id); if(t){ Object.keys(views).forEach(function(k){ var sec=document.getElementById(views[k][0]); if(sec&&sec.contains(t)) view=k; }); } }
+   if(!view) return;
+   e.preventDefault(); e.stopPropagation();
+   var focus=(id==="start"||id==="top")?document.getElementById("start"):document.getElementById(id);
+   show(view,focus);
+ },true);
+ var orig=window.scrollTopOf;
+ window.scrollTopOf=function(el){ if(!el) return;
+   Object.keys(views).forEach(function(k){ var sec=document.getElementById(views[k][0]); if(sec&&(sec===el||sec.contains(el))){ show(k,el); } });
+   if(el.id==="start") show("learn",el);
+ };
+ var sum=document.getElementById("flowSummary"), dots=document.querySelectorAll("#stepDots span");
+ function syncDots(){ if(!sum) return; var m=sum.textContent.match(/צעד\s*(\d)/); var n=m?+m[1]:1; dots.forEach(function(d,i){ d.classList.toggle("on",i<n); }); }
+ if(sum&&window.MutationObserver) new MutationObserver(syncDots).observe(sum,{childList:true,characterData:true,subtree:true});
+ syncDots();
+ var h=(location.hash||"").slice(1);
+ show(views[h]?h:"learn");
+})();
+</script>
+</body>
 </html>
