@@ -12,7 +12,7 @@
 <meta name="description" content="מפ״ל — מורה פרטי לתלמיד: מכיתה א׳ ועד י״ב לפי תוכניות הלימודים של משרד החינוך. בוחרים כיתה ומקצוע, הרמה מתאימה את עצמה לתשובות, ומקבלים הסבר ברור ותרגול עם פתרונות.">
 <style>
 :root{--ink:#14213d;--muted:#44506b;--bg:#f4f9fd;--card:#fff;--brand:#1565c0;--brand2:#00a887;--accent:#ffb703;--line:#c7d8ea;--good:#087f5b;--bad:#c92a2a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{box-sizing:border-box}html{scroll-behavior:auto}
 body{margin:0;font-family:Assistant,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.6}
 a{color:var(--brand)}button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -570,7 +570,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 </div>
 </div>
 <div id="flowSummary" aria-live="polite">צעד 1 מתוך 5: בוחרים חטיבה כדי להמשיך.</div>
-<div class="panel" id="schoolPanel" aria-live="polite" hidden><p><b>מסיימים את חמשת צעדי הבחירה למעלה, וההסבר מופיע כאן:</b> קודם הסבר קצר, ורק אחריו תרגול עם פתרונות.</p></div>
+<div class="panel" id="schoolPanel" aria-live="polite" hidden><p><b>מסיימים את חמשת צעדי הבחירה למעלה, וההסבר מופיע כאן:</b> קודם הסבר מפורט מהיסוד, ורק אחריו תרגול עם פתרונות.</p></div>
 <section id="exam" aria-labelledby="exam-h" hidden>
 <h2 id="exam-h">מבחן לדוגמה עם פתרונות</h2>
 <p class="sub">מבחן קצר מהנושאים של המקצוע הנבחר, עם שעון, ניקוד ופתרון מלא לכל שאלה בסיום.</p>
@@ -944,7 +944,7 @@ document.getElementById("startExam").onclick=function(){
     var cur=subjectsFor(sel.grade)[sel.subject]; subjName=cur.name+" · כיתה "+GRADE_NAMES[sel.grade-1]+" · "+cur.topics[sel.topic]+" · רמה "+LEVELS[sel.level]; qs=lessonQuestions(cur,bandOf(sel.grade));
     currentCtx={grade:sel.grade,subject:cur.name,level:sel.level};
   }
-  if(!qs.length){ document.getElementById("examBox").innerHTML="<p class='feedback bad'>מסיימים קודם את חמשת צעדי הבחירה, והמבחן ייבנה בדיוק מהמקצוע, הנושא והרמה שבחרתם.</p>"; document.scrollTopOf(getElementById("start")); return; }
+  if(!qs.length){ document.getElementById("examBox").innerHTML="<p class='feedback bad'>מסיימים קודם את חמשת צעדי הבחירה, והמבחן ייבנה בדיוק מהמקצוע, הנושא והרמה שבחרתם.</p>"; scrollTopOf(document.getElementById("start")); return; }
   qs=qs.slice(0,8);
   var box=document.getElementById("examBox");
   box.innerHTML="<h3>מבחן לדוגמה — "+esc(subjName)+"</h3><p>עונים על "+qs.length+" שאלות. בסיום רואים ניקוד ופתרון מלא לכל שאלה.</p>"+qs.map(function(q,i){return questionHtml(q,"exam",i);}).join("")+'<p><button class="btn" type="button" id="finishExam">מסיימים ורואים פתרונות</button></p><div id="examResult" aria-live="polite"></div>';
@@ -962,7 +962,7 @@ document.getElementById("startExam").onclick=function(){
       if(fb && !qEl.dataset.done){ fb.textContent="הפתרון: התשובה הנכונה מסומנת בירוק. "+why; fb.className="feedback good"; }
     });
     document.getElementById("examResult").innerHTML='<p class="score">סיימתם '+done+" מתוך "+qs.length+" שאלות. הפתרון המלא מופיע מתחת לכל שאלה, עם הסבר.</p><p>ממשיכים לתרגל את הנושאים שדורשים חיזוק, ורואים את הניקוד עולה.</p>";
-    document.scrollTopOf(getElementById("examResult"));
+    scrollTopOf(document.getElementById("examResult"));
   };
   scrollTopOf(box);
 };
@@ -1273,7 +1273,7 @@ function mathQuestions(g,level){
 function clearLesson(){
   state.subject=null;
   document.getElementById("examSubject").textContent="בוחרים מקצוע למעלה";document.getElementById("exam").hidden=true;clearInterval(examTimer);document.getElementById("examBox").innerHTML="";document.getElementById("timer").textContent="10:00";
-  var _sp=document.getElementById("schoolPanel"); _sp.hidden=true; _sp.innerHTML="<p><b>מסיימים את חמשת צעדי הבחירה למעלה, וההסבר מופיע כאן:</b> קודם הסבר קצר, ורק אחריו תרגול עם פתרונות.</p>"; if(typeof updateFlow==="function") updateFlow();
+  var _sp=document.getElementById("schoolPanel"); _sp.hidden=true; _sp.innerHTML="<p><b>מסיימים את חמשת צעדי הבחירה למעלה, וההסבר מופיע כאן:</b> קודם הסבר מפורט מהיסוד, ורק אחריו תרגול עם פתרונות.</p>"; if(typeof updateFlow==="function") updateFlow();
   renderLearn();
 }
 var MATH_EXTRA={
@@ -1629,7 +1629,7 @@ renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); rende
   var b=document.createElement("button"); b.type="button"; b.setAttribute("role","option");
   b.style.setProperty("--c",r.color||"#1565c0");
   b.className="subjectBtn";
-  b.innerHTML="<span>"+esc((r.icon||"📚")+" "+r.subjectName)+"</span><small>"+esc(gradeRange(r))+"</small>";
+  b.innerHTML="<span>"+esc((r.icon||"📚")+" "+r.subjectName)+"</span>";
   b.onclick=function(){ goSubject(r); };
   list.appendChild(b);
  }
@@ -1767,7 +1767,7 @@ var _wf=document.getElementById("waFloat"); if(_wf) _wf.href="https://api.whatsa
   bar.appendChild(c);
   if(bar.getAttribute("data-print")){
    var pr=document.createElement("button"); pr.type="button"; pr.className="shareBtn print"; pr.title="הדפסת השיעור והתרגילים"; pr.setAttribute("aria-label","הדפסת השיעור והתרגילים"); pr.innerHTML=icons.print;
-   pr.onclick=function(){ var panel=document.getElementById("schoolPanel"); if(!panel||panel.hidden){ say("משלימים את חמשת הצעדים, עוברים לתרגול, והשיעור המלא מוכן להדפסה מיד."); document.scrollTopOf(getElementById("start")); return; } window.print(); };
+   pr.onclick=function(){ var panel=document.getElementById("schoolPanel"); if(!panel||panel.hidden){ say("משלימים את חמשת הצעדים, עוברים לתרגול, והשיעור המלא מוכן להדפסה מיד."); scrollTopOf(document.getElementById("start")); return; } window.print(); };
    bar.appendChild(pr);
   }
   bar.appendChild(status);
@@ -1980,7 +1980,7 @@ $("tsPause").onclick=function(){
 $("tsResume").onclick=function(){
  var u=me(); if(!u) return;
  var p=myProgress();
- if(!p.last){ $("tsResumeStatus").textContent="בוחרים לפי חמשת הצעדים, והשיעור הראשון נשמר כאן להמשך מדויק."; document.scrollTopOf(getElementById("start")); return; }
+ if(!p.last){ $("tsResumeStatus").textContent="בוחרים לפי חמשת הצעדים, והשיעור הראשון נשמר כאן להמשך מדויק."; scrollTopOf(document.getElementById("start")); return; }
  var last=p.last;
  selDivision=last.division; sel.grade=last.grade; sel.subject=last.subjectIndex; sel.topic=last.topic; sel.level=last.level;
  chosen.division=true; chosen.grade=true; chosen.subject=true; chosen.topic=true; chosen.level=true;
@@ -2029,14 +2029,14 @@ renderLesson=function(scroll){
      bar.querySelector("#tsPauseLesson").onclick=function(){
        var point=saveLessonPoint(false);
        bar.querySelector("#tsLessonStatus").textContent=point?"הנקודה נשמרה. ממשיכים מכאן באזור התלמיד.":"נכנסים כתלמיד באזור מורים ותלמידים, והנקודה נשמרת בהתקדמות האישית.";
-       if(!point) document.scrollTopOf(getElementById("classroom"));
+       if(!point) scrollTopOf(document.getElementById("classroom"));
      };
      bar.querySelector("#tsFinishLesson").onclick=function(){
        saveLessonPoint(true);
        var u=me();
        if(u&&u.role==="student"){ var p=myProgress(); p.points+=20; state.points+=20; save(); saveProgress(); }
        bar.querySelector("#tsLessonStatus").textContent=(u&&u.role==="student")?"כל הכבוד, השיעור הושלם וקיבלתם 20 נקודות! המשוב מחכה באזור מורים ותלמידים.":"כל הכבוד, השיעור הושלם! נכנסים כתלמיד, והנקודות וההתקדמות נשמרות אישית.";
-       document.scrollTopOf(getElementById("tsFeedbackCard"));
+       scrollTopOf(document.getElementById("tsFeedbackCard"));
      };
    }
  }
