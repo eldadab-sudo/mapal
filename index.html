@@ -978,7 +978,7 @@ function bindQuestions(root){
       var fb=box.querySelector(".feedback");
       if(mine===right){ state.correct++; state.points+=10; fb.textContent="מצוין, תשובה נכונה. "+b.getAttribute("data-why"); fb.className="feedback good"; }
       else{ b.classList.add("wrong"); fb.textContent="התשובה הנכונה מסומנת בירוק. "+b.getAttribute("data-why"); fb.className="feedback bad"; }
-      recordAnswer(currentCtx, mine===right);
+      recordAnswer(currentCtx, mine===right, box.querySelector("p b").textContent);
       if(currentCtx) bubble(nextStepText(currentCtx));
       save();
     };
@@ -1395,8 +1395,24 @@ function topicMathQuestions(topicName,g,level){
   var order=raw.map(function(v,i){return {v:v,ok:i===0,k:(seed*(i+3)+i*17)%101};}).sort(function(a,b){return a.k-b.k;});
   qs.push({q:q,opts:order.map(function(o){return o.v;}),a:order.findIndex(function(o){return o.ok;}),why:why}); }
  var m=level; /* רמה משנה גודל מספרים */
+ if(g===1 && topicName==="חיבור וחיסור"){
+  var x=[0,4,8,9][level], y=[0,3,5,8][level], total=x+y;
+  Q("יש "+x+" תפוחים אדומים ועוד "+y+" ירוקים. כמה תפוחים יש יחד?",total,
+    level===1?"מתחילים ב־4 וסופרים עוד שלושה צעדים. 5, 6, 7.":
+    "מוסיפים תחילה "+(10-x)+" כדי להגיע לעשר. מוסיפים עוד "+(total-10)+" ומגיעים ל־"+total+".",
+    [total-1,total+1,x]);
+  Q("היו "+total+" תפוחים. אכלנו "+y+". כמה נשארו?",x,
+    "אפשר לבדוק בחיבור. אם נוסיף "+y+" ל־"+x+" נחזור ל־"+total+".",[x-1,x+1,total]);
+  Q("יש לי "+x+" מדבקות. כמה חסרות כדי להגיע לעשר?",10-x,
+    "סופרים מ־"+(x+1)+" עד עשר. מספר הצעדים הוא "+(10-x)+".",[x,11-x,9-x]);
+  Q("כמה זה "+(total+1)+" פחות "+x+"?",y+1,
+    "מתחילים ב־"+x+" וסופרים עד "+(total+1)+". עברנו "+(y+1)+" צעדים.",[y,y+2,total+1]);
+  Q("על ענף יש "+y+" ציפורים. הגיעו עוד 2. כמה יש עכשיו?",y+2,
+    "מתקדמים שני צעדים מ־"+y+". קודם "+(y+1)+" ואז "+(y+2)+".",[y-2,y+1,y+3]);
+  return qs;
+ }
  if(topicName.indexOf("מספרים וספירה")>=0){ var a=3+rnd(6+m*4); Q("במספרים וספירה: איזה מספר בא מיד אחרי "+a+"?",a+1,"סופרים צעד אחד קדימה מ"+a+" ומגיעים ל"+(a+1)+".",[a+2,a-1,a+10]);
-  var b=5+rnd(10+m*10); Q("במספרים וספירה: כמה עשרות יש במספר "+b+"?",Math.floor(b/10),"הספרה השמאלית ב"+b+" מראה את מספר העשרות.",[b%10,Math.floor(b/10)+1,0]); }
+  var b=10+rnd(10+m*10); Q("במספרים וספירה: כמה עשרות יש במספר "+b+"?",Math.floor(b/10),"הספרה השמאלית ב"+b+" מראה את מספר העשרות.",[b%10,Math.floor(b/10)+1,0]); }
  else if(topicName.indexOf("חיבור וחיסור")>=0){ var a=4+rnd(8+m*8),b=3+rnd(7+m*6); Q("בחיבור: כמה זה "+a+" + "+b+"?",a+b,"מחברים "+a+" ועוד "+b+" ומקבלים "+(a+b)+".",[a+b+1,a+b-1,a+b+10]);
   Q("בחיסור: כמה זה "+(a+b)+" − "+b+"?",a,"מתחילים ב"+(a+b)+" ומורידים "+b+", נשארים "+a+".",[a+1,a-1,b]); }
  else if(topicName.indexOf("כפל וחילוק")>=0){ var a=2+rnd(7+m),b=2+rnd(8); Q("בכפל: כמה זה "+a+" × "+b+"?",a*b,a+" קבוצות של "+b+" הם "+(a*b)+".",[a*b+a,a*b-1,a+b]);
@@ -1437,7 +1453,7 @@ function lessonQuestionsBase(s,band){
 
 function lessonQuestions(s,band){
   var base=lessonQuestionsBase(s,band);
-  var en=(typeof ENRICH!=="undefined")?ENRICH[band+"|"+s.name+"|"+s.topics[sel.topic]]:null;
+  var en=enrichOf(s,band);
   var all=(en&&en.q&&en.q.length)?en.q.concat(base):base;
   /* ערבוב מיקום התשובה הנכונה: לא תמיד אותה אפשרות */
   return all.map(function(q){ var order=q.opts.map(function(o,i){return {o:o,ok:i===q.a,k:Math.random()};}).sort(function(a,b){return a.k-b.k;});
@@ -1445,7 +1461,7 @@ function lessonQuestions(s,band){
 }
 function topicExplanation(s,band){
   var topic=s.topics[sel.topic];
-  var en=(typeof ENRICH!=="undefined")?ENRICH[band+"|"+s.name+"|"+topic]:null;
+  var en=enrichOf(s,band);
   if(en&&en.exp) return en.exp;
   if(band==="high") return DATA.subjects[s.high].topics[sel.topic].exp;
   var intro=SUBJECT_INTRO[s.name]||("לומדים "+s.name+" בצורה ברורה ומסודרת.");
@@ -1522,7 +1538,22 @@ var MISSING_TOPICS={"elem": {"עברית ושפה": [{"t": "האזנה ודיב�
    MISSING_TOPICS.high[name].forEach(function(t){ if(!s.topics.some(function(x){return x.t===t.t;})) s.topics.push(t); });
  });
 })();
-function enrichOf(s,band){ return ENRICH[band+"|"+s.name+"|"+s.topics[sel.topic]]||null; }
+function firstGradeAddition(s){
+ return sel.grade===1 && s.name==="חשבון" && s.topics[sel.topic]==="חיבור וחיסור";
+}
+function additionLesson(){
+ return {
+  exp:"כשמחברים, מצרפים שתי קבוצות וסופרים כמה יש יחד. כשמחסרים, לוקחים חלק ובודקים כמה נשאר. אפשר להיעזר באצבעות או לצייר נקודות. כשעוברים את עשר, נוח לעצור בעשר בדרך.",
+  example:"לנועה יש 8 חרוזים. היא קיבלה עוד 5. כמה חרוזים יש לה עכשיו? מציירים 8 נקודות. מוסיפים 2 כדי להגיע ל־10. מתוך 5 נשארו עוד 3 להוסיף. יחד יש 13 חרוזים. בודקים בכיוון ההפוך. אם נחזיר 5 חרוזים, יישארו 8.",
+  enrich:"שאלת חשיבה: כמה דרכים שונות תמצאו לחלק 10 חרוזים בין שתי צלחות? איך תדעו שמצאתם את כולן?",
+  q:[]
+ };
+}
+function enrichOf(s,band){
+ if(firstGradeAddition(s)) return additionLesson();
+ return ENRICH[band+"|"+s.name+"|"+s.topics[sel.topic]]||null;
+}
+
 /* איך ניגשים לנושא — ייחודי לכל מקצוע, 28.12.2026: אין תבנית מתמטית
    במקצועות הומניים. אנגלית לומדים בהקשר ובחזרה מרווחת, לשון בניתוח
    צורני, ספרות בקריאה וראיות מהטקסט, וכן הלאה. */
@@ -2507,6 +2538,7 @@ function rec(c){ var d=load(); return d[tkey(c)]||null; }
 function statusOf(r){
  if(!r||!r.answered) return "עוד לא התחלנו";
  var pct=Math.round(r.correct/r.answered*100);
+ if(!r.items) return "נתונים קודמים";
  if(r.answered>=3&&pct>=80) return "שליטה";
  if(pct>=50) return "מתקדמים";
  return "צריך חיזוק";
@@ -2515,18 +2547,24 @@ function pctOf(r){ return r&&r.answered?Math.round(r.correct/r.answered*100):0; 
 
 /* IXL: מעקב שליטה לפי נושא, בנוסף למעקב הקיים לפי כיתה/מקצוע/רמה */
 var origRecord=window.recordAnswer;
-window.recordAnswer=function(c,right){
- if(origRecord) origRecord(c,right);
- if(!c||!c.topic) return;
+window.recordAnswer=function(c,right,prompt){
+ if(mode==="practice" && origRecord) origRecord(c,right);
+ if(!c||!c.topic||!prompt) return;
  var d=load(), k=tkey(c), r=d[k]||{grade:c.grade,subject:c.subject,topic:c.topic,level:c.level,answered:0,correct:0,diagAnswered:0,diagCorrect:0,checkDone:false};
- r.answered++; if(right) r.correct++;
+ // Only the latest practice attempt per distinct question counts.
+ if(mode==="practice"){
+  var items=r.items||(r.items={});
+  items["q:"+prompt]=right;
+  r.answered=Object.keys(items).length;
+  r.correct=Object.values(items).filter(Boolean).length;
+ }
  if(mode==="diag"){ r.diagAnswered++; if(right) r.diagCorrect++; }
  if(mode==="check") r.checkDone=true;
  r.updated=Date.now(); d[k]=r; saveAll(d);
  refreshPath(); refreshPracticeCounter();
  if(typeof renderAdaptive==="function") renderAdaptive();
 };
-function answerAs(m,c,right){ mode=m; try{ window.recordAnswer(c,right); }finally{ mode="practice"; } }
+function answerAs(m,c,right,prompt){ mode=m; try{ window.recordAnswer(c,right,prompt); }finally{ mode="practice"; } }
 
 /* Khan + IXL: מפת שליטה לתלמיד ולהורה במסך ההתקדמות */
 var origAdaptive=window.renderAdaptive;
@@ -2537,7 +2575,7 @@ window.renderAdaptive=function(){
  rows.sort(function(a,b){return (b.updated||0)-(a.updated||0);});
  var box=document.createElement("div"); box.className="modelLayer"; box.id="topicMasteryMap";
  if(!rows.length){
-  box.innerHTML="<div class='modelCard'><h4>מפת השליטה שלי</h4><p>עוד אין נתונים. בוחרים נושא, עונים על אבחון קצר, ורואים כאן בדיוק מה כבר שולטים בו ומה צריך חיזוק.</p><p class='src'>המעקב נשמר במכשיר הזה בלבד, בלי שרת.</p></div>";
+  box.innerHTML="<div class='modelCard'><h4>מפת השליטה שלי</h4><p>עוד אין נתונים. בוחרים נושא, עונים על שאלות תרגול, ורואים כאן בדיוק מה כבר שולטים בו ומה צריך חיזוק.</p><p class='src'>המעקב נשמר במכשיר הזה בלבד, בלי שרת.</p></div>";
   out.appendChild(box); return;
  }
  var mastered=rows.filter(function(r){return statusOf(r)==="שליטה";}).length;
@@ -2552,7 +2590,7 @@ window.renderAdaptive=function(){
    +" — "+statusOf(r)+" · "+pctOf(r)+"% ("+r.correct+"/"+r.answered+")"
    +"<div class='masteryBar'><div style='width:"+pctOf(r)+"%'></div></div></div>";
  });
- html+="<p class='src'>המעקב נשמר במכשיר הזה בלבד, בלי שרת. שליטה = לפחות 3 תשובות ו־80% נכונות.</p></div>";
+ html+="<p class='src'>המעקב נשמר במכשיר הזה בלבד, בלי שרת. שליטה = לפחות 3 שאלות תרגול שונות ו־80% נכונות.</p></div>";
  box.innerHTML=html; out.appendChild(box);
 };
 
@@ -2561,11 +2599,12 @@ function firstSentences(t,n){
  return parts.slice(0,n||2).join(" ");
 }
 function simHtml(topic,subject){
- var t=topic+" "+subject;
+ if(!/חשבון|מתמטיקה|פיזיקה|מדעים|מדע וטכנולוגיה/.test(subject)) return null;
+ var t=topic;
  if(/התפלגות נורמלית/.test(t)) return {kind:"normal",title:"ניסוי קטן: כמה נמצאים קרוב לממוצע?",label:"כמה סטיות תקן מהממוצע?",min:1,max:3,step:1,val:1};
  if(/אחוז|שבר/.test(t)) return {kind:"percent",title:"ניסוי קטן: חלק מתוך שלם",label:"כמה חלקים מתוך 100?",min:0,max:100,step:5,val:25};
- if(/פונקציה|שיפוע|גרף|ישר/.test(t)) return {kind:"slope",title:"ניסוי קטן: מה עושה השיפוע?",label:"שיפוע m",min:-2,max:3,step:1,val:2};
- if(/שטח|היקף|ריבוע/.test(t)) return {kind:"area",title:"ניסוי קטן: שטח ריבוע",label:"אורך צלע",min:1,max:10,step:1,val:4};
+ if(/פונקציה קווית|שיפוע|משוואת הישר/.test(t)) return {kind:"slope",title:"ניסוי קטן: מה עושה השיפוע?",label:"שיפוע m",min:-2,max:3,step:1,val:2};
+ if(/שטח ריבוע|היקף ריבוע|גיאומטריה ומדידות/.test(t)) return {kind:"area",title:"ניסוי קטן: שטח ריבוע",label:"אורך צלע",min:1,max:10,step:1,val:4};
  if(/מהירות|תנועה/.test(t)) return {kind:"speed",title:"ניסוי קטן: מהירות ומרחק",label:"מהירות בקמ״ש",min:10,max:100,step:10,val:50};
  if(/חשמל|מתח|זרם|התנגדות/.test(t)) return {kind:"ohm",title:"ניסוי קטן: מתח, זרם והתנגדות",label:"זרם באמפר, כשההתנגדות 10 אוהם",min:1,max:5,step:1,val:2};
  return null;
@@ -2585,18 +2624,21 @@ function refreshPath(){
  var panel=document.getElementById("schoolPanel"); if(!panel||!window.currentCtx) return;
  var r=rec(currentCtx), pct=pctOf(r);
  var nodes=panel.querySelectorAll(".pathNode"); if(nodes.length<4) return;
- var diagDone=r&&r.diagAnswered>=1, checkDone=r&&r.checkDone;
+ var diagnostic=panel.querySelectorAll(".diagQ");
+ var answered=panel.querySelectorAll(".diagQ[data-done]").length;
+ var diagDone=answered===diagnostic.length, checkDone=panel.querySelector(".checkQ[data-done]");
  nodes[0].className="pathNode"+(diagDone?" done":" now");
- nodes[0].querySelector("small").textContent=diagDone?("הושלם · "+r.diagCorrect+"/"+r.diagAnswered):"שאלות קצרות";
+ nodes[0].querySelector("small").textContent=answered+" מתוך "+diagnostic.length;
  nodes[1].className="pathNode"+(diagDone?" now":"");
  nodes[1].querySelector("small").textContent="קוראים ומבינים";
+ if(!panel.querySelector(".checkQ")) nodes[2].firstChild.textContent="3 · התנסות";
  nodes[2].className="pathNode"+(checkDone?" done":"");
- nodes[2].querySelector("small").textContent=checkDone?"הושלמה":"שאלה אחת באמצע";
+ nodes[2].querySelector("small").textContent=checkDone?"הושלמה":panel.querySelector(".checkQ")?"שאלה אחת באמצע":"הסבר במילים שלי";
  nodes[3].className="pathNode"+(statusOf(r)==="שליטה"?" done":"");
  nodes[3].querySelector("small").textContent=r&&r.answered?(statusOf(r)+" · "+pct+"%"):"עד שליטה";
  var mb=panel.querySelector(".lessonMasteryBar div"); if(mb) mb.style.width=pct+"%";
  var mt=panel.querySelector(".lessonMasteryText");
- if(mt) mt.textContent=r&&r.answered?("שליטה בנושא: "+statusOf(r)+" · "+pct+"% ("+r.correct+"/"+r.answered+" תשובות)"):"שליטה בנושא: עוד לא התחלנו. האבחון הקצר הוא הצעד הראשון.";
+ if(mt) mt.textContent=r&&r.answered?("שליטה בנושא: "+statusOf(r)+" · "+pct+"% ("+r.correct+"/"+r.answered+" שאלות תרגול שונות)"):"שליטה בנושא: עוד לא התחלנו. האבחון הקצר הוא הצעד הראשון.";
 }
 function refreshPracticeCounter(){
  var el=document.querySelector("#schoolPanel .practiceCounter"); if(!el) return;
@@ -2617,7 +2659,7 @@ function bindModelQuestion(box,q,ctx,m,onDone){
    var fb=box.querySelector(".feedback");
    fb.textContent=(right?"מצוין, תשובה נכונה. ":"התשובה הנכונה מסומנת בירוק. ")+q.why;
    fb.className="feedback "+(right?"good":"bad");
-   answerAs(m,ctx,right);
+   answerAs(m,ctx,right,q.q);
    if(onDone) onDone(right);
   };
  });
@@ -2657,6 +2699,7 @@ function enhanceLesson(){
    +"<div class='diagQ'></div><div class='diagQ'></div><p class='modelOut diagResult' aria-live='polite'></p>"
    +"<div class='modelBtns'><button type='button' class='diagSkip'>מדלגים להסבר</button></div>";
   layer.appendChild(diag);
+  if(qs.length===1) diag.querySelectorAll(".diagQ")[1].remove();
   var answered=0, correct=0;
   qs.slice(0,2).forEach(function(_,i){
    bindModelQuestion(diag.querySelectorAll(".diagQ")[i],qs[i],currentCtx,"diag",function(right){
@@ -2671,7 +2714,11 @@ function enhanceLesson(){
   });
   diag.querySelector(".diagSkip").onclick=function(){
    diag.querySelector(".diagResult").textContent="דילגתם על האבחון. ההסבר מתחיל מיד מתחת, ואחריו תרגול מלא.";
-   explain.scrollIntoView({behavior:"smooth",block:"start"});
+   var reading=layer.nextElementSibling;
+   reading.tabIndex=-1;
+   reading.focus({preventScroll:true});
+   reading.style.scrollMarginTop="120px";
+   reading.scrollIntoView({behavior:"smooth",block:"start"});
   };
  }
  explain.insertBefore(layer,explain.children[1]||null);
@@ -2734,6 +2781,10 @@ function enhanceLesson(){
  /* IXL: תרגול לפי מיומנות עם מונה התקדמות */
  var skill=document.createElement("p"); skill.className="skillLine practiceCounter";
  practice.insertBefore(skill,practice.children[1]||null);
+ var note=document.createElement("p");
+ note.textContent="האבחון והבדיקה הם לחימום בלבד. לכל שאלת תרגול נספר הניסיון האחרון."+
+   (qs.length<3?" זהו תרגול קצר. הוא מספק משוב בלבד, בלי קביעת שליטה.":" שליטה דורשת לפחות שלוש שאלות שונות ו־80% הצלחה.");
+ skill.after(note);
  refreshPath(); refreshPracticeCounter();
 }
 
