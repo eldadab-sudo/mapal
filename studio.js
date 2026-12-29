@@ -21,10 +21,10 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
-  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, או מחפשים נושא — למשל פרבולה — ואני מוביל אותך לשיעור.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
+  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, ואני מוביל אתכם לשיעור שמתאים לכם.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
   <p id="gradeNotice" role="status" hidden></p>
   <div class="mission">
-   <label><input type="checkbox" id="adaptiveMode" aria-describedby="modeInfo" style="width:22px;height:22px;margin:0 0 0 8px;vertical-align:middle;accent-color:#007566"> לימוד אדפטיבי</label>
+   <label><input type="checkbox" id="adaptiveMode" aria-describedby="modeInfo" style="width:22px;height:22px;margin:0 0 0 8px;vertical-align:middle;accent-color:#007566"> התאמת רמה אוטומטית</label>
    <div id="modeInfo" role="status"></div>
   </div>
   <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>אפשר להתחיל בכיתה או במקצוע.</p></div></div>
@@ -41,8 +41,8 @@
  mode.checked=read('mapal-auto-level')===true;
  function describeMode(){
   $('modeInfo').textContent=mode.checked?
-   'בלמידה עצמאית, כשיש מספיק מידע מהמבדק, הרמה תותאם אוטומטית בהמשך לשיעור. בתרגול נציע שינויים לבחירתכם.':
-   'הרמה תשתנה רק אם תבחרו בכך. הפעילו לימוד אדפטיבי להתאמה אוטומטית לפי המבדק.';
+   'אחרי שאלות הפתיחה, מפ״ל יבחר רמה שמתאימה לכם. בתרגול תוכלו לשנות אותה.':
+   'הרמה תישאר כמו שבחרתם. סמנו כאן כדי שמפ״ל יתאים אותה לפי התשובות שלכם.';
  }
  describeMode();
  mode.onchange=()=>{
@@ -175,7 +175,7 @@
      list.prepend(note);
     }
    }
-   if(!list.children.length)list.textContent='לא נמצאו נושאים לחיפוש הזה. נסו מילה אחרת, למשל פרבולה, שברים או הסתברות.';
+   if(!list.children.length)list.textContent='לא נמצאו נושאים לחיפוש הזה. נסו מילה אחרת, למשל שברים.';
   }; $('lookup').oninput();
  }
  // Match subject names across school stages without hiding any grades.
@@ -502,7 +502,7 @@ function setupTeacher(){
 function installCoach({panel,practice,questions,stage,level,target,topic,change,adapt}){
  const header=document.createElement('p');
  header.className='taskGoal';
- header.textContent=(target?'משימת מורה · יעד בתרגול '+target+'% · ':'')+'רמה '+LEVELS[level]+(adapt?' · לימוד אדפטיבי':'');
+ header.textContent=(target?'משימת מורה · יעד בתרגול '+target+'% · ':'')+'רמה '+LEVELS[level]+(adapt?' · רמה מותאמת':'');
  panel.querySelector('h3').after(header);
  function button(box,text,action){
   const b=document.createElement('button');b.textContent=text;b.onclick=action;box.append(b);
