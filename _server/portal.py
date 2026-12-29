@@ -1,3 +1,4 @@
+from billing import views as billing
 from django import forms
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -37,9 +38,10 @@ def signup(request):
 @never_cache
 @login_required
 def account(request):
-    return render(request,"account.html",{"alias":request.user.username})
+    return render(request,"account.html",{"alias":request.user.username,"checkout":billing.enabled()})
 
 urlpatterns = [
+    path("checkout/",billing.create),path("confirm/",billing.confirm),
     path("",account),
     path("signup/",signup),
     path("login/",LoginView.as_view(template_name="account.html")),

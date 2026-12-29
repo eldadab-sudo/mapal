@@ -10,6 +10,7 @@ button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16p
 <main><b>מפ״ל · סביבת בדיקה</b>
 {% if alias %}
 <h1>שלום, {{ alias }}</h1><p>אין מנוי בתשלום. נתוני הלמידה בדפדפן אינם מקושרים לחשבון הזה.</p>
+{% if checkout %}<form action="/checkout/" method="post">{% csrf_token %}<label>בדיקת PayPal ללא חיוב <select name="plan"><option value="day">יומי 29 ₪</option><option value="month">חודשי 99 ₪</option><option value="year">שנתי 699 ₪</option></select></label><button>מעבר לסביבת בדיקה</button></form>{% endif %}
 <form action="/logout/" method="post">{% csrf_token %}<button>יציאה מהחשבון</button></form>
 {% else %}
 <h1>{% if signup %}יצירת חשבון למבוגרים{% else %}כניסה לחשבון{% endif %}</h1>
