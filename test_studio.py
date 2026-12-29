@@ -29,6 +29,8 @@ with sync_playwright() as p:
   t.click('#schoolPanel .action')
   t.click('#schoolPanel .action')
   assert t.locator('.stagePractice .q').count()>=5
+  t.click(".q:visible .practiceHint summary")
+  assert t.inner_text(".q:visible .practiceHint p")
   t.locator('.stagePractice .q:visible').evaluate('q=>[...q.querySelectorAll(".opt")].find(b=>b.dataset.oi!==b.dataset.a).click()')
   t.click('.reflection summary')
   t.fill('.reflection textarea','בדיקה')
@@ -39,7 +41,12 @@ with sync_playwright() as p:
   t.reload()
   assert t.is_visible("#year") and t.is_visible("#continueLesson")
   assert "קריאה והבנת הנקרא" not in t.inner_text("#studio")
-  assert not t.is_visible("#courses")
+  assert t.is_visible("#courses")
+  t.select_option("#courses",label="חשבון")
+  assert t.locator("#year option[value='12']").is_disabled()
+  t.select_option("#year","1")
+  assert t.inner_text("#course")=="חשבון"
+  assert t.is_visible("#pathSummary")
   t.select_option('#year','12')
   assert not t.locator('#skills button').count()
   t.select_option('#courses','0')

@@ -164,3 +164,12 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 .reflection{padding:12px;background:#edf8f5;border-radius:12px;margin-top:12px}.reflection summary{font-weight:700;cursor:pointer}.reflection textarea{display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:8px}
 #studio #courses{width:100%;max-width:100%;min-width:0;min-height:48px;margin:0;font-weight:700;color:var(--teal);text-overflow:ellipsis}
 #studio .library>*{min-width:0}
+#studio .pick{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,2fr);gap:10px;margin:14px 0}
+#studio .pick select{width:100%;min-width:0;min-height:48px;margin:0;border:1px solid #8cbcb3;color:var(--teal)}
+#studio .library{display:block}
+#pathSummary{background:#eff8f6;border-radius:14px;padding:14px;margin:14px 0}
+#pathSummary progress{display:block;width:100%;accent-color:var(--teal);height:12px;margin-top:8px}
+.skillRetry,.practiceHint{padding:10px;margin:10px 0;border-radius:12px;background:#eef7fb}
+.skillRetry summary,.practiceHint summary{cursor:pointer;color:#174e66;font-weight:bold}
+.skillRetry button{display:block;width:100%;white-space:normal;margin:6px 0}
+#studio .pick{grid-template-columns:minmax(126px,1fr) minmax(0,2fr)}@media(max-width:345px){#studio .pick{grid-template-columns:1fr}}

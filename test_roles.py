@@ -27,6 +27,11 @@ with sync_playwright() as p:
       const expected=['6','8','10','5','7','9'][Array.from(document.querySelectorAll('.diagQ')).indexOf(q)];
       Array.from(options).find(b=>b.textContent!==expected).click()
     })""")
+    score=student.inner_text(".diagResult")
+    student.locator(".skillRetry summary").first.click()
+    student.locator(".skillRetry button").first.click()
+    assert student.locator(".skillRetry [role=status]").first.inner_text()
+    assert score==student.inner_text(".diagResult")
     student.click('.diagResult button')
     assert 'בסיסית' in student.inner_text('.taskGoal')
     student.click('#steps button:nth-child(4)')

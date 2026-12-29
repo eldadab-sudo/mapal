@@ -209,6 +209,32 @@ function mountProbe(layer,s,band,practice,language){
    const row=document.createElement('p');
    row.textContent=skill+' · '+n+' מתוך '+total+(total===1?' · שאלה אחת בלבד, דרוש תרגול נוסף להערכה':n<total?' · כדאי לחזור על הנושא':'');
    summary.append(row);
+   if(total>=2&&n<total){
+    const retry=document.createElement('details');
+    const title=document.createElement('summary');
+    title.textContent='תרגול חוזר ללא ציון · '+skill;
+    retry.append(title);
+    bank.forEach((q,i)=>{
+     if(q.skill!==skill||answers[i]===q.a)return;
+     const prompt=document.createElement('p'),feedback=document.createElement('p');
+     prompt.textContent=(q.passage?q.passage+' ':'')+q.q;
+     feedback.setAttribute('role','status');
+     retry.append(prompt);
+     const options=q.opts.map((text,j)=>{
+      const choice=document.createElement('button');
+      choice.type='button';choice.textContent=text;choice.dir='auto';
+      choice.onclick=()=>{
+       choice.disabled=true;
+       feedback.textContent=j===q.a?'נכון. '+(q.why||''):'נסו שוב. '+(q.why||'קראו שוב את השאלה ובדקו את האפשרויות שנותרו.');
+       if(j===q.a)options.forEach(b=>b.disabled=true);
+      };
+      retry.append(choice);return choice;
+     });
+     retry.append(feedback);
+    });
+    retry.className='skillRetry';
+    summary.append(retry);
+   }
   }
   card.append(summary,review);
   card.dispatchEvent(new Event('probecomplete',{bubbles:true}));

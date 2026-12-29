@@ -31,7 +31,7 @@ with sync_playwright() as p:
   assert t.locator('.diagQ:visible').count()==1
   assert not t.locator('.diagResult button').count()
   t.locator('.diagQ:visible button').first.click()
- assert t.locator('.probe details p').count()==6
+ assert t.locator('.probe details:not(.skillRetry) p').count()==6
  assert t.locator('.probe .diagResult').inner_text().find('מתוך 6')>=0
  assert t.evaluate('state.answered')==0
  assert t.evaluate('document.body.scrollWidth')==375

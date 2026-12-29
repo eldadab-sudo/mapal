@@ -21,12 +21,13 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
-  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><div class="line"><h1>הלמידה שלי</h1><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select></div>
-  <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>בוחרים כיתה, מקצוע ונושא.</p></div></div>
+  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
+  <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>אפשר להתחיל בכיתה או במקצוע.</p></div></div>
   <button id="continueLesson" hidden>חזרה לשיעור האחרון ←</button>
   <div id="inbox" hidden></div><div class="library">
-   <aside><select id="courses" aria-label="בחירת מקצוע"></select></aside>
+
    <div class="units"><div class="line"><h2 id="course"></h2><select id="difficulty" aria-label="רמת הלימוד"><option value="1">רמה בסיסית</option><option value="2">רמה בינונית</option><option value="3">רמה מתקדמת</option></select></div>
+   <div id="pathSummary" hidden></div>
    <input type="search" id="lookup" placeholder="חיפוש נושא בכל המקצועות…" aria-label="חיפוש נושא בכיתה">
    <div id="skills"></div></div>
   </div>
@@ -73,7 +74,15 @@
    shelf.append(card);
   }
  }
+ const catalog=GRADE_NAMES.map((_,i)=>subjectsFor(i+1));
+ const names=[...new Set(catalog.flat().map(c=>c.name))].sort((a,b)=>a.localeCompare(b,'he'));
+ let pending='';
  function draw(){
+  if(grade)pending='';
+  Array.from($('year').options).forEach((o,i)=>{
+   o.disabled=o.hidden=!!(i&&pending&&!catalog[i-1].some(c=>c.name===pending));
+  });
+  $('suggest').querySelector('p').textContent=pending?'עכשיו בוחרים כיתה.':'אפשר להתחיל בכיתה או במקצוע.';
   showInbox();
   const subjects=grade?subjectsFor(grade):[];
   if(!subjects[subject])subject=null;
@@ -91,9 +100,15 @@
   };
   const stat=(c,t)=>records[[grade,c.name,t,level].join('|')];
   const courses=$('courses');
-  courses.replaceChildren(new Option('בחירת מקצוע',''),...subjects.map((c,j)=>new Option(c.name,j)));
-  courses.value=subject??'';
+  courses.replaceChildren(new Option('בחירת מקצוע',''),...(grade?subjects.map((c,j)=>new Option(c.name,j)):names.map(n=>new Option(n,n))));
+  courses.value=grade?(subject??''):pending;
   courses.onchange=()=>{
+   if(!grade){
+    pending=courses.value;
+    draw();
+    if(pending)$('year').focus();
+    return;
+   }
    subject=courses.value===''?null:Number(courses.value);
    $('lookup').value='';
    draw();
@@ -101,21 +116,37 @@
   $('course').tabIndex=-1;
   $('course').textContent=s?s.name:'חיפוש ישיר בכיתה';
   $('difficulty').hidden=!s;
+  const summary=$('pathSummary');
+  summary.hidden=!s;
+  if(s){
+   const stats=s.topics.map(t=>stat(s,t));
+   const started=stats.filter(r=>r?.answered).length;
+   const revisit=stats.findIndex(r=>r?.answered>=3&&r.correct/r.answered<0.8);
+   summary.innerHTML='<strong>תרגלתם '+started+' מתוך '+stats.length+' נושאים ברמה זו</strong><progress aria-label="נושאים שתורגלו" value="'+started+'" max="'+stats.length+'"></progress>';
+   if(revisit>=0){
+    const retry=document.createElement('button');
+    retry.textContent='מומלץ לחזור על '+s.topics[revisit]+' ←';
+    retry.onclick=()=>openTopic(subject,revisit);
+    summary.append(retry);
+   }
+  }
+  $('lookup').placeholder=s?'חיפוש נושא במקצוע…':'חיפוש נושא בכל המקצועות…';
+  $('lookup').setAttribute('aria-label',$('lookup').placeholder);
   $('skills').hidden=!s;
   $('lookup').oninput=()=>{
    const q=$('lookup').value.trim(), list=$('skills');
    list.hidden=!s&&!q;list.replaceChildren();
    subjects.forEach((c,j)=>c.topics.forEach((t,k)=>{
-    if(q?!(c.name+' '+t).includes(q):j!==subject)return;
+    if((s&&j!==subject)||(!s&&!q)||(q&&!(c.name+' '+t).includes(q)))return;
     const r=stat(c,t), pct=r?.answered?Math.round(100*r.correct/r.answered):0;
     const b=document.createElement('button');
-    b.innerHTML=`<span class="num">${k+1}</span><span>${q?esc(c.name)+' · ':''}${esc(t)}<small>${r?.answered?pct+'% הצלחה בתרגול':'טרם תורגל'}</small></span><span class="meter"><i style="width:${pct}%"></i></span><span>‹</span>`;
+    b.innerHTML=`<span class="num">${k+1}</span><span>${q?esc(c.name)+' · ':''}${esc(t)}<small>${r?.answered?r.correct+' מתוך '+r.answered+' נכונות · '+pct+'%':'טרם תורגל'}</small></span><span class="meter"><i style="width:${pct}%"></i></span><span>‹</span>`;
     b.onclick=()=>openTopic(j,k);list.append(b);
    }));
    if(!list.children.length)list.textContent='לא נמצאו נושאים בכיתה זו. נסו מילה אחרת.';
   }; $('lookup').oninput();
  }
- $('year').onchange=e=>{grade=+e.target.value;subject=null;$('lookup').value='';draw();if(grade)$('courses').focus({preventScroll:true})};
+ $('year').onchange=e=>{grade=+e.target.value;subject=pending&&grade?catalog[grade-1].findIndex(c=>c.name===pending):null;$('lookup').value='';draw();if(grade)$('courses').focus({preventScroll:true})};
  $('difficulty').onchange=e=>{level=+e.target.value;draw()};
  let target=null,assignedLevel=null;
  function openTopic(j,k,goal=null,assigned=level){
@@ -291,7 +322,7 @@
  $('year').prepend(new Option('בחירת כיתה','0'));
  function home(){
   if(!$('controls').hidden){clearInterval(examTimer);panel.hidden=$('exam').hidden=$('controls').hidden=true;$('studio').hidden=false}
-  subject=null;grade=registered?profile.grade:0;$('lookup').value='';draw();
+  pending='';subject=null;grade=registered?profile.grade:0;$('lookup').value='';draw();
  }
  document.querySelector('[data-view="learn"]').addEventListener('click',home);
  document.querySelector('.appLogo').addEventListener('click',home);
@@ -435,6 +466,10 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
   q.append(correction);
  }
  for(const q of questions){
+  const hint=document.createElement('details');
+  hint.className='practiceHint';
+  hint.innerHTML='<summary>צריכים רמז?</summary><p>'+esc(approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder)+'</p>';
+  q.querySelector('p').after(hint);
   reflect(q);
   q.addEventListener('click',e=>{
    if(!e.target.closest('.opt'))return;
