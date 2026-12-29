@@ -39,7 +39,10 @@ with sync_playwright() as p:
    document.querySelector('[data-stage-target="practice"]').click();
    document.querySelectorAll('.stagePractice .q .opt').forEach(o=>{if(o.dataset.a===o.dataset.oi)o.click()});
   }""")
-  assert record()['answered']==record()['correct']==5, record()
+  # A new round adds five new prompts. Replaying a prompt must not add a point.
+  assert record()['answered']==record()['correct']==5*(i+1), record()
+  t.evaluate("""() => recordAnswer(currentCtx,true,document.querySelector('.stagePractice .q p b').textContent)""")
+  assert record()['answered']==record()['correct']==5*(i+1), record()
   t.evaluate('renderLesson(false)')
  print('Mastery OK')
  assert not errors, errors

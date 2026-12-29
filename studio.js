@@ -221,7 +221,8 @@
  const original=window.renderLesson;
  window.renderLesson=function(scroll){
   $('copyStatus').textContent='';$('lessonURL').hidden=true;
-  original(scroll);
+  practiceAssignment=!!target;
+  try{original(scroll)}finally{practiceAssignment=false}
   if(panel.hidden||!flowComplete())return;
   ({grade,subject,level}=sel);
   Object.assign(last,sel,{goal:target});
@@ -259,6 +260,7 @@
     if(picked!==right)picked.classList.add('wrong');
     q.dataset.done='1';
     fb.className='feedback '+(picked===right?'good':'bad');
+    explainChoice(q);
     fb.textContent='תשובה שמורה: '+picked.textContent+'. '+picked.dataset.why;
     return saved;
    });
@@ -337,7 +339,7 @@
   if(guestMode)return;
   if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
-   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','auto-level','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
+   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','auto-level','practice-rounds-v1','recent-prompts','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };

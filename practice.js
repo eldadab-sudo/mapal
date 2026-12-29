@@ -1,3 +1,4 @@
+let practiceAssignment=false;
 // Practice engine: bigger, level-aware, non-repeating practice.
 // Every entry to a topic (and every "more practice" / new exam) advances a
 // round counter, so the student gets a different set, in a different order,
@@ -224,51 +225,60 @@
   return out;
  }
 
- // ---- transformations of existing questions: reasoning, error-spotting, pairs ----
- function transformedPool(base,level,rand){
-  const out=[],clean=base.filter(q=>q&&q.q&&Array.isArray(q.opts)&&q.opts.length>=3&&q.why);
-  clean.forEach((q,i)=>{
-   const right=q.opts[q.a],wrongs=q.opts.filter((_,j)=>j!==q.a);
-   if(level>=2&&clean.length>=3){
-    const otherWhys=shuffle(clean.filter((_,j)=>j!==i).map(x=>x.why),rand).slice(0,2);
-    if(otherWhys.length===2)out.push(Q('איזה נימוק תומך בתשובה הנכונה לשאלה: ״'+norm(q.q)+'״',
-     [q.why,...otherWhys],0,'הנימוק הנכון: '+q.why+' התשובה הנכונה היא ״'+right+'״.',2));
-   }
-   if(level>=2&&wrongs.length){
-    const wrong=wrongs[Math.floor(rand()*wrongs.length)];
-    out.push(Q('תלמיד ענה ״'+wrong+'״ על השאלה: ״'+norm(q.q)+'״ מהי התשובה הנכונה?',
-     [right,...wrongs.filter(w=>w!==wrong).slice(0,2)],0,'התשובה הנכונה היא ״'+right+'״. '+q.why,2));
-   }
-   if(level>=3&&wrongs.length>=2){
-    out.push(Q('איזו מהתשובות הבאות אינה נכונה לשאלה: ״'+norm(q.q)+'״',
-     [wrongs[0],right,wrongs[1]],0,'״'+right+'״ היא התשובה הנכונה, ולכן ״'+wrongs[0]+'״ אינה נכונה. '+q.why,3));
-   }
-  });
-  if(level>=3&&clean.length>=2){
-   for(let i=0;i+1<clean.length;i+=2){
-    const q1=clean[i],q2=clean[i+1],r1=q1.opts[q1.a],r2=q2.opts[q2.a];
-    const w1=q1.opts.find((_,j)=>j!==q1.a),w2=q2.opts.find((_,j)=>j!==q2.a);
-    if(w1&&w2)out.push(Q('ענו על שתי השאלות: (1) '+norm(q1.q)+' (2) '+norm(q2.q)+' איזה זוג תשובות נכון?',
-     [r1+' | '+r2,w1+' | '+r2,r1+' | '+w2],0,'(1) '+q1.why+' (2) '+q2.why,3));
-   }
-  }
-  return out;
+ // Match the actual prompt even when a review label or punctuation changes.
+ function identity(q){
+  return norm(q.q).replace(/^(?:חזרה מעורבת · |בנושא )[^:]{1,90}:\s*/,'')
+   .replace(/[?!.,״׳"\s]+/g,' ').trim().toLowerCase();
  }
-
+ function chooseRound(pool,want,key){
+  const storage='mapal-recent-prompts';
+  let history={};
+  try{history=JSON.parse(learningStore.getItem(storage)||'{}')||{}}catch{}
+  const recent=Array.isArray(history[key])?history[key]:[];
+  const fresh=pool.filter(q=>!recent.includes(identity(q)));
+  // Prefer a shorter fresh set to filling a round with familiar questions.
+  const picked=fresh.length?fresh.slice(0,want):
+   pool.sort((a,b)=>recent.indexOf(identity(a))-recent.indexOf(identity(b))).slice(0,want);
+  const ids=picked.map(identity);
+  delete history[key];
+  history[key]=recent.filter(id=>!ids.includes(id)).concat(ids).slice(-80);
+  try{learningStore.setItem(storage,JSON.stringify(Object.fromEntries(Object.entries(history).slice(-30))))}catch{}
+  return picked;
+ }
+ function earlyAddition(level,rand){
+  const limit=level===1?10:level===2?15:19;
+  const pool=[];
+  for(let n=4;n<=limit;n++)for(let a=2;a<n-1;a++){
+   const b=n-a;
+   pool.push(numQ('בקופסה היו '+a+' חרוזים. הוסיפו עוד '+b+'. כמה חרוזים יש עכשיו?',n,
+    'מוסיפים חרוזים ולכן מחברים. מתחילים ב־'+a+' וסופרים '+b+' צעדים קדימה. '+Array.from({length:b},(_,i)=>a+i+1).join(', ')+'.',[n-1,n+1,a]));
+   pool.push(numQ('בסל היו '+n+' אגסים. חילקו '+b+' אגסים. כמה נשארו?',a,
+    'מחסרים את מה שחילקו. מ־'+n+' יורדים '+b+' צעדים עד '+a+'. נבדוק בחיבור. ⁦'+a+' + '+b+' = '+n+'⁩.',[a-1,a+1,n]));
+  }
+  return shuffle(pool,rand);
+ }
  window.lessonQuestions=function(s,band,diagnostic){
   const base=origLessonQuestions(s,band,diagnostic);
-  if(diagnostic||firstGradeAddition(s)||!base||!base.length)return base;
+  if(diagnostic||!base||!base.length)return base;
+  if(practiceAssignment){
+   window.__mapalRound=null;
+   return base;
+  }
   const topic=s.topics[sel.topic],grade=sel.grade,level=sel.level||2;
   const key=[grade,s.name,topic,level].join('|');
   const round=nextRound(key);
   const tier=Math.floor((round-1)/3); // endless: challenge grows every 3 rounds
   window.__mapalRound={round,tier,topic,level};
   const rand=rng(hash(key+'|'+round));
+  const historyKey=[grade,s.name,topic].join('|');
+  if(firstGradeAddition(s)){
+   const items=round===1?base:earlyAddition(level,rand);
+   return chooseRound(items,5,historyKey).map(randomOptions);
+  }
   const isMath=/מתמטיקה|חשבון|חשבונאות/.test(s.name);
   let pool=base.map(q=>({...q,d:q.d||1}));
   if(isMath)pool=pool.concat(mathPool(topic,grade,level,rand));
   if(/אנגלית/.test(s.name))pool=pool.concat(englishPool(topic,level,rand));
-  pool=pool.concat(transformedPool(base,level,rand));
   // endless mixed review: from round 2 on, pull questions from other topics
   // of the same subject so the pool never runs dry and old material returns
   // in new combinations.
@@ -278,7 +288,6 @@
    others.forEach(i=>{
     try{sel.topic=i;const ob=origLessonQuestions(s,band,false)||[];
      ob.slice(0,3).forEach(q=>pool.push({...q,d:Math.max(2,q.d||2),q:'חזרה מעורבת · '+s.topics[i]+': '+q.q}));
-     pool=pool.concat(transformedPool(ob,Math.max(level,2),rand).slice(0,2));
     }catch(e){}
    });
    sel.topic=savedTopic;
@@ -286,7 +295,7 @@
   if(tier>=1&&isMath)pool=pool.concat(mathPool(topic,grade,3,rand));
   if(tier>=1&&/אנגלית/.test(s.name))pool=pool.concat(englishPool(topic,3,rand));
   // dedup by question text
-  const seen=new Set();pool=pool.filter(q=>{const k=norm(q.q);if(seen.has(k))return false;seen.add(k);return true});
+  const seen=new Set();pool=pool.filter(q=>{const k=identity(q);if(seen.has(k))return false;seen.add(k);return true});
   // level mix: L1 mostly core, L2 core+reasoning, L3 reasoning/challenge first
   const want=level===1?8:level===2?10:12;
   const byD=d=>shuffle(pool.filter(q=>(q.d||1)===d),rand);
@@ -294,16 +303,11 @@
   if(level===1)ordered=[...byD(1),...byD(2),...byD(3)];
   else if(level===2)ordered=[...shuffle([...byD(1),...byD(2)],rand),...byD(3)];
   else ordered=[...shuffle([...byD(2),...byD(3)],rand),...byD(1)];
-  // rotate by round so re-entry starts at a different place in the pool
-  if(ordered.length>want){
-   const start=((round-1)*want)%ordered.length;
-   ordered=ordered.slice(start).concat(ordered.slice(0,start));
-  }
-  const picked=ordered.slice(0,Math.min(want,ordered.length));
-  return picked.map(q=>{
+  return chooseRound(ordered,want,historyKey).map(randomOptions);
+  function randomOptions(q){
    const order=shuffle(q.opts.map((o,i)=>({o,ok:i===q.a})),rand);
    return{q:q.q,opts:order.map(x=>x.o),a:order.findIndex(x=>x.ok),why:q.why};
-  });
+  }
  };
 
  // ---- extra worked example + choose-again buttons in the practice stage ----
@@ -323,12 +327,13 @@
      if(pair)extra='<p><b>דוגמה נוספת:</b> '+esc(pair[0])+'</p><p><b>פתרון:</b> '+esc(pair[1])+'</p>';
     }catch(e){}
     box.innerHTML='<b>רוצים עוד? התרגול לא נגמר</b>'+extra+'<p>סבב '+(window.__mapalRound?window.__mapalRound.round:1)+(window.__mapalRound&&window.__mapalRound.tier?' · דרגת אתגר '+window.__mapalRound.tier+' — השאלות מתקשות ככל שמתקדמים':'')+'. בכל סבב שאלות חדשות, מספרים אחרים וחזרה מעורבת מנושאים קודמים.</p>'+
-     '<p>בכל כניסה מחדש השאלות מתחלפות: סדר אחר, מספרים אחרים ושאלות חשיבה חדשות. בוחרים מה לעשות עכשיו:</p>'+
+     '<p>ניתנת עדיפות לשאלות חדשות. כשהמאגר נגמר חוזרים לתרגול שאלות קודמות. בוחרים מה לעשות עכשיו:</p>'+
      '<div class="subjectActions">'+
      '<button class="cta" type="button" data-more="practice">עוד תרגול חדש</button>'+
      '<button class="cta alt" type="button" data-more="exam">מבחן נוסף</button>'+'<button class="cta alt" type="button" data-more="mixed">מבחן מעורב מכל הנושאים</button>'+
      (sel.level<3?'<button class="cta alt" type="button" data-more="harder">רמה מאתגרת יותר</button>':'')+
      '</div>';
+    if(practiceAssignment)return;
     const actions=practice.querySelector('.subjectActions');
     if(actions)actions.before(box);else practice.appendChild(box);
     box.querySelectorAll('[data-more]').forEach(btn=>{

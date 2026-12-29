@@ -87,7 +87,7 @@ function applicationCard(s,band,level,enr){
  card.innerHTML='<h4>מיישמים ובודקים</h4><p>'+esc(label)+'</p><p><bdi>'+esc(pair[0])+'</bdi></p>'+
  (level===1?'<details><summary>רמז מתוך הדוגמה</summary>'+richText(enr.example)+'</details>':'')+
  '<textarea aria-label="התשובה שלי למשימת היישום" rows="3" placeholder="אפשר לכתוב כאן בלי פרטים אישיים"></textarea>'+
- '<p>התשובה אינה נשמרת ואינה נכללת בציון.</p><details><summary>השוואה לפתרון אפשרי</summary><p><bdi>'+esc(pair[1])+'</bdi></p></details>';
+ '<p>התשובה אינה נשמרת ואינה נכללת בציון.</p><details><summary>הסבר את התשובה</summary><strong>דרך פתרון אפשרית</strong><p><bdi>'+esc(pair[1])+'</bdi></p></details>';
  return card;
 }
 

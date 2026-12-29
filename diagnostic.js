@@ -109,7 +109,9 @@ function buildProbe(s,band,grade,topicIndex,practice,language){
  if(reading){(grade<=2?firstReading():readingProbe(grade)).forEach(add);cases=null}
  if(cases)for(const [skill,a,b,c,...prompts] of cases){
   const opts=[a,b,c];
-  prompts.forEach((q,i)=>add({q,opts,a:i,skill,why:''}));
+  const reasons=probeSteps[[skill,...opts].join('|')];
+  prompts.forEach((q,i)=>add({q,opts,a:i,skill,why:reasons?.[i]||'',
+   matches:reasons?null:opts.map((name,j)=>[name,prompts[j]])}));
  }
  // Round-robin across other topics. Restore the current lesson even on error.
  if(bank.length<6){
@@ -149,7 +151,7 @@ function mountProbe(layer,s,band,practice,language){
  const languages=probeLanguages[s.name];
  const bank=buildProbe(s,band,sel.grade,sel.topic,practice,language);
  const card=document.createElement('div');card.className='modelCard probe';
- card.innerHTML='<h4>מבדק פתיחה · '+esc(s.name)+'</h4><p>דגימה של מיומנויות במקצוע. התוצאה מסייעת בבחירת רמה ואינה ציון.</p><div class="probeCount" aria-live="polite"></div><div class="passage"></div><div class="items"></div><div class="diagResult" role="status"></div><div class="modelBtns"><button class="diagSkip">דילוג להסבר</button></div>';
+ card.innerHTML='<h4>מבדק פתיחה · '+esc(s.name)+'</h4><p>דגימה של מיומנויות במקצוע. התוצאה מסייעת בבחירת רמה ואינה ציון. בסיום תוכלו לפתוח הסבר לכל תשובה.</p><div class="probeCount" aria-live="polite"></div><div class="passage"></div><div class="items"></div><div class="diagResult" role="status"></div><div class="modelBtns"><button class="diagSkip">דילוג להסבר</button></div>';
  layer.append(card);
  if(languages){
   const label=document.createElement('label'),select=document.createElement('select');
@@ -195,14 +197,15 @@ function mountProbe(layer,s,band,practice,language){
   passage.hidden=true;count.textContent='סיכום המבדק';
   card.querySelector('.diagSkip').hidden=true;
   const skills=new Map(),review=document.createElement('details');
+  review.open=true;
   review.innerHTML='<summary>בדיקת התשובות והסברים</summary>';
   if(bank[0].passage)review.append(passage.textContent);
   bank.forEach((q,i)=>{
    const score=skills.get(q.skill)||[0,0];
    score[1]++;if(q.a===answers[i])score[0]++;skills.set(q.skill,score);
    const row=document.createElement('p');
-   row.dir='auto';row.textContent=(i+1)+'. '+q.q+' — '+(answers[i]===q.a?'נכון. ':'בחרתם '+q.opts[answers[i]]+'. התשובה הנכונה היא ')+q.opts[q.a]+'. '+(q.why||'');
-   review.append(row);
+   row.dir='auto';row.textContent=(i+1)+'. '+q.q+' — '+(answers[i]===q.a?'נכון. ':'בחרתם '+q.opts[answers[i]]+'. התשובה הנכונה היא ')+q.opts[q.a]+'.';
+   review.append(row,answerGuide(q,q.opts[answers[i]]));
   });
   const summary=document.createElement('div');
   for(const [skill,[n,total]] of skills){
@@ -230,7 +233,7 @@ function mountProbe(layer,s,band,practice,language){
       };
       retry.append(choice);return choice;
      });
-     retry.append(feedback);
+     retry.append(feedback,answerGuide(q));
     });
     retry.className='skillRetry';
     summary.append(retry);
@@ -361,3 +364,15 @@ const probeRevisions=new Map([
 ["בגנטיקה: בהכלאה Aa×aa, מה אחוז הצאצאים aa?", ["בהורשה מנדלית פשוטה, מה ההסתברות לצירוף aa בצאצא של הורים בעלי הצירופים Aa ו־aa?", "50%", "25%", "100%", "הורה אחד תורם תמיד a והשני בהסתברות חצי. מדובר בהסתברות לכל צאצא."]],
 ["במשאבי מים בישראל: מהו מקור מים מרכזי כיום?", ["איזה תהליך מגדיל את אספקת המים המתוקים בישראל באמצעות הפחתת מליחותם של מי הים?", "התפלה", "איסוף מי גשם", "השקיה בקולחים", "התפלה מפרידה מלחים מן המים. השבת קולחים מספקת מים לשימוש חוזר, בעיקר בחקלאות."]],
 ]);
+
+// Aligned with the unshuffled scenarios. Include options to distinguish shared skill names.
+const probeSteps={
+ 'מספרים וסדר|6|8|10':['מתקדמים מ־5 צעד אחד ומגיעים ל־6.','סופרים לפי הסדר 7, 8, 9. המספר האמצעי הוא 8.','עשר יחידות יוצרות עשרת אחת. ב־10 יש עשרת אחת ואפס יחידות בודדות.'],
+ 'יישום|5|7|9':['מורידים מ־8 שלוש קוביות בזו אחר זו. נשארות 7, אחר כך 6 ולבסוף 5.','מ־4 עד 10 חסרים 6 קלפים. צריך עוד אחד עד 11, כלומר 7 קלפים.','מתחילים ב־6 ומוסיפים ילד בכל צעד. סופרים 7, 8, 9.'],
+ 'מבנה עשרוני|36|63|60':['שלוש עשרות הן 30. מוסיפים שש יחידות ומקבלים 36.','מתקדמים צעד אחד מ־62 ומגיעים ל־63. עוד צעד אחד מביא אותנו ל־64.','בכל עשרת יש עשר יחידות. שש קבוצות של עשר הן 60 יחידות.'],
+ 'בעיות מילוליות|28|32|42':['נפרק את 12 לעשר ועוד שתיים. מ־40 מורידים עשר ונשארים 30. מורידים עוד שתיים ונשארים 28.','מוסיפים ל־24 שש מדבקות כדי להגיע ל־30. נשארו עוד שתיים להוסיף, ולכן נקבל 32.','מוסיפים חמישה כיסאות ל־35 ומגיעים ל־40. נשארו עוד שני כיסאות, ובסך הכול 42.'],
+ 'שברים וכמויות|12|18|24':['חצי פירושו חלק אחד מתוך שני חלקים שווים. מחלקים 24 בשתיים ומקבלים 12 בכל חלק.','מחלקים 24 לארבעה חלקים שווים. בכל רבע יש 6, ולכן בשלושה רבעים יש 18.','השלם מכיל ארבעה רבעים. בכל רבע יש 6, ולכן מחברים ארבע פעמים 6 ומקבלים 24.'],
+ 'מספרים עשרוניים|0.4|0.04|0.44':['הספרה הראשונה מימין לנקודה מייצגת עשיריות. נכתוב שם 4 ונקבל 0.4.','הספרה השנייה מימין לנקודה מייצגת מאיות. אין עשיריות שלמות, לכן נכתוב 0.04.','ארבע עשיריות הן 40 מאיות. יחד עם עוד ארבע מאיות נקבל 44 מאיות, כלומר 0.44.'],
+ 'אחוזים|80|100|120':['חמישית מ־100 היא 20. בהנחה מפחיתים את הסכום הזה מהמחיר ומקבלים 80 שקלים.','אחרי הנחה של 20% משלמים 80% מהמחיר. אם 80% הם 80 שקלים, אחוז אחד הוא שקל אחד והמחיר המלא הוא 100 שקלים.','20% ממאה הם עשרים. התקציב גדל, לכן מוסיפים אותם לסכום המקורי ומקבלים 120 שקלים.'],
+ 'קריאת נתונים|4|5|6':['המספרים מסודרים מהקטן לגדול. החציון הוא המספר שבאמצע, בין 2 ל־9.','מחברים את שלושת הערכים ומקבלים 15. מחלקים במספר הערכים, שלושה, ומקבלים 5.','הטווח הוא ההפרש בין הערך הגבוה לנמוך. מחסרים 1 מ־7 ומקבלים 6.']
+};

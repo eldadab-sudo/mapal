@@ -837,9 +837,16 @@ const learningStore=(()=>{
  };
 })();
 </script>
-<script src="diagnostic.js?v=22"></script>
+<style>
+.answerGuide{margin:12px 0;padding:8px 14px;border:1px solid #84cabc;border-radius:14px;background:#edfaf6;color:#163c39;line-height:1.7;overflow-wrap:anywhere}
+.answerGuide>summary{cursor:pointer;font-weight:bold;color:#056456;padding:9px 0}
+.answerGuide>div{margin:8px 0}
+.answerGuide strong{display:block}
+</style>
+<script src="answers.js?v=1"></script>
+<script src="diagnostic.js?v=23"></script>
 <script src="applications.js?v=1"></script>
-<script src="teaching.js?v=2"></script>
+<script src="teaching.js?v=3"></script>
 <script>
 /* גלילה דטרמיניסטית לראש מדור: מיידית ומחושבת, בלי גלילה חלקה שנקטעת
    בטלפון (פוקוס על כפתור שנבנה מחדש / סרגל כתובת / שינוי גובה מעל המדור),
@@ -985,8 +992,9 @@ function bindQuestions(root){
       box.querySelectorAll(".opt").forEach(function(x){ if(+x.getAttribute("data-oi")===right) x.classList.add("correct"); });
       state.answered++;
       var fb=box.querySelector(".feedback");
-      if(mine===right){ state.correct++; state.points+=10; fb.textContent="מצוין, תשובה נכונה. "+b.getAttribute("data-why"); fb.className="feedback good"; }
-      else{ b.classList.add("wrong"); fb.textContent="התשובה הנכונה מסומנת בירוק. "+b.getAttribute("data-why"); fb.className="feedback bad"; }
+      if(mine===right){ state.correct++; state.points+=10; fb.textContent="מצוין, תשובה נכונה."; fb.className="feedback good"; }
+      else{ b.classList.add("wrong"); fb.textContent="התשובה הנכונה מסומנת בירוק."; fb.className="feedback bad"; }
+      explainChoice(box);
       recordAnswer(currentCtx, mine===right, box.querySelector("p b").textContent);
       if(currentCtx) bubble(nextStepText(currentCtx));
       save();
@@ -1067,6 +1075,8 @@ document.getElementById("startExam").onclick=function(){
     box.querySelectorAll(".q").forEach(function(qEl){
       var opts=qEl.querySelectorAll(".opt"), why="";
       opts.forEach(function(o){ if(+o.getAttribute("data-oi")===+o.getAttribute("data-a")){ o.classList.add("correct"); why=o.getAttribute("data-why"); } });
+      opts.forEach(o=>o.disabled=true);
+      explainChoice(qEl);
       var fb=qEl.querySelector(".feedback");
       if(fb && !qEl.dataset.done){ fb.textContent="הפתרון: התשובה הנכונה מסומנת בירוק. "+why; fb.className="feedback good"; }
     });
@@ -2399,8 +2409,8 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 </script>
 
 
-<script src="practice.js?v=grades17"></script>
-<script src="studio.js?v=17"></script>
+<script src="practice.js?v=answers1"></script>
+<script src="studio.js?v=18"></script>
 
 <script id="avatar-pose-switcher">
 (function(){
