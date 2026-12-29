@@ -107,6 +107,10 @@ function buildProbe(s,band,grade,topicIndex,practice,language){
   ['מספרים וסדר','6','8','10','איזה מספר בא אחרי 5?','איזה מספר נמצא בין 7 ל־9?','איזה מספר הוא עשרת שלמה?'],
   ['יישום','5','7','9','היו 8 קוביות ולקחו 3. כמה נשארו?','היו לי 4 קלפים. כמה חסרים לי כדי להגיע ל־11?','לקבוצה של 6 ילדים הצטרפו עוד 3. כמה יש עכשיו?']];
  if(reading){(grade<=2?firstReading():readingProbe(grade)).forEach(add);cases=null}
+ if(grade===6&&s.name==='חשבון'){
+  sixthGradeMath().forEach(add);
+  cases=null;
+ }
  if(cases)for(const [skill,a,b,c,...prompts] of cases){
   const opts=[a,b,c];
   const reasons=probeSteps[[skill,...opts].join('|')];
@@ -151,7 +155,8 @@ function mountProbe(layer,s,band,practice,language){
  const languages=probeLanguages[s.name];
  const bank=buildProbe(s,band,sel.grade,sel.topic,practice,language);
  const card=document.createElement('div');card.className='modelCard probe';
- card.innerHTML='<h4>מבדק פתיחה · '+esc(s.name)+'</h4><p>דגימה של מיומנויות במקצוע. התוצאה מסייעת בבחירת רמה ואינה ציון. בסיום תוכלו לפתוח הסבר לכל תשובה.</p><div class="probeCount" aria-live="polite"></div><div class="passage"></div><div class="items"></div><div class="diagResult" role="status"></div><div class="modelBtns"><button class="diagSkip">דילוג להסבר</button></div>';
+ const intro=sel.grade<=2?'בוחרים תשובה אחת. אפשר לנסות בלי חשש.':sel.grade<=6?'נפתור כמה שאלות בלי ציון ונראה מה כדאי לתרגל.':'התשובות יעזרו לבחור רמת תרגול. אין ציון.';
+ card.innerHTML='<h4>'+esc(s.name)+' · כיתה '+esc(GRADE_NAMES[sel.grade-1])+'</h4><p>'+intro+'</p><div class="probeCount" aria-live="polite"></div><div class="passage"></div><div class="items"></div><div class="diagResult" role="status"></div><div class="modelBtns"><button class="diagSkip">ישר להסבר</button></div>';
  layer.append(card);
  if(languages){
   const label=document.createElement('label'),select=document.createElement('select');
@@ -174,6 +179,7 @@ function mountProbe(layer,s,band,practice,language){
   const box=document.createElement('div');box.className='diagQ';box.hidden=i!==0;box.tabIndex=-1;
   box.innerHTML='<p dir="auto"><b>'+esc(q.q)+'</b></p><div class="opts"></div>';
   box.dataset.skill=q.skill;
+  if(q.opts.every(o=>String(o).length<=6))box.classList.add('briefAnswers');
   q.opts.forEach((option,j)=>{
    const b=document.createElement('button');b.className='opt';b.textContent=option;b.dir='auto';
    b.onclick=()=>{
@@ -194,7 +200,8 @@ function mountProbe(layer,s,band,practice,language){
   if(i){boxes[i].focus({preventScroll:true});count.scrollIntoView({block:'nearest'})}
  }
  function finish(){
-  passage.hidden=true;count.textContent='סיכום המבדק';
+  card.querySelector(':scope > p').hidden=true;
+  passage.hidden=true;count.textContent='איך היה?';
   card.querySelector('.diagSkip').hidden=true;
   const skills=new Map(),review=document.createElement('details');
   review.open=true;
@@ -210,12 +217,12 @@ function mountProbe(layer,s,band,practice,language){
   const summary=document.createElement('div');
   for(const [skill,[n,total]] of skills){
    const row=document.createElement('p');
-   row.textContent=skill+' · '+n+' מתוך '+total+(total===1?' · שאלה אחת בלבד, דרוש תרגול נוסף להערכה':n<total?' · כדאי לחזור על הנושא':'');
+   row.textContent=skill+' · '+n+' מתוך '+total+(total===1?' · ננסה עוד שאלה בהמשך':n<total?' · כדאי לחזור על הנושא':'');
    summary.append(row);
    if(total>=2&&n<total){
     const retry=document.createElement('details');
     const title=document.createElement('summary');
-    title.textContent='תרגול חוזר ללא ציון · '+skill;
+    title.textContent='ננסה שוב · '+skill;
     retry.append(title);
     bank.forEach((q,i)=>{
      if(q.skill!==skill||answers[i]===q.a)return;
@@ -267,7 +274,7 @@ function byAge(name,grade,topic){
  ['מבנה עשרוני','36','63','60','מהו המספר המורכב משלוש עשרות ושש יחידות?','איזה מספר נמצא בין 62 ל־64?','כמה הן שש עשרות?'],
  ['בעיות מילוליות','28','32','42','יש 40 חרוזים. ב־12 השתמשנו. כמה נשארו?','היו 24 מדבקות וקיבלנו עוד 8. כמה יש כעת?','יש 35 כיסאות. כמה יהיו אם נוסיף 7?']];
  if(name==='חשבון'&&grade>=5)return [
- ['שברים וכמויות','12','18','24','כמה הם חצי מ־24?','כמה הם שלושה רבעים מ־24?','רבע מכמות הוא 6. מה הכמות השלמה?'],
+ ['שברים וכמויות','12','18','24','מהו חצי מ־24?','מהם שלושה רבעים מ־24?','רבע מהכיתה יצא לחצר. בחצר יש 6 תלמידים. כמה תלמידים יש בכיתה כולה?'],
  ['מספרים עשרוניים','0.4','0.04','0.44','איזה מספר שווה לארבע עשיריות?','איזה מספר שווה לארבע מאיות?','מה הסכום של ארבע עשיריות וארבע מאיות?']];
  if(name==='מוזיקה'&&grade<=3)return [
  ['קצב','2','3','4','מוחאים פעם אחת בכל פעמה. כמה מחיאות בשתי פעימות?','מחאנו פעמיים ואז עוד פעם. כמה מחיאות שמענו?','מחאנו פעמיים וחזרנו על הזוג. כמה מחיאות היו בסך הכול?'],
@@ -376,3 +383,29 @@ const probeSteps={
  'אחוזים|80|100|120':['חמישית מ־100 היא 20. בהנחה מפחיתים את הסכום הזה מהמחיר ומקבלים 80 שקלים.','אחרי הנחה של 20% משלמים 80% מהמחיר. אם 80% הם 80 שקלים, אחוז אחד הוא שקל אחד והמחיר המלא הוא 100 שקלים.','20% ממאה הם עשרים. התקציב גדל, לכן מוסיפים אותם לסכום המקורי ומקבלים 120 שקלים.'],
  'קריאת נתונים|4|5|6':['המספרים מסודרים מהקטן לגדול. החציון הוא המספר שבאמצע, בין 2 ל־9.','מחברים את שלושת הערכים ומקבלים 15. מחלקים במספר הערכים, שלושה, ומקבלים 5.','הטווח הוא ההפרש בין הערך הגבוה לנמוך. מחסרים 1 מ־7 ומקבלים 6.']
 };
+
+
+function sixthGradeMath(){
+ const items=[];
+ function ask(skill,q,right,b,c,why){
+  items.push({skill,q,opts:[right,b,c].map(String),a:0,why});
+ }
+ const pick=values=>values[Math.floor(Math.random()*values.length)];
+ const n=pick([24,28,32,36]),part=n/4;
+ ask('שברים','בכיתה יש '+n+' תלמידים. רבע מהם הגיעו באופניים. כמה תלמידים הגיעו באופניים?',
+  part,n/2,n-4,'רבע הוא חלק אחד מתוך ארבעה חלקים שווים. מחלקים '+n+' ב־4 ומקבלים '+part+'.');
+ const pages=pick([12,16,20,24]);
+ ask('שברים','דנה קראה '+pages+' עמודים. היא סיימה שני שלישים מהספר. כמה עמודים יש בספר כולו?',
+  pages*1.5,pages*2,pages/2,'שני שלישים הם '+pages+' עמודים. נחלק בשתיים ונקבל '+pages/2+' עמודים בשליש. בספר יש שלושה שלישים, כלומר '+pages*1.5+' עמודים.');
+ ask('מספרים עשרוניים','גל רוצה לרוץ קילומטר אחד. נשארו לו 0.25 ק״מ. כמה קילומטרים הוא כבר רץ?',
+  '0.75','0.25','1.25','מורידים רבע קילומטר מקילומטר שלם. נשארים שלושה רבעים, כלומר 0.75 ק״מ.');
+ ask('מספרים עשרוניים','אורך סרט הוא 2.4 מטרים. גוזרים אותו ל־3 חלקים שווים. מה האורך של כל חלק במטרים?',
+  '0.8','0.08','1.2','2.4 מטרים הם 240 ס״מ. מחלקים ב־3 ומקבלים 80 ס״מ לכל חלק. זה 0.8 מטר.');
+ const cost=pick([60,80,120,140]);
+ ask('אחוזים','מחיר תיק הוא '+cost+' שקלים. יש הנחה של 25%. כמה שקלים חוסכים?',
+  cost/4,cost/2,cost*0.75,'25% הם רבע מהמחיר. מחלקים '+cost+' ב־4. החיסכון הוא '+cost/4+' שקלים.');
+ const price=pick([50,90,110,150]);
+ ask('אחוזים','משחק עולה '+price+' שקלים. יש עליו הנחה של 20%. כמה שקלים נשלם בקופה?',
+  price*4/5,price/5,price*6/5,'20% הם חמישית. מחלקים '+price+' ב־5 ומקבלים הנחה של '+price/5+' שקלים. מורידים אותה מהמחיר ומשלמים '+price*4/5+' שקלים.');
+ return items;
+}

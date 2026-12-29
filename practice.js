@@ -257,7 +257,40 @@ let practiceAssignment=false;
   }
   return shuffle(pool,rand);
  }
+ function sixthGradeStories(level,rand){
+  const pool=[];
+  for(let i=0;i<10;i++){
+   const unit=4+i,price=10*unit,part=unit*3;
+   function story(q,result,why,wrong){
+    pool.push(numQ(q,result,why,wrong,level));
+   }
+   story('בספר יש '+unit*8+' עמודים. תמר קראה שלוש שמיניות מהספר. כמה עמודים קראה?',part,
+    'מחלקים את מספר העמודים ב־8. בכל שמינית יש '+unit+' עמודים. בשלוש שמיניות יש '+part+' עמודים.',[unit,unit*5,unit*4]);
+   story('מחיר נעליים היה '+price+' שקלים. המחיר ירד ב־10%. מה המחיר החדש בשקלים?',9*unit,
+    '10% הם עשירית. ההנחה היא '+unit+' שקלים. מורידים אותה מהמחיר ומקבלים '+9*unit+' שקלים.',[unit,11*unit,8*unit]);
+   story('בכל בקבוק יש 1.5 ליטר מים. כמה ליטרים יש ב־'+2*unit+' בקבוקים?',part,
+    'בשני בקבוקים יש 3 ליטרים. יש לנו '+unit+' זוגות בקבוקים, ולכן יש '+part+' ליטרים.',[unit*2,unit*4,unit]);
+   story('מחברת אחת עולה 4.50 שקלים. כמה שקלים נשלם על '+unit*2+' מחברות?',9*unit,
+    'שתי מחברות עולות 9 שקלים. כופלים 9 במספר הזוגות ומקבלים '+9*unit+' שקלים.',[unit*8,unit*10,unit*5]);
+   if(level>=2){
+    story('בטיול השתתפו '+part+' ילדים. הם שלושה רבעים מהילדים בחוג. כמה ילדים יש בחוג?',4*unit,
+     'מחלקים את מספר המשתתפים ב־3 ומקבלים '+unit+' ילדים ברבע אחד. בארבעה רבעים יש '+4*unit+' ילדים.',[unit,6*unit,5*unit]);
+    story('להכנת מיץ מערבבים כוס תרכיז עם 4 כוסות מים. כמה כוסות מים צריך בשביל '+5*unit+' כוסות מיץ?',4*unit,
+     'בכל 5 כוסות מיץ יש 4 כוסות מים. צריך '+unit+' מנות כאלה, וביחד '+4*unit+' כוסות מים.',[unit,5*unit,3*unit]);
+   }
+   if(level===3){
+    story('אחרי הנחה של 20% שילמנו '+8*unit+' שקלים על תיק. כמה שקלים עלה התיק לפני ההנחה?',price,
+     'שילמנו 80% מהמחיר. מחלקים ב־8 ומגלים ש־10% הם '+unit+' שקלים. כופלים ב־10 כדי למצוא את המחיר המלא.',[unit,9*unit,12*unit]);
+    story('למסיבה קנו '+unit+' מגשים עם 12 כריכים בכל מגש. אכלו שני שלישים מהכריכים. כמה נשארו?',4*unit,
+     'היו '+12*unit+' כריכים. אם אכלו שני שלישים, נשאר שליש אחד. מחלקים את הכמות ב־3 ומקבלים '+4*unit+'.',[8*unit,6*unit,3*unit]);
+   }
+  }
+  const size=pool.length/10;
+  const groups=Array.from({length:size},(_,k)=>shuffle(pool.filter((_,i)=>i%size===k),rand));
+  return Array.from({length:10},(_,i)=>shuffle(groups.map(group=>group[i]),rand)).flat();
+ }
  function wordProblems(grade,level,rand){
+  if(grade===6)return sixthGradeStories(level,rand);
   const max=grade===1?[0,10,15,20][level]:grade===2?20*level:40*level;
   const pool=[];
   for(let i=0;i<10;i++){
@@ -307,7 +340,7 @@ let practiceAssignment=false;
   const historyKey=[grade,s.name,topic].join('|');
   if(s.name==='חשבון'&&topic==='בעיות מילוליות'){
    const pool=wordProblems(grade,level,rand);
-   return chooseRound(pool,grade<3?6:level===1?6:8,historyKey).map(randomOptions);
+   return chooseRound(pool,grade===6?2+2*level:grade<3?6:level===1?6:8,historyKey).map(randomOptions);
   }
   if(firstGradeAddition(s)){
    const items=round===1?base:earlyAddition(level,rand);

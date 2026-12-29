@@ -236,3 +236,11 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #schoolPanel .stagePractice .q .practiceHint summary::before{content:'✦ ';color:#007764}
 #schoolPanel .stagePractice .practiceCounter{margin-top:12px}
 #schoolPanel .stagePractice .q>p:focus{outline-offset:4px}
+#schoolPanel .probe .probeCount{display:inline-block;background:#daf5ee;border-radius:18px;padding:6px 12px;font-size:16px}
+#schoolPanel .probe .briefAnswers .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:10px}
+#schoolPanel .probe .briefAnswers .opt{min-width:0;width:100%;margin:0!important;text-align:center!important;padding:12px 6px!important;font-size:20px!important;min-height:54px}
+#schoolPanel .probe .briefAnswers .opts:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#schoolPanel #topicBox .probe .diagQ>p{font-size:21px!important;line-height:1.5!important;margin:16px auto!important}
+#schoolPanel:has(.stageExplain:not([hidden]) .probe):has(.diagQ:not([hidden])) .taskGoal{background:none;margin:0;padding:0;font-size:15px}
+#schoolPanel #topicBox .probe .briefAnswers .opt{overflow-wrap:anywhere}
+#top #schoolPanel:has(.stageExplain:not([hidden]) .modelLayer:not([hidden]) .diagSkip:not([hidden])) > .action{display:none!important}

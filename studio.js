@@ -325,7 +325,7 @@
    next.hidden=i>=3;next.textContent='המשך ל'+names[i+1]+'  ←';
    next.onclick=()=>stage(i+1);
    steps.children[i].focus({preventScroll:true});
-   if(i===3)steps.scrollIntoView({block:'start'});
+   if(i===3||i===0)steps.scrollIntoView({block:'start'});
    else window.scrollTo(0,0);
   }
   [...steps.children].forEach((b,i)=>b.onclick=()=>stage(i));
@@ -519,7 +519,7 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
   box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. ';
   if(!initial&&!evidence&&done.length<items.length){box.textContent='';return}
   if(initial&&!evidence){
-   box.append('המבדק כלל שאלות מתחומים שונים. אין די שאלות חוזרות בכל מיומנות לשינוי רמה. כדאי להתחיל בתרגול הנושא שבחרתם.');
+   box.append(sel.grade<=6?'נמשיך ברמה שבחרתם. אחרי עוד כמה שאלות נוכל להציע רמה מתאימה.':'אין די תשובות כדי לשנות רמה. נמשיך ברמה שבחרתם.');
    return;
   }
   if(initial&&adapt&&recommended!==level){
