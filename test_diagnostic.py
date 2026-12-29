@@ -15,7 +15,7 @@ with sync_playwright() as p:
  const band=bandOf(grade),practice=lessonQuestions(s,band),probe=buildProbe(s,band,grade,i,practice);
  count++;
  if(probe.length!==6||new Set(probe.map(q=>q.q)).size!==6||new Set(probe.map(q=>q.skill)).size<2||
- probe.some(q=>!q.opts[q.a]||practice.some(x=>x.q===q.q))||sel.topic!==i||sel.level!==level)
+ probe.some(q=>!q.why?.trim()||!q.opts[q.a]||practice.some(x=>x.q===q.q))||sel.topic!==i||sel.level!==level)
  bad[grade+' '+s.name]=[topic,probe.length]
  }
  })

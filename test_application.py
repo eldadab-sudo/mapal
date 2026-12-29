@@ -15,7 +15,7 @@ with sync_playwright() as p:
         t.click('#skills button:first-child')
         t.click('#steps button:nth-child(3)')
         t.fill('.application textarea','ניסיון לבדיקה עצמית')
-        t.locator('.application summary').last.click()
+        t.locator('.application > details > summary').last.click()
         assert t.locator('.application details[open] p').is_visible()
         assert t.evaluate('state.answered')==0
         assert t.evaluate('document.body.scrollWidth')==375

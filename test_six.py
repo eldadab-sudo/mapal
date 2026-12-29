@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         assert 'כיתה ו' in p.inner_text('.probe h4')
         assert 'דגימה' not in p.inner_text('.probe')
         assert p.is_hidden('#schoolPanel > .action')
-        assert p.locator('.diagQ:visible .opts').evaluate('e=>e.getBoundingClientRect().bottom <= innerHeight')
+        p.wait_for_function('document.querySelector(".diagQ:not([hidden]) .opts").getBoundingClientRect().bottom <= innerHeight')
         assert p.inner_text('#schoolPanel h3')=='בעיות מילוליות'
         for i in range(6):
             box=p.locator('.diagQ:visible')
@@ -19,9 +19,19 @@ with sync_playwright() as pw:
             assert p.evaluate('document.body.scrollWidth')==width
             box.locator('.opt').first.click()
         assert p.locator('.probe > details > .answerGuide').count()==6
+        guides=p.locator('.probe > details > .answerGuide')
+        for guide in guides.all():
+            text=guide.locator(':scope > div').text_content()
+            assert '=' in text and len(text)<95,text
+        assert '÷ 4' in guides.first.text_content()
         assert p.evaluate('state.answered')==0
         p.click('#steps button:nth-child(4)')
         prompts=p.locator('.stagePractice .q p b').all_text_contents()
         assert len(prompts)==8 and any('20%' in q for q in prompts)
+        q=p.locator('.stagePractice .q:visible')
+        q.evaluate('e=>[...e.querySelectorAll(".opt")].find(b=>b.dataset.a!==b.dataset.oi).click()')
+        q.locator('.answerGuide > summary').click()
+        explanation=q.locator('.answerGuide').inner_text()
+        assert len(explanation)<110 and '=' in explanation and q.locator('.correct').inner_text() in explanation,explanation
         print(width,'grade 6 probe and explanations OK')
         p.close()

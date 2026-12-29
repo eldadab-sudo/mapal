@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         assert len(prompts)==8 and all('כמה' in q for q in prompts)
         practice.locator('.q:visible .opt').first.click()
         assert practice.locator('progress').evaluate('e=>e.value')==1
-        practice.locator('.answerGuide summary').click()
+        practice.locator('.answerGuide > summary').click()
         practice.locator('.pager button').last.click()
         assert practice.locator('.practiceTitle').inner_text()=='שאלה 2'
         assert not errors,errors

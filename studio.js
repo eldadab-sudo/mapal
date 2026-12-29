@@ -325,7 +325,7 @@
    next.hidden=i>=3;next.textContent='המשך ל'+names[i+1]+'  ←';
    next.onclick=()=>stage(i+1);
    steps.children[i].focus({preventScroll:true});
-   if(i===3||i===0)steps.scrollIntoView({block:'start'});
+   if(i===3||i===0)steps.scrollIntoView({block:'start',behavior:'instant'});
    else window.scrollTo(0,0);
   }
   [...steps.children].forEach((b,i)=>b.onclick=()=>stage(i));
@@ -420,6 +420,9 @@
   $('year').focus({preventScroll:true});
  };
  draw();sharedLesson();
+ if(!$("controls").hidden)requestAnimationFrame(()=>{
+  if(!$("controls").hidden)$("steps").scrollIntoView({block:"start",behavior:"instant"});
+ });
 })();
 
 (() => {
@@ -537,9 +540,6 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
   else box.append(rate<0.5?'כדאי לחזור לדוגמה ולנסות שוב.':'אפשר להמשיך ברמה הנוכחית.');
   if(initial)return;
   if(rate<1&&done.length===items.length){
-   const hint=document.createElement('p');
-   hint.textContent='דרך לפתרון: '+approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder;
-   box.append(hint);
    button(box,'חזרה להסבר',()=>stage(1));
   }
   if(done.length===items.length){

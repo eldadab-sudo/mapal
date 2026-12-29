@@ -14,9 +14,11 @@ with sync_playwright() as pw:
     page.locator('#skills button',has_text='חיבור וחיסור').first.click()
     page.evaluate("document.querySelectorAll('.diagQ').forEach(q=>q.querySelector('.opt').click())")
     assert page.locator('.probe > details > .answerGuide').count()==6
-    assert page.is_visible('.probe > details > .answerGuide summary')
-    page.locator('.probe > details > .answerGuide summary').first.click()
-    assert page.locator('.probe .answerGuide[open]').inner_text().count('איך מגיעים')==1
+    assert page.is_visible('.probe > details > .answerGuide > summary')
+    page.locator('.probe > details > .answerGuide > summary').first.click()
+    guide=page.locator('.probe .answerGuide[open]')
+    assert 10 < len(guide.locator(':scope > div').inner_text()) < 100
+    assert not page.locator('.explainBtn').count()
     page.click('#steps button:nth-child(4)')
     seen=set()
     def check_round(selector):
@@ -28,7 +30,7 @@ with sync_playwright() as pw:
         q=page.locator('.stagePractice .q:visible').first
         q.locator('.opt').first.click()
         before=page.evaluate('state.answered')
-        q.locator('.answerGuide summary').click()
+        q.locator('.answerGuide > summary').click()
         assert q.locator('.correct').inner_text() in q.locator('.answerGuide').inner_text()
         assert page.evaluate('state.answered')==before
         if i<2:
@@ -39,7 +41,7 @@ with sync_playwright() as pw:
     page.locator('#examBox .opt').first.click()
     page.click('#finishExam')
     assert page.locator('#examBox .answerGuide').count()==5
-    page.locator('#examBox .answerGuide summary').last.click()
+    page.locator('#examBox .answerGuide > summary').last.click()
     assert page.locator('#examBox .answerGuide[open]').is_visible()
     assert not errors,errors
     print('Diagnostic, practice and exam explanations, unchanged score and 20 distinct prompts OK')
