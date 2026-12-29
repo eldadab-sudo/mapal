@@ -155,12 +155,12 @@ function mountProbe(layer,s,band,practice,language){
  const languages=probeLanguages[s.name];
  const bank=buildProbe(s,band,sel.grade,sel.topic,practice,language);
  const card=document.createElement('div');card.className='modelCard probe';
- const intro=sel.grade<=2?'בוחרים תשובה אחת. אפשר לנסות בלי חשש.':sel.grade<=6?'נפתור כמה שאלות בלי ציון ונראה מה כדאי לתרגל.':'התשובות יעזרו לבחור רמת תרגול. אין ציון.';
+ const intro=sel.grade<=2?'כמה שאלות קצרות. עונים בלי לחץ. זה לא מבחן ואין ציון. בסוף נראה יחד את התשובות.':sel.grade<=6?'כמה שאלות קצרות כדי לדעת מאיפה להתחיל. זה לא מבחן ואין ציון. בסוף נראה יחד את התשובות עם הסבר.':sel.grade<=9?'כמה שאלות קצרות כדי להתאים לכם נקודת התחלה. זה לא מבחן ואין ציון. בסוף תוכלו לראות הסבר לכל תשובה.':'שאלות קצרות להתאמת רמת ההתחלה. זה לא מבחן ואין ציון. בסוף יופיע הסבר לכל תשובה.';
  card.innerHTML='<h4>'+esc(s.name)+' · כיתה '+esc(GRADE_NAMES[sel.grade-1])+'</h4><p>'+intro+'</p><div class="probeCount" aria-live="polite"></div><div class="passage"></div><div class="items"></div><div class="diagResult" role="status"></div><div class="modelBtns"><button class="diagSkip">ישר להסבר</button></div>';
  layer.append(card);
  if(languages){
   const label=document.createElement('label'),select=document.createElement('select');
-  label.textContent='שפת המבדק';
+  label.textContent=sel.grade<=6?'באיזו שפה?':'שפת המבדק';
   languages.forEach(name=>select.add(new Option(name,name)));
   select.value=language||languages[0];
   select.onchange=()=>{
@@ -205,7 +205,7 @@ function mountProbe(layer,s,band,practice,language){
   card.querySelector('.diagSkip').hidden=true;
   const skills=new Map(),review=document.createElement('details');
   review.open=true;
-  review.innerHTML='<summary>בדיקת התשובות והסברים</summary>';
+  review.innerHTML='<summary>'+(sel.grade<=6?'לראות את התשובות וההסברים':'בדיקת התשובות והסברים')+'</summary>';
   if(bank[0].passage)review.append(passage.textContent);
   bank.forEach((q,i)=>{
    const score=skills.get(q.skill)||[0,0];
@@ -274,8 +274,8 @@ function byAge(name,grade,topic){
  ['מבנה עשרוני','36','63','60','מהו המספר המורכב משלוש עשרות ושש יחידות?','איזה מספר נמצא בין 62 ל־64?','כמה הן שש עשרות?'],
  ['בעיות מילוליות','28','32','42','יש 40 חרוזים. ב־12 השתמשנו. כמה נשארו?','היו 24 מדבקות וקיבלנו עוד 8. כמה יש כעת?','יש 35 כיסאות. כמה יהיו אם נוסיף 7?']];
  if(name==='חשבון'&&grade>=5)return [
- ['שברים וכמויות','12','18','24','מהו חצי מ־24?','מהם שלושה רבעים מ־24?','רבע מהכיתה יצא לחצר. בחצר יש 6 תלמידים. כמה תלמידים יש בכיתה כולה?'],
- ['מספרים עשרוניים','0.4','0.04','0.44','איזה מספר שווה לארבע עשיריות?','איזה מספר שווה לארבע מאיות?','מה הסכום של ארבע עשיריות וארבע מאיות?']];
+ ['שברים וכמויות','12','18','24','יש 24 מדבקות. כמה מדבקות הן חצי מ־24?','יש 24 מדבקות. כמה מדבקות הן שלושה רבעים מ־24?','רבע מהכיתה יצא לחצר. בחצר יש 6 תלמידים. כמה תלמידים יש בכיתה כולה?'],
+ ['מספרים עשרוניים','0.4','0.04','0.44','איך כותבים ארבע עשיריות כמספר עשרוני?','איך כותבים ארבע מאיות כמספר עשרוני?','כמה זה ארבע עשיריות ועוד ארבע מאיות?']];
  if(name==='מוזיקה'&&grade<=3)return [
  ['קצב','2','3','4','מוחאים פעם אחת בכל פעמה. כמה מחיאות בשתי פעימות?','מחאנו פעמיים ואז עוד פעם. כמה מחיאות שמענו?','מחאנו פעמיים וחזרנו על הזוג. כמה מחיאות היו בסך הכול?'],
  ['הפקת צליל','נשיפה','הקשה','פריטה','איך מפיקים צליל בחלילית?','איך מנגנים בתוף בעזרת מקל?','איך מנגנים במיתרי גיטרה בעזרת מפרט?']];
