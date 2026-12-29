@@ -206,3 +206,33 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #top #guestNotice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#fff1cd;color:#483107;font:bold 16px/1.4 Arial}
 #endGuest{flex:none;background:#144949;color:white;font:bold 16px Arial;border-radius:10px;padding:12px;border:0}
 #guestEntry{display:inline-block;color:#07574d;font:bold 15px/1.4 Arial;padding:12px 0;text-underline-offset:4px}
+
+/* One task in view. Keep hints and review available on request. */
+#schoolPanel .stagePractice{max-width:740px;margin:0 auto;text-align:right}
+#schoolPanel .stagePractice .practiceTitle{background:none;border:0;color:#006654;font:700 17px Arial;margin:0;padding:0;text-align:right}
+#schoolPanel .stagePractice .practiceCounter{display:flex;align-items:center;gap:14px;margin:6px 0 12px;padding:0;background:none;font:600 14px Arial;color:#42645f}
+.practiceCounter progress{flex:1;min-width:0;height:9px;border-radius:8px;overflow:hidden;border:none;accent-color:#007969}
+.practiceCounter progress::-webkit-progress-bar{background:#e2eeeb}
+.practiceCounter progress::-webkit-progress-value{background:#007969}
+#top #schoolPanel .stagePractice .q{background:#fff!important;padding:clamp(14px,3vw,28px)!important;margin:0 auto 14px!important;text-align:right}
+#top #schoolPanel .stagePractice .q>p:first-child{font:700 clamp(20px,2vw,25px)/1.45 Arial!important;color:#103e38;margin:0!important}
+#schoolPanel .stagePractice .opts{display:grid;gap:10px;margin:0}
+#schoolPanel .stagePractice .shortOptions .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+#schoolPanel .stagePractice .opts .opt{margin:0!important;width:100%;min-width:0;padding:12px!important;min-height:54px;line-height:1.35!important;overflow-wrap:anywhere}
+#schoolPanel .stagePractice .shortOptions .opt{text-align:center!important;font:bold 20px Arial!important}
+#schoolPanel .stagePractice .practiceHint{border:none;background:none;padding:0;margin:2px 0 10px;font-size:16px}
+#schoolPanel .stagePractice .practiceHint summary{padding:10px 0}
+#schoolPanel .stagePractice .feedback:empty,.stagePractice .coach:empty{display:none}
+#schoolPanel .stagePractice .pager{margin:0 auto 20px}
+#schoolPanel .pager button:last-child:not(:disabled){background:#006b5e;color:white;padding-inline:24px}
+#schoolPanel .practiceTools,#schoolPanel .morePracticeBox details{font-size:16px;color:#17554e}
+#schoolPanel .practiceTools summary,#schoolPanel .morePracticeBox summary{cursor:pointer;padding:12px 0;font-weight:bold}
+#schoolPanel:has(.stagePractice:not([hidden])) .taskGoal{background:none;margin:0;padding:0 0 6px;font-size:15px}
+#steps{scroll-margin-top:12px}
+#schoolPanel .stagePractice .practiceTitle{display:inline-block;background:#daf5ee;border-radius:20px;padding:5px 14px}
+#schoolPanel .stagePractice .practiceTools{padding:0 12px;border:0;background:none;box-shadow:none;margin:4px 0}
+#schoolPanel .stagePractice .morePracticeBox{margin:8px auto}
+#schoolPanel .stagePractice .morePracticeBox .subjectActions{margin:4px 0}
+#schoolPanel .stagePractice .q .practiceHint summary::before{content:'✦ ';color:#007764}
+#schoolPanel .stagePractice .practiceCounter{margin-top:12px}
+#schoolPanel .stagePractice .q>p:focus{outline-offset:4px}

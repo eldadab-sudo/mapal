@@ -261,12 +261,10 @@
     q.dataset.done='1';
     fb.className='feedback '+(picked===right?'good':'bad');
     explainChoice(q);
-    fb.textContent='תשובה שמורה: '+picked.textContent+'. '+picked.dataset.why;
+    fb.textContent='תשובה שמורה: '+picked.textContent;
     return saved;
    });
    cursor=Number.isInteger(active.index)&&questions[active.index]?active.index:0;
-   const count=active.answers.filter(Boolean).length;
-   if(count)practice.querySelector('.practiceCounter').textContent='עניתם על '+count+' מתוך '+questions.length+' שאלות תרגול';
    questions.forEach((q,i)=>q.addEventListener('click',e=>{
     const b=e.target.closest('.opt');
     if(b&&q.dataset.done&&!active.answers[i]){
@@ -281,6 +279,13 @@
    active.correct=questions.filter(q=>q.dataset.done&&!q.querySelector('.wrong')).length;
    persist();
   }
+  const title=practice.querySelector('.practiceTitle');
+  practice.dispatchEvent(new Event("restoreProgress"));
+  title.textContent='שאלה 1';
+  for(const q of questions){
+   const options=[...q.querySelectorAll('.opt')];
+   if(options.every(o=>o.textContent.length<=24))q.classList.add('shortOptions');
+  }
   if(questions.length>1){
    const pager=document.createElement('div');
    pager.className='pager';
@@ -290,10 +295,16 @@
    function question(n){
     cursor=n;checkpoint(3);
     questions.forEach((q,j)=>q.hidden=j!==n);
-    count.textContent=(n+1)+' מתוך '+questions.length;
+    title.textContent='שאלה '+(n+1);
+    count.textContent=(n+1)+' / '+questions.length;
+    count.dir='ltr';
     prev.disabled=n===0;forward.disabled=n===questions.length-1;
     prev.onclick=()=>question(n-1);forward.onclick=()=>question(n+1);
-    if(!practice.hidden)questions[n].scrollIntoView({block:'center'});
+    if(!practice.hidden){
+     const prompt=questions[n].querySelector('p');
+     prompt.tabIndex=-1;prompt.focus({preventScroll:true});
+     title.scrollIntoView({block:'nearest'});
+    }
    }
    showQuestion=question;
   }
@@ -313,7 +324,9 @@
    [...explain.children].forEach(el=>el.hidden=el===layers[0]?i!==0:el===layers[1]?i!==2:i!==1||el.classList.contains('subjectActions'));
    next.hidden=i>=3;next.textContent='המשך ל'+names[i+1]+'  ←';
    next.onclick=()=>stage(i+1);
-   window.scrollTo(0,0);steps.children[i].focus({preventScroll:true});
+   steps.children[i].focus({preventScroll:true});
+   if(i===3)steps.scrollIntoView({block:'start'});
+   else window.scrollTo(0,0);
   }
   [...steps.children].forEach((b,i)=>b.onclick=()=>stage(i));
   const skip=panel.querySelector('.diagSkip');
@@ -504,6 +517,7 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
   const delta=!evidence?0:rate<0.5?-1:rate>=0.8?1:0;
   const recommended=Math.max(1,Math.min(3,level+delta));
   box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. ';
+  if(!initial&&!evidence&&done.length<items.length){box.textContent='';return}
   if(initial&&!evidence){
    box.append('המבדק כלל שאלות מתחומים שונים. אין די שאלות חוזרות בכל מיומנות לשינוי רמה. כדאי להתחיל בתרגול הנושא שבחרתם.');
    return;
@@ -522,7 +536,7 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
    }else if(!evidence)box.append('כדאי להשלים גם את משימת היישום ולהשוות לפתרון לפני שינוי רמה.');
   else box.append(rate<0.5?'כדאי לחזור לדוגמה ולנסות שוב.':'אפשר להמשיך ברמה הנוכחית.');
   if(initial)return;
-  if(rate<1){
+  if(rate<1&&done.length===items.length){
    const hint=document.createElement('p');
    hint.textContent='דרך לפתרון: '+approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder;
    box.append(hint);
@@ -539,7 +553,7 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
   advise(e.target.querySelector('.diagResult'),diag,true);
  });
  const out=document.createElement('div');out.className='coach';out.setAttribute('role','status');
- practice.querySelector('.practiceCounter').after(out);
+ (practice.querySelector('.pager')||questions.at(-1)||practice.querySelector('.practiceCounter')).after(out);
  if(questions.some(q=>q.dataset.done))advise(out,questions,false);
  function reflect(q){
   if(!q.querySelector('.wrong')||q.querySelector('.reflection'))return;
@@ -556,13 +570,14 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
  for(const q of questions){
   const hint=document.createElement('details');
   hint.className='practiceHint';
-  hint.innerHTML='<summary>צריכים רמז?</summary><p>'+esc(approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder)+'</p>';
+  const clue=topic==='בעיות מילוליות'?'מה מחפשים בסיפור? מצאו את הכמויות וחשבו מה הקשר ביניהן.':approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder;
+  hint.innerHTML='<summary>רמז</summary><p>'+esc(clue)+'</p>';
   q.querySelector('p').after(hint);
   reflect(q);
   q.addEventListener('click',e=>{
    if(!e.target.closest('.opt'))return;
    reflect(q);
-   q.after(out);advise(out,questions,false);
+   advise(out,questions,false);
   });
  }
 }

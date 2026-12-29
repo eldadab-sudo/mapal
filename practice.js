@@ -257,6 +257,40 @@ let practiceAssignment=false;
   }
   return shuffle(pool,rand);
  }
+ function wordProblems(grade,level,rand){
+  const max=grade===1?[0,10,15,20][level]:grade===2?20*level:40*level;
+  const pool=[];
+  for(let i=0;i<10;i++){
+   const a=3+Math.floor(rand()*(max/2-2)),b=2+Math.floor(rand()*(max/2-2)),n=a+b;
+   function story(prompt,result,reason,other){
+    pool.push(numQ(prompt,result,reason,[result-1,result+1,other,0,1,2],level));
+   }
+   story('למאיה היו '+a+' מדבקות. היא קיבלה עוד '+b+'. כמה מדבקות יש לה עכשיו?',n,
+    'מצרפים את המדבקות החדשות לקודמות. ⁦'+a+' + '+b+' = '+n+'⁩.',a);
+   story('על עץ ישבו '+n+' ציפורים. '+b+' מהן עפו. כמה נשארו על העץ?',a,
+    'מספר הציפורים קטן. מחסרים את אלה שעפו. ⁦'+n+' − '+b+' = '+a+'⁩.',n);
+   story('עידו קרא '+a+' עמודים מתוך '+n+'. כמה עמודים נשארו לו לקרוא?',b,
+    'מחסרים את העמודים שכבר קרא ממספר העמודים בספר. ⁦'+n+' − '+a+' = '+b+'⁩.',n);
+   story('נועה אספה '+n+' צדפים ודן אסף '+a+'. בכמה צדפים אספה נועה יותר מדן?',b,
+    'מחפשים את ההפרש בין שתי הכמויות. ⁦'+n+' − '+a+' = '+b+'⁩.',n);
+   story('אחרי שיואב הוסיף '+b+' חרוזים היו בקופסה '+n+' חרוזים. כמה היו בה בהתחלה?',a,
+    'כדי לחזור להתחלה מוציאים את החרוזים שנוספו. ⁦'+n+' − '+b+' = '+a+'⁩.',n);
+   story('בטיול השתתפו '+a+' ילדים מהכיתה שלנו ועוד '+b+' מהכיתה השכנה. כמה ילדים השתתפו בטיול?',n,
+    'סופרים את שתי הקבוצות יחד. ⁦'+a+' + '+b+' = '+n+'⁩.',b);
+   if(grade>=3&&level>=2){
+    const groups=2+i%7,size=3+Math.floor(rand()*7),total=groups*size;
+    story('בספרייה יש '+groups+' מדפים. על כל מדף '+size+' ספרים. כמה ספרים יש בסך הכול?',total,
+     'בכל מדף אותה כמות, ולכן כופלים. ⁦'+groups+' × '+size+' = '+total+'⁩.',groups+size);
+    story('מחלקים '+total+' קלפים שווה בשווה בין '+groups+' שחקנים. כמה קלפים יקבל כל שחקן?',size,
+     'מחלקים את מספר הקלפים במספר השחקנים. ⁦'+total+' ÷ '+groups+' = '+size+'⁩.',total);
+   }
+  }
+  // Draw one of each story type before repeating a template.
+  const types=grade>=3&&level>=2?8:6;
+  const groups=Array.from({length:types},(_,k)=>shuffle(pool.filter((_,i)=>i%types===k),rand));
+  const varied=Array.from({length:10},(_,i)=>shuffle(groups.map(group=>group[i]),rand)).flat();
+  return [...new Map(varied.map(q=>[identity(q),q])).values()];
+ }
  window.lessonQuestions=function(s,band,diagnostic){
   const base=origLessonQuestions(s,band,diagnostic);
   if(diagnostic||!base||!base.length)return base;
@@ -271,6 +305,10 @@ let practiceAssignment=false;
   window.__mapalRound={round,tier,topic,level};
   const rand=rng(hash(key+'|'+round));
   const historyKey=[grade,s.name,topic].join('|');
+  if(s.name==='חשבון'&&topic==='בעיות מילוליות'){
+   const pool=wordProblems(grade,level,rand);
+   return chooseRound(pool,grade<3?6:level===1?6:8,historyKey).map(randomOptions);
+  }
   if(firstGradeAddition(s)){
    const items=round===1?base:earlyAddition(level,rand);
    return chooseRound(items,5,historyKey).map(randomOptions);
@@ -320,14 +358,13 @@ let practiceAssignment=false;
     const practice=panel&&panel.querySelector('.stagePractice');
     if(!practice||practice.querySelector('.morePracticeBox'))return;
     const s=subjectsFor(sel.grade)[sel.subject],topic=s.topics[sel.topic];
-    const box=document.createElement('div');box.className='adapt morePracticeBox';
+    const box=document.createElement('div');box.className='morePracticeBox';
     let extra='';
     try{
      const pair=(typeof applications!=='undefined')&&applications.get([bandOf(sel.grade),s.name,topic].join('|'));
      if(pair)extra='<p><b>דוגמה נוספת:</b> '+esc(pair[0])+'</p><p><b>פתרון:</b> '+esc(pair[1])+'</p>';
     }catch(e){}
-    box.innerHTML='<b>רוצים עוד? התרגול לא נגמר</b>'+extra+'<p>סבב '+(window.__mapalRound?window.__mapalRound.round:1)+(window.__mapalRound&&window.__mapalRound.tier?' · דרגת אתגר '+window.__mapalRound.tier+' — השאלות מתקשות ככל שמתקדמים':'')+'. בכל סבב שאלות חדשות, מספרים אחרים וחזרה מעורבת מנושאים קודמים.</p>'+
-     '<p>ניתנת עדיפות לשאלות חדשות. כשהמאגר נגמר חוזרים לתרגול שאלות קודמות. בוחרים מה לעשות עכשיו:</p>'+
+    box.innerHTML=(extra?'<details><summary>דוגמה נוספת</summary>'+extra+'</details>':'')+
      '<div class="subjectActions">'+
      '<button class="cta" type="button" data-more="practice">עוד תרגול חדש</button>'+
      '<button class="cta alt" type="button" data-more="exam">מבחן נוסף</button>'+'<button class="cta alt" type="button" data-more="mixed">מבחן מעורב מכל הנושאים</button>'+
