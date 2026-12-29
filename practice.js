@@ -257,7 +257,7 @@
 
  window.lessonQuestions=function(s,band,diagnostic){
   const base=origLessonQuestions(s,band,diagnostic);
-  if(diagnostic||!base||!base.length)return base;
+  if(diagnostic||firstGradeAddition(s)||!base||!base.length)return base;
   const topic=s.topics[sel.topic],grade=sel.grade,level=sel.level||2;
   const key=[grade,s.name,topic,level].join('|');
   const round=nextRound(key);
@@ -330,7 +330,7 @@
      (sel.level<3?'<button class="cta alt" type="button" data-more="harder">רמה מאתגרת יותר</button>':'')+
      '</div>';
     const actions=practice.querySelector('.subjectActions');
-    if(actions)practice.insertBefore(box,actions);else practice.appendChild(box);
+    if(actions)actions.before(box);else practice.appendChild(box);
     box.querySelectorAll('[data-more]').forEach(btn=>{
      btn.onclick=()=>{
       const kind=btn.getAttribute('data-more');

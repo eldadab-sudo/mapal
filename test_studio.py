@@ -44,7 +44,18 @@ with sync_playwright() as p:
   assert "קריאה והבנת הנקרא" not in t.inner_text("#studio")
   assert t.is_visible("#courses")
   t.select_option("#courses",label="חשבון")
-  assert t.locator("#year option[value='12']").is_disabled()
+  for g in range(7,13):
+   assert t.locator('#year option:not([hidden]):enabled').count()==13
+   t.select_option('#year',str(g))
+   assert t.inner_text('#course').startswith('מתמטיקה')
+   assert t.is_visible('#skills button:first-child')
+   t.select_option('#year','0')
+   t.select_option('#courses',label='חשבון')
+  t.select_option('#courses',label='פיזיקה')
+  t.select_option('#year','1')
+  assert t.is_visible('#gradeNotice') and t.input_value('#courses')==''
+  t.select_option('#year','0')
+  t.select_option('#courses',label='חשבון')
   t.select_option("#year","1")
   assert t.inner_text("#course")=="חשבון"
   assert t.is_visible("#pathSummary")

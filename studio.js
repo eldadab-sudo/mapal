@@ -22,6 +22,7 @@
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
   <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, או מחפשים נושא — למשל פרבולה — ואני מוביל אותך לשיעור.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
+  <p id="gradeNotice" role="status" hidden></p>
   <div class="mission">
    <label><input type="checkbox" id="adaptiveMode" aria-describedby="modeInfo" style="width:22px;height:22px;margin:0 0 0 8px;vertical-align:middle;accent-color:#007566"> לימוד אדפטיבי</label>
    <div id="modeInfo" role="status"></div>
@@ -96,10 +97,8 @@
  let pending='';
  function draw(){
   if(grade)pending='';
-  Array.from($('year').options).forEach((o,i)=>{
-   o.disabled=o.hidden=!!(i&&pending&&!catalog[i-1].some(c=>c.name===pending));
-  });
   $('suggest').querySelector('p').textContent=pending?'עכשיו בוחרים כיתה.':'אפשר להתחיל בכיתה או במקצוע.';
+  $('gradeNotice').hidden=true;
   showInbox();
   const subjects=grade?subjectsFor(grade):[];
   if(!subjects[subject])subject=null;
@@ -179,7 +178,32 @@
    if(!list.children.length)list.textContent='לא נמצאו נושאים לחיפוש הזה. נסו מילה אחרת, למשל פרבולה, שברים או הסתברות.';
   }; $('lookup').oninput();
  }
- $('year').onchange=e=>{grade=+e.target.value;subject=pending&&grade?catalog[grade-1].findIndex(c=>c.name===pending):null;$('lookup').value='';draw();if(grade)$('courses').focus({preventScroll:true})};
+ // Match subject names across school stages without hiding any grades.
+ const families=[
+  ['חשבון','מתמטיקה','מתמטיקה 3/4/5 יח״ל'],
+  ['עברית ושפה','עברית ולשון'],
+  ['ספרות וקריאה','ספרות'],
+  ['תנ״ך: תורה, נביאים, כתובים','תנ״ך'],
+  ['חינוך אזרחי (אזרחות)','אזרחות'],
+  ['גיאוגרפיה','גיאוגרפיה ואדם וסביבה']
+ ];
+ $('year').onchange=e=>{
+  grade=+e.target.value;
+  const requested=pending;
+  subject=null;
+  if(requested&&grade){
+   const names=families.find(group=>group.includes(requested))||[requested];
+   const match=catalog[grade-1].findIndex(c=>names.includes(c.name));
+   if(match>=0)subject=match;
+  }
+  $('lookup').value='';
+  draw();
+  if(grade&&requested&&subject===null){
+   $('gradeNotice').textContent='המקצוע ״'+requested+'״ אינו מופיע בכיתה זו. בחרו מקצוע מהרשימה של כיתה '+GRADE_NAMES[grade-1]+'.';
+   $('gradeNotice').hidden=false;
+  }
+  if(grade)$('courses').focus({preventScroll:true});
+ };
  $('difficulty').onchange=e=>{level=+e.target.value;draw()};
  let target=null,assignedLevel=null;
  function openTopic(j,k,goal=null,assigned=level){

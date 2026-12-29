@@ -2399,8 +2399,8 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 </script>
 
 
-<script src="practice.js?v=3"></script>
-<script src="studio.js?v=16"></script>
+<script src="practice.js?v=grades17"></script>
+<script src="studio.js?v=17"></script>
 
 <script id="avatar-pose-switcher">
 (function(){
@@ -2534,7 +2534,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
        "עניתם נכון על "+correct+" מתוך "+qs.length+" שאלות. מה הצעד הבא?",
        ["exam","practiceAgain","explain","next","choice"],"exam");
      var actions=pr.querySelector(".subjectActions");
-     if(actions) pr.insertBefore(box,actions); else pr.appendChild(box);
+     if(actions) actions.before(box); else pr.appendChild(box);
      go(box);
    },0);
  });
