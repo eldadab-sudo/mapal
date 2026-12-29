@@ -1,0 +1,50 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפ״ל · משימות ללמידה</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#103d3d;background:#f5f9f8;font:17px/1.5 Arial}main{width:min(950px,92%);margin:20px auto}nav,article,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,article{justify-content:space-between}nav b{font-size:26px;color:#006b59}section,header{background:white;border-radius:20px;padding:clamp(16px,3vw,32px);margin:18px 0;border:1px solid #dae8e3}header{background:#dcf5ee;border:none}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,40px)}h2{font-size:22px}a{color:#006356;font-weight:bold}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;align-items:end}label{min-width:0;font-weight:bold}select,button,.primary{font:inherit;padding:10px;border:1px solid #94b9b1;border-radius:10px;background:white;color:#144949;min-height:46px;cursor:pointer}select{width:100%;display:block;margin-top:6px}button,.primary{font-weight:bold}.primary{display:inline-block;text-decoration:none;background:#006b59;color:white;padding:10px 18px}article{border-top:1px solid #dae8e3;padding:16px 0}small{display:block;margin-top:8px}#status{font-weight:bold}input{width:100%;font:inherit} [hidden]{display:none!important}
+</style>
+<main><nav><b>מפ״ל</b><a href="https://eldadab-sudo.github.io/mapal/">חזרה ללמידה</a><a id="logout" hidden target="_top" href="/signout-with-chatgpt">יציאה</a></nav>
+<header><h1>המשימות שלי</h1><p>מרחב למורים ולהורים. מכינים משימה פעם אחת, פותחים אותה מכל מכשיר ומשתפים קישור לתרגול.</p>
+<div id="signin" hidden><a class="primary" href="/signin-with-chatgpt" target="_top">כניסה למבוגרים עם ChatGPT</a></div>
+<small>נשמרים בחשבון רק פרטי המשימה ומועד השמירה. הקישור לתלמידים נפתח במצב אורח, ללא צורך בחשבון. התשובות אינן נשלחות למרחב הזה.</small></header>
+<p role="status" id="status">בודקים חיבור…</p>
+<div hidden id="space"><section><h2>משימה חדשה</h2><form>
+<label>כיתה<select id="grade" required></select></label><label>מקצוע<select id="subject" required></select></label><label>נושא<select id="topic" required></select></label>
+<label>רמה<select id="level"><option value="1">בסיסית</option><option value="2" selected>בינונית</option><option value="3">מתקדמת</option></select></label>
+<label>יעד הצלחה<select id="goal"><option value="60">60%</option><option value="80" selected>80%</option><option value="100">100%</option></select></label>
+<button class="primary">שמירת המשימה</button></form></section><section><h2>משימות שמורות</h2><div id="list"></div></section></div></main>
+<script>
+const data=__CATALOG__,el=id=>document.getElementById(id),notice=t=>el('status').textContent=t;
+const fill=(id,values,start=0)=>el(id).replaceChildren(new Option('בחירה',''),...values.map((x,i)=>new Option(x.name||x,i+start)));
+fill('grade',data,1);
+function topics(){fill('topic',data[el('grade').value-1]?.subjects[el('subject').value]?.topics||[])}
+function subjects(){fill('subject',data[el('grade').value-1]?.subjects||[]);topics()}
+subjects();el('grade').onchange=subjects;el('subject').onchange=topics;
+function show(routes){
+ el('list').textContent=routes.length?'':'כאן יופיעו המשימות שתשמרו.';
+ for(const route of routes){
+  const [g,s,t,l,p]=route.split('-').map(Number),c=data[g-1]?.subjects[s];
+  if(!c?.topics[t])continue;
+  const row=document.createElement('article'),label=document.createElement('div'),actions=document.createElement('div');
+  label.textContent='כיתה '+data[g-1].name+' · '+c.name+' · '+c.topics[t];
+  const sub=document.createElement('small');sub.textContent='רמה '+el('level').options[l-1].text+' · יעד '+p+'%';label.append(sub);
+  const link=document.createElement('a'),copy=document.createElement('button'),remove=document.createElement('button');
+  link.href='https://eldadab-sudo.github.io/mapal/?guest=1&lesson='+[g,s,t,l].join('-')+'&goal='+p;link.textContent='פתיחה';
+  copy.textContent='העתקת קישור';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.href);notice('הקישור הועתק')}catch{prompt('העתיקו את הקישור',link.href)}};
+  remove.textContent='הסרה';remove.onclick=()=>{if(confirm('להסיר את המשימה מהרשימה?'))sync('DELETE',route)};
+  actions.className='actions';actions.append(link,copy,remove);row.append(label,actions);el('list').append(row);
+ }
+}
+async function sync(method='GET',route){
+ try{
+  const res=await fetch('/api/tasks',route?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({route})}:{});
+  if(res.status===401){el('space').hidden=el('logout').hidden=true;el('list').replaceChildren();el('signin').hidden=false;notice('');return}
+  if(res.status===409){notice('יש להסיר משימה לפני שמירת משימה נוספת. המגבלה היא 100 משימות.');return}
+  if(!res.ok)throw Error();
+  show(await res.json());el('space').hidden=el('logout').hidden=false;
+  notice(method==='GET'?'':method==='POST'?'המשימה שמורה בחשבון':'המשימה הוסרה');
+ }catch{notice('החיבור למרחב לא הושלם. רעננו את הדף כדי לוודא מה נשמר.')}
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();sync('POST',['grade','subject','topic','level','goal'].map(id=>el(id).value).join('-'))};
+window.onpageshow=e=>{if(e.persisted)location.reload()};sync();
+</script></html>
