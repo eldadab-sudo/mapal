@@ -261,12 +261,30 @@
   const topic=s.topics[sel.topic],grade=sel.grade,level=sel.level||2;
   const key=[grade,s.name,topic,level].join('|');
   const round=nextRound(key);
+  const tier=Math.floor((round-1)/3); // endless: challenge grows every 3 rounds
+  window.__mapalRound={round,tier,topic,level};
   const rand=rng(hash(key+'|'+round));
   const isMath=/מתמטיקה|חשבון|חשבונאות/.test(s.name);
   let pool=base.map(q=>({...q,d:q.d||1}));
   if(isMath)pool=pool.concat(mathPool(topic,grade,level,rand));
   if(/אנגלית/.test(s.name))pool=pool.concat(englishPool(topic,level,rand));
   pool=pool.concat(transformedPool(base,level,rand));
+  // endless mixed review: from round 2 on, pull questions from other topics
+  // of the same subject so the pool never runs dry and old material returns
+  // in new combinations.
+  if(round>=2&&s.topics.length>1){
+   const savedTopic=sel.topic;
+   const others=shuffle(s.topics.map((t,i)=>i).filter(i=>i!==savedTopic),rand).slice(0,3);
+   others.forEach(i=>{
+    try{sel.topic=i;const ob=origLessonQuestions(s,band,false)||[];
+     ob.slice(0,3).forEach(q=>pool.push({...q,d:Math.max(2,q.d||2),q:'חזרה מעורבת · '+s.topics[i]+': '+q.q}));
+     pool=pool.concat(transformedPool(ob,Math.max(level,2),rand).slice(0,2));
+    }catch(e){}
+   });
+   sel.topic=savedTopic;
+  }
+  if(tier>=1&&isMath)pool=pool.concat(mathPool(topic,grade,3,rand));
+  if(tier>=1&&/אנגלית/.test(s.name))pool=pool.concat(englishPool(topic,3,rand));
   // dedup by question text
   const seen=new Set();pool=pool.filter(q=>{const k=norm(q.q);if(seen.has(k))return false;seen.add(k);return true});
   // level mix: L1 mostly core, L2 core+reasoning, L3 reasoning/challenge first
@@ -304,11 +322,11 @@
      const pair=(typeof applications!=='undefined')&&applications.get([bandOf(sel.grade),s.name,topic].join('|'));
      if(pair)extra='<p><b>דוגמה נוספת:</b> '+esc(pair[0])+'</p><p><b>פתרון:</b> '+esc(pair[1])+'</p>';
     }catch(e){}
-    box.innerHTML='<b>רוצים עוד?</b>'+extra+
+    box.innerHTML='<b>רוצים עוד? התרגול לא נגמר</b>'+extra+'<p>סבב '+(window.__mapalRound?window.__mapalRound.round:1)+(window.__mapalRound&&window.__mapalRound.tier?' · דרגת אתגר '+window.__mapalRound.tier+' — השאלות מתקשות ככל שמתקדמים':'')+'. בכל סבב שאלות חדשות, מספרים אחרים וחזרה מעורבת מנושאים קודמים.</p>'+
      '<p>בכל כניסה מחדש השאלות מתחלפות: סדר אחר, מספרים אחרים ושאלות חשיבה חדשות. בוחרים מה לעשות עכשיו:</p>'+
      '<div class="subjectActions">'+
      '<button class="cta" type="button" data-more="practice">עוד תרגול חדש</button>'+
-     '<button class="cta alt" type="button" data-more="exam">מבחן נוסף</button>'+
+     '<button class="cta alt" type="button" data-more="exam">מבחן נוסף</button>'+'<button class="cta alt" type="button" data-more="mixed">מבחן מעורב מכל הנושאים</button>'+
      (sel.level<3?'<button class="cta alt" type="button" data-more="harder">רמה מאתגרת יותר</button>':'')+
      '</div>';
     const actions=practice.querySelector('.subjectActions');
@@ -317,7 +335,7 @@
      btn.onclick=()=>{
       const kind=btn.getAttribute('data-more');
       if(kind==='harder'){sel.level=Math.min(3,sel.level+1);chosen.level=true;}
-      if(kind==='exam'){
+      if(kind==='exam'||kind==='mixed'){
        const ex=document.getElementById('exam');if(ex)ex.hidden=false;
        const start=document.getElementById('startExam');if(start)start.click();
        if(ex&&window.scrollTopOf)scrollTopOf(ex);
@@ -335,5 +353,46 @@
     });
    }catch(e){}
   };
+ }
+
+ // ---- always a way forward from the topic list ----
+ function injectContinue(){
+  const summary=document.getElementById('pathSummary');
+  const skills=document.getElementById('skills');
+  if(!summary||summary.hidden||!skills||skills.hidden)return;
+  if(summary.querySelector('.endlessBox'))return;
+  const rows=[...skills.querySelectorAll('button')];
+  if(!rows.length)return;
+  const box=document.createElement('div');box.className='endlessBox adapt';
+  box.innerHTML='<b>סיימתם? ממשיכים מכאן — התרגול לא נגמר</b>'+
+   '<p>בכל כניסה מחדש לנושא מחכה סט חדש: שאלות אחרות, מספרים אחרים, חזרה מעורבת ודרגת אתגר שעולה. בוחרים:</p>'+
+   '<div class="subjectActions">'+
+   '<button class="cta" type="button" data-endless="practice">עוד תרגול חדש</button>'+
+   '<button class="cta alt" type="button" data-endless="exam">מבחן נוסף</button>'+
+   '<button class="cta alt" type="button" data-endless="harder">רמה מאתגרת יותר</button>'+
+   '<button class="cta alt" type="button" data-endless="next">הנושא הבא</button></div>';
+  summary.appendChild(box);
+  box.querySelectorAll('[data-endless]').forEach(btn=>{
+   btn.onclick=()=>{
+    const kind=btn.getAttribute('data-endless');
+    const diff=document.getElementById('difficulty');
+    if(kind==='harder'&&diff&&+diff.value<3){diff.value=+diff.value+1;diff.dispatchEvent(new Event('change'));}
+    const target=kind==='next'?(rows[1]||rows[0]):rows[0];
+    if(target)target.click();
+    setTimeout(()=>{
+     const steps=document.getElementById('steps');
+     if(kind==='exam'){
+      const ex=document.getElementById('exam');if(ex)ex.hidden=false;
+      const start=document.getElementById('startExam');if(start)start.click();
+      if(ex&&window.scrollTopOf)scrollTopOf(ex);
+     }else if(steps&&steps.children[3])steps.children[3].click();
+    },60);
+   };
+  });
+ }
+ if(window.MutationObserver){
+  const mo=new MutationObserver(()=>{try{injectContinue()}catch(e){}});
+  const startObs=()=>{const el=document.getElementById('studio');if(el)mo.observe(el,{childList:true,subtree:true});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startObs);else startObs();
  }
 })();
