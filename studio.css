@@ -197,3 +197,9 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
  #landing svg{max-width:310px;margin-top:8px}
  .benefits{grid-template-columns:1fr;gap:22px;margin:24px 4%}
 }
+#landing .audience{margin:34px 3% 0}
+#landing .audience h2{font-size:clamp(23px,3vw,32px)}
+#landing .audience p{max-width:83ch}
+#landing .benefits>div{display:flex;flex-direction:column;align-items:start}
+#landing .benefits p{flex:1;margin-bottom:12px}
+#landing .benefits a{color:var(--teal);font-weight:bold;text-underline-offset:4px}

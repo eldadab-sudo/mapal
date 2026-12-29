@@ -12,4 +12,12 @@ with sync_playwright() as p:
   assert t.is_visible('#year')
   t.click('.appLogo')
   assert t.is_visible('#begin')
+  for view in ["landing","about"]:
+   if view=="about": t.click(".infoNav [data-view=about]")
+   content=t.inner_text("#"+view)
+   assert all(word in content for word in ["AI","משרד החינוך","העשרה","תלמידים","מורים","הורים","מבדק"])
+   assert t.evaluate("document.body.scrollWidth")==w
+   t.click("#"+view+" a[href$=progress]")
+   assert t.is_visible("#progress")
+   t.click(".appLogo")
   print(w,'OK')
