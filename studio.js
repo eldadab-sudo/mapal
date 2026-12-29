@@ -5,7 +5,7 @@
  let grade=GRADE_NAMES[last.grade-1]?last.grade:1, subject=last.subject||0, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
  document.querySelector('.skip').textContent='דילוג למסלול הלמידה';
- document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['הלמידה שלי','התקדמות','הכיתה שלי','תוכנית אישית','להורים','יצירת קשר'][i]);
+ document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['הלמידה שלי','התקדמות','למורים','תוכנית אישית','להורים','עזרה ופרטיות'][i]);
  const tabs=document.querySelector('.appTabs');
  const more=document.createElement('button');
  more.id='more';more.textContent='עוד ▾';more.setAttribute('aria-expanded','false');
@@ -20,7 +20,7 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
-  <div class="line"><h1>הלמידה שלי</h1><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select></div>
+  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><div class="line"><h1>הלמידה שלי</h1><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select></div>
   <div class="peak"><div id="suggest"></div></div>
   <div class="library">
    <aside><h2>המקצועות שלי</h2><div id="courses"></div></aside>
@@ -28,7 +28,7 @@
    <input type="search" id="lookup" placeholder="חיפוש נושא בכל המקצועות…" aria-label="חיפוש נושא בכיתה">
    <div id="skills"></div></div>
   </div>
- </div><div id="controls" hidden><button id="back">→ לכל הנושאים</button><div id="steps"></div></div>`);
+ </div><div id="controls" hidden><button id="back">→ לכל הנושאים</button><button id="copyLesson">העתקת קישור לשיעור</button><span role="status" id="copyStatus"></span><input hidden readonly id="lessonURL" aria-label="קישור לשיעור"><div id="steps"></div></div>`);
  function draw(){
   const subjects=subjectsFor(grade);
   if(!subjects[subject])subject=0;
@@ -66,10 +66,11 @@
  }
  $('back').onclick=()=>{
   $('studio').hidden=false;$('controls').hidden=panel.hidden=$('exam').hidden=true;
-  clearInterval(examTimer);draw();window.scrollTo(0,0);$('year').focus({preventScroll:true});
+  clearInterval(examTimer);$('lookup').value="";draw();window.scrollTo(0,0);$('year').focus({preventScroll:true});
  };
  const original=window.renderLesson;
  window.renderLesson=function(scroll){
+  $('copyStatus').textContent='';$('lessonURL').hidden=true;
   original(scroll);
   if(panel.hidden||!flowComplete())return;
   ({grade,subject,level}=sel);
@@ -120,5 +121,35 @@
   $('goExam').onclick=()=>stage(4);
   stage(0);
  };
- draw();
+ $('erase').onclick=()=>{
+  if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
+  try{
+   for(const key of ['route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
+   location.replace(location.pathname+'#learn');location.reload();
+  }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
+ };
+ function lessonURL(){
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('lesson',[sel.grade,sel.subject,sel.topic,sel.level].join('-'));
+  return url.href;
+ }
+ $('copyLesson').onclick=async()=>{
+  const url=lessonURL(),field=$('lessonURL');
+  try{await navigator.clipboard.writeText(url);$('copyStatus').textContent='הקישור הועתק'}
+  catch{field.value=url;field.hidden=false;field.select();$('copyStatus').textContent='העתיקו את הקישור המסומן'}
+ };
+ function sharedLesson(){
+  const value=new URLSearchParams(location.search).get('lesson');
+  if(!value)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(location.hash!=='#learn')return;
+  if(/^\d{1,2}-\d{1,3}-\d{1,3}-[123]$/.test(value)){
+   const [g,j,k,l]=value.split('-').map(Number);
+   if(g>=1&&g<=12&&subjectsFor(g)[j]?.topics[k]){
+    grade=g;level=l;subject=j;draw();openTopic(j,k);return;
+   }
+  }
+  $('studio').insertAdjacentHTML('afterbegin','<p role="alert">השיעור בקישור אינו זמין. אפשר לבחור נושא מהרשימה.</p>');
+ }
+ draw();sharedLesson();
 })();

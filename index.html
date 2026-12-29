@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מפ״ל — מורה פרטי לתלמיד · המורה המאמן שלך</title>
-<meta name="theme-color" content="#1565c0">
+<meta name="theme-color" content="#006d60">
+<meta name="description" content="מפ״ל מציע שיעורים, שאלות תרגול ומבחנים לדוגמה לכיתות א׳ עד י״ב. אפשר להתחיל ללמוד ללא הרשמה.">
 <meta property="og:title" content="מפ״ל — מורה פרטי לתלמיד">
 <meta property="og:description" content="מפ״ל: מורה פרטי לתלמיד, מכיתה א׳ ועד י״ב, לפי תוכניות הלימודים של משרד החינוך. למידה אדפטיבית שמתאימה את הרמה לכל תלמיד.">
 <meta property="og:type" content="website">
@@ -566,7 +567,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 @media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
 @media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
 </style>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=2">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
@@ -655,90 +656,10 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 
 
 <section id="classroom" aria-labelledby="classroom-h">
-<h2 id="classroom-h">מורים ותלמידים</h2>
-<p class="sub">מורה פותח כיתת לימוד, כותב לתלמידים ומעלה חומרים, סרטונים ומאמרים. תלמיד מצטרף בקוד כיתה, מגיב למורה, עוקב אחרי ההתקדמות וחוזר לשיעור בדיוק מהנקודה האחרונה.</p>
-<div class="adapt" id="tsStorageNote"><b>שמירה במכשיר הזה:</b> מפ״ל פועל כאתר סטטי, והחשבונות, הכיתות וההתקדמות נשמרים במכשיר הזה בלבד (localStorage). שיתוף בין מכשירים יגיע עם חיבור שרת בהמשך. הסיסמה נשמרת כ־hash פשוט במכשיר בלבד, ובוחרים סיסמה ייעודית למפ״ל.</div>
-
-<div id="tsAuth">
-<div class="tsTabs" role="group" aria-label="בחירת מורה או תלמיד">
-<button type="button" data-ts-role="teacher" aria-pressed="true">👩‍🏫 כניסת מורים</button>
-<button type="button" data-ts-role="student" aria-pressed="false">🎒 כניסת תלמידים</button>
-</div>
-<div class="tsCard tsAuthCard" id="tsAuthCard">
-<h3 id="tsAuthTitle">כניסת מורה</h3>
-<p class="tsAuthHint" id="tsAuthHint">שם משתמש וסיסמה, ולחיצה אחת. משתמש חדש נרשם אוטומטית באותה לחיצה.</p>
-<div id="tsNameWrap" hidden>
-<label for="tsAuthName">שם מלא</label><input id="tsAuthName" autocomplete="name" placeholder="לדוגמה: דנה לוי">
-</div>
-<label for="tsAuthUser">שם משתמש</label><input id="tsAuthUser" autocomplete="username" placeholder="לדוגמה: dana.teacher">
-<label for="tsAuthPass">סיסמה</label><input id="tsAuthPass" type="password" autocomplete="current-password" placeholder="סיסמה ייעודית למפ״ל">
-<p class="tsAuthBtnWrap"><button class="btn tsAuthBtn" type="button" id="tsAuthGo">נכנסים</button></p>
-</div>
-<p class="tsStatus" id="tsAuthStatus" aria-live="polite"></p>
-</div>
-
-<div id="tsApp" hidden>
-<p class="tsStatus tsWelcome" id="tsWelcome" aria-live="polite"></p>
-<div class="tsHello"><span id="tsHello"></span><span class="tsPoints" id="tsPointsBadge"></span><button class="btn ghost" type="button" id="tsLogout">יציאה</button></div>
-
-<div class="tsCard teacher" id="tsTeacherPanel" hidden>
-<h3>אזור המורה</h3>
-<label for="tsClassName">שם כיתת הלימוד</label><input id="tsClassName" placeholder="לדוגמה: אזרחות י״א1">
-<label for="tsClassSubject">מקצוע</label><input id="tsClassSubject" placeholder="לדוגמה: אזרחות">
-<label for="tsClassGrade">כיתה</label><select id="tsClassGrade"></select>
-<p><button class="btn" type="button" id="tsCreateClass">יוצרים כיתת לימוד</button></p>
-<p class="tsStatus" id="tsClassStatus" aria-live="polite"></p>
-<h4>הכיתות שלי</h4>
-<div class="tsClassBtns" id="tsTeacherClasses"></div>
-<p id="tsMembers"></p>
-<h4>כותבים לתלמידים ומעלים חומר</h4>
-<label for="tsPostKind">סוג הפרסום</label>
-<select id="tsPostKind"><option value="notice">מודעה ללוח הכיתה</option><option value="material">חומר לימוד / סרטון / מאמר</option><option value="message">הודעה לתלמידים</option></select>
-<label for="tsPostTitle">כותרת</label><input id="tsPostTitle" placeholder="לדוגמה: סרטון חזרה להכרזת העצמאות">
-<label for="tsPostBody">טקסט</label><textarea id="tsPostBody" rows="4" placeholder="כותבים כאן הסבר, משימה או הודעה לתלמידים"></textarea>
-<label for="tsPostLink">קישור לחומר, לסרטון או למאמר</label><input id="tsPostLink" type="url" placeholder="https://">
-<p><button class="btn" type="button" id="tsPublish">מפרסמים בכיתה</button></p>
-</div>
-
-<div class="tsCard student" id="tsStudentPanel" hidden>
-<h3>אזור התלמיד</h3>
-<label for="tsJoinCode">קוד כיתה מהמורה</label><input id="tsJoinCode" placeholder="לדוגמה: K7P2QX" style="text-transform:uppercase">
-<p><button class="btn" type="button" id="tsJoinClass">מצטרפים לכיתה</button></p>
-<p class="tsStatus" id="tsJoinStatus" aria-live="polite"></p>
-<h4>הכיתות שלי</h4>
-<div class="tsClassBtns" id="tsStudentClasses"></div>
-<h4>ההתקדמות שלי</h4>
-<div id="tsProgressBox" aria-live="polite"></div>
-<p>
-<button class="btn" type="button" id="tsResume">ממשיכים בדיוק מהנקודה האחרונה</button>
-<button class="btn ghost" type="button" id="tsPause">עוצרים שיעור כאן ושומרים נקודה</button>
-</p>
-<p class="tsStatus" id="tsResumeStatus" aria-live="polite"></p>
-<h4>כותבים למורה</h4>
-<label for="tsStudentMsg">ההודעה שלי למורה</label><textarea id="tsStudentMsg" rows="3" placeholder="שאלה, בקשה או עדכון למורה"></textarea>
-<p><button class="btn" type="button" id="tsSendStudentMsg">שולחים למורה</button></p>
-</div>
-
-<div class="tsCard board" id="tsBoardCard">
-<h3 id="tsBoardTitle">לוח מודעות הכיתה</h3>
-<div id="tsBoard" aria-live="polite"><p>בוחרים כיתה, והלוח מופיע כאן עם מודעות, חומרים והודעות.</p></div>
-</div>
-
-<div class="tsCard" id="tsFeedbackCard">
-<h3>משוב אחרי תרגיל, מבחן או שיעור</h3>
-<p>איך היה? בוחרים פנים, כותבים משפט, ושולחים. כל משוב מקדם את הלמידה.</p>
-<div class="tsRate" role="group" aria-label="דירוג הלמידה">
-<button type="button" data-ts-rate="1" aria-pressed="false" aria-label="קשה">😐</button>
-<button type="button" data-ts-rate="2" aria-pressed="false" aria-label="טוב">🙂</button>
-<button type="button" data-ts-rate="3" aria-pressed="false" aria-label="מצוין">🤩</button>
-</div>
-<label for="tsFeedbackText">מה עזר, ומה בא לכם לחזק?</label><textarea id="tsFeedbackText" rows="3" placeholder="לדוגמה: ההסבר היה ברור, בא לי עוד תרגול כזה"></textarea>
-<p><button class="btn" type="button" id="tsSendFeedback">שולחים משוב ומקבלים נקודות</button></p>
-<p class="tsStatus" id="tsFeedbackStatus" aria-live="polite"></p>
-<div id="tsFeedbackList"></div>
-</div>
-</div>
-</section>
+<h2 id="classroom-h">שיתוף שיעור בכיתה</h2>
+<p>בחרו כיתה, מקצוע ונושא בלוח הלמידה. בשיעור לחצו על ״העתקת קישור לשיעור״ והדביקו אותו בקבוצת הכיתה. כל תלמיד יכול לפתוח את השיעור במכשיר שלו ללא הרשמה.</p>
+<p>הקישור כולל את בחירת השיעור והרמה בלבד. הציונים והתשובות נשארים בדפדפן של התלמיד. אין מעקב מורה מרחוק.</p>
+<a href="#start">לבחירת שיעור</a></section>
 
 <section id="plan" aria-labelledby="plan-h">
 <h2 id="plan-h">תוכנית למידה אישית</h2>
@@ -753,84 +674,19 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 </div>
 </section>
 
-<section id="pricing" aria-labelledby="pricing-h">
-<h2 id="pricing-h">מחיר קטן, השקעה שווה</h2>
-<p class="pricingLead">המורה המאמן שלך, לכל תלמיד ולכל בית בישראל: כל המקצועות, כל הכיתות, בכל שעה, מהטלפון, מהטאבלט ומהמחשב. בוחרים יום, חודש או שנה, ומתחילים ללמוד היום.</p>
-<p class="sub">שיעור פרטי עולה בשוק כ־150–220 ₪ לשעה, ופעמיים בשבוע בשני מקצועות מגיעים לכ־1,600 ₪ בחודש. במפ״ל כל המקצועות פתוחים במחיר אחד, בכל שעה, מהטלפון ומהמחשב.</p>
-<div class="prices">
-<article class="card"><span class="tag">מרתון יומי</span><h3>יום אחד</h3><div class="price">₪29</div>
-<ul><li>כל המקצועות והנושאים ליום מלא</li><li>תרגולים ומבחנים לדוגמה עם פתרונות</li><li>מתאים ליום שלפני בחינה ולבדיקת המערכת</li></ul>
-<button type="button" data-plan="יום אחד — ₪29">בוחרים יום</button></article>
-<article class="card pop"><span class="tag">הבחירה החכמה</span><h3>חודש מלא</h3><div class="price">₪99</div>
-<ul><li>כל המקצועות, חודש שלם</li><li>תוכנית למידה אישית ומעקב התקדמות</li><li>מבחנים לדוגמה עם שעון ופתרונות</li><li>פחות ממחיר שיעור פרטי אחד</li></ul>
-<button type="button" data-plan="חודש מלא — ₪99">בוחרים חודש</button></article>
-<article class="card"><span class="tag">שנת בגרות רגועה</span><h3>שנה מלאה</h3><div class="price">₪699</div>
-<ul><li>כל המקצועות לשנה שלמה, כ־₪58 בחודש</li><li>ליווי מתחילת השנה ועד הבחינות, בכל הכיתות</li><li>תוכנית אישית שמתעדכנת עם ההתקדמות</li></ul>
-<button type="button" data-plan="שנה מלאה — ₪699">בוחרים שנה</button></article>
-</div>
-<p class="src">דוגמה: חודש במפ״ל עולה ₪99, ושיעור פרטי אחד עולה כ־150–220 ₪. התשלום נסגר ישירות עם חשבונית לפני תחילת השימוש, וסליקה מקוונת באתר תצטרף בהמשך.</p>
-
-
-<h3 style="text-align:center;font-size:clamp(28px,5vw,42px);color:#0d47a1;margin:38px 0 6px">רישיון בית ספרי לכל התלמידים</h3>
-<p class="pricingLead">בית ספר אחד, כל התלמידים בפנים: למידה אישית לכל תלמיד, כיתות לימוד למורים, לוח מודעות, מעקב התקדמות ומשוב חיובי. מחיר שנתי אחד לפי גודל בית הספר, עם ערך עצום לכל תלמיד.</p>
-<p class="pricingLead" style="text-align:center">בתי ספר מקבלים הצעה אישית לפי גודל בית הספר. ממלאים את הטופס הייעודי ומקבלים את כל הפרטים.</p>
-<div class="panel" id="schoolJoin">
-<h3>בקשת רישיון בית ספרי</h3>
-<label for="schoolName">שם בית הספר</label><input id="schoolName" placeholder="לדוגמה: בית ספר אלון">
-<label for="schoolContact">שם איש הקשר ותפקיד</label><input id="schoolContact" placeholder="לדוגמה: מנהלת בית הספר">
-<label for="schoolSize">גודל בית הספר</label>
-<select id="schoolSize"><option>עד 200 תלמידים</option><option selected>עד 500 תלמידים</option><option>עד 750 תלמידים</option><option>עד 1,000 תלמידים</option><option>עד 1,500 תלמידים</option></select>
-<p>שולחים בקשת רישיון בלחיצה, ובוחרים את הנמען:</p>
-<div class="icons">
-<a class="round wa" id="schoolWa" href="https://api.whatsapp.com/send?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A8%D7%99%D7%A9%D7%99%D7%95%D7%9F%20%D7%91%D7%99%D7%AA%20%D7%A1%D7%A4%D7%A8%D7%99%20%D7%91%D7%9E%D7%A4%D7%B4%D7%9C" target="_blank" rel="noopener" aria-label="שליחת בקשת רישיון בית ספרי בוואטסאפ"></a>
-<a class="round mail" id="schoolMail" href="mailto:?subject=%D7%A8%D7%99%D7%A9%D7%99%D7%95%D7%9F%20%D7%91%D7%99%D7%AA%20%D7%A1%D7%A4%D7%A8%D7%99%20%D7%91%D7%9E%D7%A4%D7%B4%D7%9C" aria-label="שליחת בקשת רישיון בית ספרי במייל"></a>
-</div>
-</div>
-
-<div class="panel" id="join">
-<h3>הצטרפות למפ״ל</h3>
-<label for="joinName">שם התלמיד או ההורה</label><input id="joinName" autocomplete="name" placeholder="לדוגמה: נועה כהן">
-<label for="joinPlan">מסלול</label>
-<select id="joinPlan"><option>יום אחד — ₪29</option><option selected>חודש מלא — ₪99</option><option>שנה מלאה — ₪699</option></select>
-<label for="joinSubject">מקצוע עיקרי</label><select id="joinSubject"></select>
-<p>שולחים בקשת הצטרפות בלחיצה, ובוחרים את הנמען:</p>
-<div class="icons">
-<a class="round wa" id="joinWa" href="https://api.whatsapp.com/send?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%98%D7%A8%D7%A3%20%D7%9C%D7%9E%D7%A4%D7%B4%D7%9C" target="_blank" rel="noopener" aria-label="שליחת בקשת הצטרפות בוואטסאפ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg></a>
-<a class="round mail" id="joinMail" href="mailto:?subject=%D7%94%D7%A6%D7%98%D7%A8%D7%A4%D7%95%D7%AA%20%D7%9C%D7%9E%D7%A4%D7%B4%D7%9C" aria-label="שליחת בקשת הצטרפות במייל"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2 .4V19h16V5.4l-8 6z"/></svg></a>
-</div>
-</div>
-</section>
-
-<section aria-labelledby="faq-h">
-<h2 id="faq-h">שאלות נפוצות</h2>
-<details><summary>לפי מה בנוי החומר?</summary><p>לפי תוכניות הלימודים של משרד החינוך לכל שכבה, מהיסודי ועד החטיבה העליונה, עם מקור מצוין בכל מקצוע.</p></details>
-<details><summary>איך עובדת הלמידה האדפטיבית במפ״ל?</summary><p>בוחרים כיתה ומקצוע, ומפ״ל בודק את התשובות הקודמות באותה כיתה ומקצוע: הצלחה עקבית מעלה את הרמה המומלצת לאתגר, וקושי מחזיר לחיזוק בסיסי עם הסבר איטי. ההמלצה מופיעה בבועת המורה המלווה ובמעקב ההתקדמות, ואפשר תמיד לבחור רמה אחרת ידנית.</p></details>
-<details><summary>מה מקבלים בכל מסלול?</summary><p>כל המסלולים פותחים את כל המקצועות, ההסברים, התרגולים והמבחנים לדוגמה. ההבדל הוא משך הזמן: יום למרתון, חודש לתקופת בחינות, שנה לליווי מלא.</p></details>
-<details><summary>איך משלמים?</summary><p>שולחים בקשת הצטרפות, סוגרים פרטים יחד, והתשלום מתבצע ישירות עם חשבונית לפני תחילת השימוש. סליקה מקוונת באתר תצטרף בהמשך.</p></details>
-<details><summary>המערכת מתאימה לטלפון?</summary><p>כן. האתר נגיש ומותאם לטלפון, לטאבלט ולמחשב, עם גופן גדול, ניגודיות גבוהה וניווט מקלדת.</p></details>
-</section>
-
-<section id="contact" aria-labelledby="contact-h">
-<h2 id="contact-h">צור קשר ושירות לקוחות</h2>
-<p class="sub">יש הצעת ייעול, הערה או הארה? נשמח לשמוע. ממלאים ושולחים בוואטסאפ או במייל, בלחיצה אחת ובבחירת הנמען.</p>
-<div class="panel">
-<label for="contactName">שם</label><input id="contactName" autocomplete="name" placeholder="לדוגמה: נועה כהן">
-<label for="contactType">סוג הפנייה</label>
-<select id="contactType"><option>הצעת ייעול</option><option>הערה</option><option>הארה</option><option>שירות לקוחות</option><option>שאלה על מסלול ותשלום</option></select>
-<label for="contactMsg">ההודעה</label><textarea id="contactMsg" rows="4" placeholder="כתבו כאן את ההצעה, ההערה או השאלה"></textarea>
-<p>שולחים בלחיצה, ובוחרים את הנמען:</p>
-<div class="icons">
-<a class="round wa" id="contactWa" href="https://api.whatsapp.com/send?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%9E%D7%A4%D7%B4%D7%9C" target="_blank" rel="noopener" aria-label="שליחת פנייה בוואטסאפ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg></a>
-<a class="round mail" id="contactMail" href="mailto:?subject=%D7%A4%D7%A0%D7%99%D7%99%D7%94%20%D7%9C%D7%9E%D7%A4%D7%B4%D7%9C" aria-label="שליחת פנייה במייל"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2 .4V19h16V5.4l-8 6z"/></svg></a>
-</div>
-</div>
-</section>
-
+<section id="pricing" aria-labelledby="pricing-h"><h2 id="pricing-h">מידע להורים</h2>
+ <p>הלמידה פתוחה כעת ללא תשלום וללא הרשמה. אין צורך בפרטי אשראי או בשם התלמיד.</p>
+ <p>בחרו כיתה ונושא, נסו את האבחון וקראו יחד את ההסבר. במסך ההתקדמות אפשר לבדוק אילו נושאים כדאי לתרגל שוב.</p>
+ <p>בחלק מהנושאים יש מעט שאלות והן עשויות לחזור במבחן. התוצאות נועדו לתרגול עצמי ואינן ציון רשמי.</p>
+ <a href="#start">התחלת למידה</a> · <a href="#contact">פרטיות במכשיר משותף</a></section>
+<section id="contact" aria-labelledby="contact-h"><h2 id="contact-h">עזרה ופרטיות</h2>
+ <h3>איך חוזרים לשיעור?</h3><p>בלוח הלמידה בוחרים ״חוזרים ללמוד״. השיעור האחרון נפתח מחדש מתחילתו.</p>
+ <h3>מה נשמר?</h3><p>מפ״ל שומרת את השיעור האחרון ואת תוצאות התרגול בדפדפן זה. כל מי שמשתמש באותו פרופיל דפדפן עשוי לראות את ההתקדמות. מחיקת נתוני הדפדפן עלולה לאפס אותה. האתר מתארח ב־<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>, שמתעד כתובות IP לצורכי אבטחה.</p>
+ <button type="button" class="btn" id="erase">מחיקת נתוני מפ״ל במכשיר הזה</button><p role="status" id="eraseStatus"></p></section>
 </main>
 <footer>מפ״ל — מורה פרטי לתלמיד · מכיתה א׳ ועד י״ב
-<nav class="footerNav" aria-label="ניווט תחתון" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:14px auto 4px;max-width:820px"><a href="#start">בחירה ולמידה בחמישה צעדים</a><a href="#classroom">מורים ותלמידים</a><a href="#plan">תוכנית אישית</a><a href="#pricing">מחירים</a><a href="#contact">צור קשר</a></nav>
+<nav class="footerNav" aria-label="ניווט תחתון" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:14px auto 4px;max-width:820px"><a href="#start">ללמידה</a><a href="#classroom">מורים ותלמידים</a><a href="#plan">תוכנית אישית</a><a href="#pricing">מידע להורים</a><a href="#contact">עזרה ופרטיות</a></nav>
 <p style="font-size:14px;line-height:1.7;max-width:820px;margin:12px auto 0">הצהרה משפטית: מפ״ל הוא אתר פרטי ועצמאי. התכנים באתר נבנו בהשראת תוכניות הלימודים של משרד החינוך ובתוספת תכני העשרה, והם נועדו לתרגול ולהעשרה בלבד. האתר אינו מפוקח על ידי משרד החינוך, אינו מופעל מטעמו, ואין כל קשר, במישרין או בעקיפין, בין האתר לבין משרד החינוך או מוסדותיו. אין באמור באתר כדי להחליף את תוכנית הלימודים הרשמית, את הנחיות בית הספר או את הוראות המורה. האחריות על השימוש בתכנים חלה על המשתמש בלבד.</p></footer>
-<a id="waFloat" class="waFloat" href="https://api.whatsapp.com/send?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%9E%D7%A4%D7%B4%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%99%D7%A8%D7%95%D7%AA%20%D7%9C%D7%A7%D7%95%D7%97%D7%95%D7%AA%20%D7%95%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%A2%D7%9C%20%D7%94%D7%9C%D7%9E%D7%99%D7%93%D7%94%20%D7%9E%D7%9B%D7%99%D7%AA%D7%94%20%D7%90%D7%B3%20%D7%95%D7%A2%D7%93%20%D7%99%D7%B4%D7%90%D7%B3." target="_blank" rel="noopener" aria-label="שירות לקוחות בוואטסאפ"><span>שירות לקוחות</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg></a>
 
 <script>
 /* גלילה דטרמיניסטית לראש מדור: מיידית ומחושבת, בלי גלילה חלקה שנקטעת
@@ -926,7 +782,7 @@ function allSubjectNames(){
   return out;
 }
 function fillSubjectSelects(){
-  ["planSubject","joinSubject"].forEach(function(id){
+  ["planSubject"].forEach(function(id){
     var selEl=document.getElementById(id); if(!selEl) return;
     var keep=selEl.value; selEl.innerHTML="";
     allSubjectNames().forEach(function(n){ var o=document.createElement("option"); o.textContent=n; o.value=n; selEl.appendChild(o); });
@@ -1090,17 +946,7 @@ document.getElementById("makePlan").onclick=function(){
   out.innerHTML=html;
   scrollTopOf(out);
 };
-function joinMessage(){
-  return "שלום, אשמח להצטרף למפ״ל, מורה פרטי לתלמיד.\nשם: "+(document.getElementById("joinName").value||"")+"\nמסלול: "+document.getElementById("joinPlan").value+"\nמקצוע עיקרי: "+document.getElementById("joinSubject").value+"\nאשמח לפרטי תשלום והתחלה.";
-}
-function refreshJoin(){
-  var msg=encodeURIComponent(joinMessage());
-  document.getElementById("joinWa").href="https://api.whatsapp.com/send?text="+msg;
-  document.getElementById("joinMail").href="mailto:?subject="+encodeURIComponent("הצטרפות למפ״ל")+"&body="+msg;
-}
-["joinName","joinPlan","joinSubject"].forEach(function(id){ document.getElementById(id).addEventListener("input",refreshJoin); document.getElementById(id).addEventListener("change",refreshJoin); });
-document.querySelectorAll("[data-plan]").forEach(function(b){ b.onclick=function(){ document.getElementById("joinPlan").value=b.getAttribute("data-plan"); refreshJoin(); var j=document.getElementById("join"); scrollTopOf(j); j.classList.remove("flash"); void j.offsetWidth; j.classList.add("flash"); document.getElementById("joinName").focus({preventScroll:true}); }; });
-renderLearn(); renderScore(); refreshJoin();
+renderLearn(); renderScore();
 
 /* --- מפ״ל לכל הכיתות: כיתה, מקצוע, רמה --- */
 var GRADE_NAMES=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ז׳","ח׳","ט׳","י׳","י״א","י״ב"];
@@ -1862,7 +1708,7 @@ function renderLesson(scroll){
  DATA.subjects.forEach(function(s){ if(ADD[s.name]){ ADD[s.name].forEach(function(t){ if(!s.topics.some(function(x){return x.t===t.t;})) s.topics.push(t); }); } });
 })();
 
-renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); renderSubjects(); refreshJoin(); renderAdaptive(); updateFlow();
+renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); renderSubjects();  renderAdaptive(); updateFlow();
 
 /* צעד 3, חלון אחד: לחיצה פותחת תפריט מקצועות של החטיבה והכיתה שנבחרו,
    הקלדה מסננת למקצועות ונושאים, בחירת נושא פותחת הסבר ובחירת מקצוע ממלאת צעדים */
@@ -2035,26 +1881,6 @@ renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); rende
 
 
 /* --- צור קשר ושירות לקוחות בוואטסאפ --- */
-function msgLinks(waId,mailId,text){
- var wa=document.getElementById(waId), mail=document.getElementById(mailId);
- if(wa) wa.href="https://api.whatsapp.com/send?text="+encodeURIComponent(text);
- if(mail) mail.href="mailto:?subject="+encodeURIComponent("פנייה למפ״ל")+"&body="+encodeURIComponent(text);
-}
-function refreshContact(){
- var name=document.getElementById("contactName").value.trim();
- var type=document.getElementById("contactType").value;
- var msg=document.getElementById("contactMsg").value.trim();
- var text="שלום מפ״ל, "+type+(name?" מאת "+name:"")+": "+(msg||"אשמח לפרטים נוספים.");
- msgLinks("contactWa","contactMail",text);
-}
-["contactName","contactType","contactMsg"].forEach(function(id){
- document.getElementById(id).addEventListener("input",refreshContact);
- document.getElementById(id).addEventListener("change",refreshContact);
-});
-refreshContact();
-var _wf=document.getElementById("waFloat"); if(_wf) _wf.href="https://api.whatsapp.com/send?text="+encodeURIComponent("שלום מפ״ל, אשמח לשירות לקוחות ופרטים על הלמידה מכיתה א׳ ועד י״ב.");
-
-
 (function(){
  var url=location.href.split("#")[0], text="מפ״ל — מורה פרטי לתלמיד, מכיתה א׳ ועד י״ב. למידה אדפטיבית לפי תוכנית משרד החינוך:";
  var icons={
@@ -2101,328 +1927,9 @@ var _wf=document.getElementById("waFloat"); if(_wf) _wf.href="https://api.whatsa
  });
 })();
 </script>
-<script>
-/* --- מורים ותלמידים: חשבונות, כיתות, לוח מודעות, התקדמות ומשוב (מכשיר בלבד) --- */
-(function(){
-var ACC_KEY="mapal-accounts-v1", CLS_KEY="mapal-classroom-v1", SES_KEY="mapal-session-v1", PROG_KEY="mapal-student-progress-v1";
-function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)||"null"); return v||d; }catch(e){ return d; } }
-function store(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-function hashPass(pass,salt){ var h=5381,s=salt+"::"+pass; for(var i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return "h"+h.toString(36); }
-function uid(p){ return p+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
-function code6(){ var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",o=""; for(var i=0;i<6;i++) o+=c[Math.floor(Math.random()*c.length)]; return o; }
-var accounts=load(ACC_KEY,{users:[]}); if(!accounts.users) accounts={users:[]};
-var classroom=load(CLS_KEY,{classes:[]}); if(!classroom.classes) classroom={classes:[]};
-var progressAll=load(PROG_KEY,{});
-var session=load(SES_KEY,null);
-var tsRole="teacher", tsClassId=null, tsRate=0;
-function $(id){ return document.getElementById(id); }
-function me(){ if(!session) return null; return accounts.users.filter(function(u){return u.username===session.username;})[0]||null; }
-function myProgress(){ var u=me(); if(!u) return null; if(!progressAll[u.username]) progressAll[u.username]={points:0,answered:0,correct:0,lessons:[],last:null,feedbacks:[]}; return progressAll[u.username]; }
-function saveProgress(){ store(PROG_KEY,progressAll); renderProgress(); }
-function praiseFor(points){ if(points>=200) return "אלופים! הגעתם ל־"+points+" נקודות."; if(points>=100) return "מרשים! כבר "+points+" נקודות."; if(points>=50) return "כל הכבוד! צברתם "+points+" נקודות."; if(points>0) return "התחלה יפה! "+points+" נקודות בקופה."; return "הנקודות הראשונות מחכות בתרגול הראשון."; }
-function visibleClasses(){ var u=me(); if(!u) return []; return classroom.classes.filter(function(c){ return u.role==="teacher" ? c.teacher===u.username : c.members.indexOf(u.username)>=0; }); }
-function currentClass(){ return classroom.classes.filter(function(c){return c.id===tsClassId;})[0]||null; }
-function kindName(k){ return {notice:"📌 מודעה",material:"📚 חומר לימוד",message:"💬 הודעה"}[k]||"💬 הודעה"; }
-function safeLink(l){ l=String(l||"").trim(); return /^https?:\/\//i.test(l)?l:""; }
 
-function setRole(r){ tsRole=r;
- document.querySelectorAll("[data-ts-role]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-ts-role")===r?"true":"false"); });
- $("tsAuthTitle").textContent = r==="teacher"?"כניסת מורה":"כניסת תלמיד";
-}
-document.querySelectorAll("[data-ts-role]").forEach(function(b){ b.onclick=function(){ setRole(b.getAttribute("data-ts-role")); }; });
 
-function tsFindUser(user){ return accounts.users.filter(function(x){return x.username===user;})[0]||null; }
-function tsAuthFail(msg,field){ $("tsAuthStatus").textContent=msg; if(field){ field.classList.add("tsErr"); field.focus(); setTimeout(function(){field.classList.remove("tsErr");},2500); } }
-function tsEnter(u,welcome){ session={username:u.username}; store(SES_KEY,session); $("tsAuthPass").value=""; $("tsAuthStatus").textContent=""; renderApp(); var w=$("tsWelcome"); if(w) w.textContent=welcome; var app=$("tsApp"); if(app) scrollTopOf(app); }
-function tsCheckNew(){ var user=$("tsAuthUser").value.trim().toLowerCase(); var isNew=user&&!tsFindUser(user); $("tsNameWrap").hidden=!isNew; if(isNew) $("tsAuthHint").textContent="משתמש חדש במכשיר הזה: מוסיפים שם מלא, ולחיצה אחת רושמת ומכניסה."; else $("tsAuthHint").textContent="שם משתמש וסיסמה, ולחיצה אחת. משתמש חדש נרשם אוטומטית באותה לחיצה."; return isNew; }
-$("tsAuthUser").addEventListener("input",tsCheckNew);
-$("tsAuthUser").addEventListener("blur",tsCheckNew);
-function tsAuthGo(){
- var user=$("tsAuthUser").value.trim().toLowerCase(), pass=$("tsAuthPass").value, name=$("tsAuthName").value.trim();
- if(!user){ tsAuthFail("ממלאים שם משתמש, ולחיצה אחת מכניסה.",$("tsAuthUser")); return; }
- if(pass.length<4){ tsAuthFail("הסיסמה היא 4 תווים ומעלה.",$("tsAuthPass")); return; }
- var u=tsFindUser(user);
- if(u){
-   if(u.passHash!==hashPass(pass,u.salt)){ tsAuthFail("הסיסמה שגויה לשם המשתמש הזה. בודקים את הסיסמה ומנסים שוב.",$("tsAuthPass")); return; }
-   if(u.role!==tsRole) setRole(u.role);
-   tsEnter(u,"ברוך שובך, "+u.display+"!");
-   return;
- }
- if(!name){ $("tsNameWrap").hidden=false; tsAuthFail("משתמש חדש: מוסיפים שם מלא, ולחיצה נוספת רושמת ומכניסה מיד.",$("tsAuthName")); return; }
- var salt=uid("s");
- u={username:user,display:name,role:tsRole,salt:salt,passHash:hashPass(pass,salt),created:Date.now()};
- accounts.users.push(u); store(ACC_KEY,accounts);
- tsEnter(u,"ברוך הבא, "+name+"! נרשמת ונכנסת בלחיצה אחת.");
-}
-$("tsAuthGo").onclick=tsAuthGo;
-["tsAuthName","tsAuthUser","tsAuthPass"].forEach(function(id){ $(id).addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); tsAuthGo(); } }); });
-$("tsLogout").onclick=function(){ session=null; store(SES_KEY,null); tsClassId=null; var w=$("tsWelcome"); if(w) w.textContent=""; renderApp(); $("tsAuthStatus").textContent="התנתקתם בהצלחה. להתראות בקרוב!"; };
 
-var gradeSel=$("tsClassGrade");
-GRADE_NAMES.forEach(function(n,i){ var o=document.createElement("option"); o.value=i+1; o.textContent="כיתה "+n; gradeSel.appendChild(o); });
-
-$("tsCreateClass").onclick=function(){
- var u=me(); if(!u||u.role!=="teacher") return;
- var name=$("tsClassName").value.trim(), subj=$("tsClassSubject").value.trim();
- if(!name){ $("tsClassStatus").textContent="נותנים שם לכיתת הלימוד, ויוצרים אותה בלחיצה."; return; }
- var c={id:uid("c"),code:code6(),name:name,subject:subj||"למידה",grade:+gradeSel.value,teacher:u.username,teacherName:u.display,members:[],posts:[],created:Date.now()};
- classroom.classes.push(c); store(CLS_KEY,classroom); tsClassId=c.id;
- $("tsClassStatus").innerHTML="הכיתה נוצרה! קוד ההצטרפות לתלמידים: <span class='tsCode'>"+esc(c.code)+"</span>";
- renderApp();
-};
-$("tsPublish").onclick=function(){
- var u=me(), c=currentClass();
- if(!u||u.role!=="teacher"||!c){ $("tsClassStatus").textContent="בוחרים כיתה מהרשימה, ומפרסמים בה מודעה, חומר או הודעה."; return; }
- var title=$("tsPostTitle").value.trim(), body=$("tsPostBody").value.trim(), link=safeLink($("tsPostLink").value);
- if(!title&&!body&&!link){ $("tsClassStatus").textContent="כותבים כותרת, טקסט או קישור, והפרסום עולה ללוח הכיתה."; return; }
- c.posts.unshift({id:uid("p"),kind:$("tsPostKind").value,title:title||kindName($("tsPostKind").value),body:body,link:link,author:u.username,authorName:u.display,role:u.role,created:Date.now(),replies:[]});
- store(CLS_KEY,classroom);
- $("tsPostTitle").value=""; $("tsPostBody").value=""; $("tsPostLink").value="";
- $("tsClassStatus").textContent="פורסם בלוח הכיתה. התלמידים רואים את זה מיד במכשיר הזה.";
- renderBoard();
-};
-$("tsJoinClass").onclick=function(){
- var u=me(); if(!u||u.role!=="student") return;
- var code=$("tsJoinCode").value.trim().toUpperCase();
- var c=classroom.classes.filter(function(x){return x.code===code;})[0];
- if(!c){ $("tsJoinStatus").textContent="קוד הכיתה שגוי. בודקים את הקוד מהמורה, 6 תווים, ומנסים שוב."; return; }
- if(c.members.indexOf(u.username)<0) c.members.push(u.username);
- store(CLS_KEY,classroom); tsClassId=c.id;
- $("tsJoinStatus").textContent="הצטרפתם לכיתה "+c.name+" עם "+c.teacherName+". ברוכים הבאים!";
- renderApp();
-};
-$("tsSendStudentMsg").onclick=function(){
- var u=me(), c=currentClass(), body=$("tsStudentMsg").value.trim();
- if(!u||!c){ $("tsJoinStatus").textContent="מצטרפים לכיתה בקוד מהמורה, ואז כותבים למורה כאן."; return; }
- if(!body){ $("tsJoinStatus").textContent="כותבים הודעה למורה, ושולחים בלחיצה."; return; }
- c.posts.unshift({id:uid("p"),kind:"message",title:"הודעה מ"+u.display+" למורה",body:body,link:"",author:u.username,authorName:u.display,role:u.role,created:Date.now(),replies:[]});
- store(CLS_KEY,classroom); $("tsStudentMsg").value="";
- $("tsJoinStatus").textContent="ההודעה נשלחה למורה ומופיעה בלוח הכיתה.";
- renderBoard();
-};
-
-function renderClassButtons(){
- var list=visibleClasses(), u=me();
- if(!currentClass()||list.indexOf(currentClass())<0) tsClassId=list.length?list[0].id:null;
- ["tsTeacherClasses","tsStudentClasses"].forEach(function(id){
-   var box=$(id); box.innerHTML="";
-   if(!list.length){ box.innerHTML="<p>"+(u&&u.role==="teacher"?"יוצרים כיתת לימוד ראשונה למעלה, והיא תופיע כאן עם קוד לתלמידים.":"מצטרפים לכיתה בקוד מהמורה, והיא תופיע כאן.")+"</p>"; return; }
-   list.forEach(function(c){
-     var b=document.createElement("button"); b.type="button";
-     b.textContent=c.name+" · כיתה "+GRADE_NAMES[c.grade-1]+" · קוד "+c.code;
-     b.setAttribute("aria-pressed", c.id===tsClassId?"true":"false");
-     b.onclick=function(){ tsClassId=c.id; renderClassButtons(); renderBoard(); renderMembers(); var bd=$("tsBoardCard"); if(bd){ scrollTopOf(bd); bd.classList.remove("flash"); void bd.offsetWidth; bd.classList.add("flash"); } };
-     box.appendChild(b);
-   });
- });
-}
-function renderMembers(){
- var c=currentClass(), box=$("tsMembers"); if(!box) return;
- if(!c){ box.textContent=""; return; }
- var names=c.members.map(function(m){ var u=accounts.users.filter(function(x){return x.username===m;})[0]; return u?u.display:m; });
- box.innerHTML="<b>תלמידים בכיתה "+esc(c.name)+":</b> "+(names.length?esc(names.join(", ")):"התלמידים מצטרפים עם הקוד "+esc(c.code)+".");
-}
-function renderBoard(){
- var c=currentClass(), box=$("tsBoard");
- $("tsBoardTitle").textContent=c?("לוח מודעות · "+c.name+" · "+c.subject+" · כיתה "+GRADE_NAMES[c.grade-1]):"לוח מודעות הכיתה";
- if(!c){ box.innerHTML="<p>בוחרים כיתה, והלוח מופיע כאן עם מודעות, חומרים והודעות.</p>"; return; }
- if(!c.posts.length){ box.innerHTML="<p>הלוח מוכן לפרסום הראשון: מודעה, חומר לימוד, סרטון, מאמר או הודעה לתלמידים.</p>"; return; }
- box.innerHTML=c.posts.map(function(p){
-   var link=safeLink(p.link);
-   return "<article class='tsPost' data-post='"+esc(p.id)+"'><span class='tag'>"+esc(kindName(p.kind))+"</span><h4>"+esc(p.title)+"</h4>"
-     +(p.body?"<p>"+esc(p.body)+"</p>":"")
-     +(link?"<p><a href='"+esc(link)+"' target='_blank' rel='noopener'>פותחים את החומר, הסרטון או המאמר</a></p>":"")
-     +"<p class='tsMeta'>"+esc(p.authorName)+" · "+new Date(p.created).toLocaleString("he-IL")+"</p>"
-     +"<div class='tsReplies'>"+(p.replies||[]).map(function(r){ return "<div class='tsReply'><b>"+esc(r.authorName)+":</b> "+esc(r.body)+"</div>"; }).join("")+"</div>"
-     +"<div class='tsReplyRow'><input data-reply-input='"+esc(p.id)+"' placeholder='כותבים תגובה' aria-label='תגובה לפרסום'><button class='btn' type='button' data-reply-btn='"+esc(p.id)+"'>מגיבים</button></div></article>";
- }).join("");
- box.querySelectorAll("[data-reply-btn]").forEach(function(b){
-   b.onclick=function(){
-     var u=me(); if(!u) return;
-     var pid=b.getAttribute("data-reply-btn");
-     var input=box.querySelector("[data-reply-input='"+pid+"']");
-     var body=input?input.value.trim():"";
-     if(!body){ if(input){ input.classList.add("tsErr"); input.placeholder="כותבים תגובה כאן, ואז לוחצים מגיבים"; input.focus(); setTimeout(function(){input.classList.remove("tsErr");},2500); } return; }
-     var post=c.posts.filter(function(x){return x.id===pid;})[0]; if(!post) return;
-     post.replies=post.replies||[];
-     post.replies.push({id:uid("r"),author:u.username,authorName:u.display,role:u.role,body:body,created:Date.now()});
-     store(CLS_KEY,classroom); renderBoard();
-   };
- });
-}
-function renderProgress(){
- var u=me(), box=$("tsProgressBox"), badge=$("tsPointsBadge");
- if(!u){ if(badge) badge.textContent=""; return; }
- var p=myProgress();
- var pts=(u.role==="student"?p.points:state.points);
- if(badge) badge.textContent="⭐ "+pts+" נקודות";
- if(!box||u.role!=="student") return;
- var pct=p.answered?Math.round(p.correct/p.answered*100):0;
- var last=p.last?("השיעור האחרון: "+p.last.subjectName+" · כיתה "+GRADE_NAMES[p.last.grade-1]+" · נושא "+(p.last.topic+1)+" · רמה "+LEVELS[p.last.level]):"בוחרים לפי חמשת הצעדים, והשיעור הראשון נשמר כאן להמשך מדויק.";
- box.innerHTML="<div class='praise'>"+esc(praiseFor(p.points))+"</div>"
-  +"<p class='score'>נקודות: "+p.points+" · שאלות שנענו: "+p.answered+" · תשובות נכונות: "+p.correct+" ("+pct+"%)</p>"
-  +"<div class='progress'><div style='width:"+pct+"%'></div></div>"
-  +"<p>שיעורים שנפתחו: "+p.lessons.length+" · משובים שנשלחו: "+p.feedbacks.length+"</p>"
-  +"<p><b>"+esc(last)+"</b></p>";
-}
-function renderFeedbackList(){
- var u=me(), box=$("tsFeedbackList"); if(!box) return;
- if(!u){ box.innerHTML=""; return; }
- var p=myProgress();
- box.innerHTML=p.feedbacks.slice(-3).reverse().map(function(f){
-   return "<div class='tsReply'>"+["","😐","🙂","🤩"][f.rate||2]+" <b>"+esc(f.context)+"</b>"+(f.text?" · "+esc(f.text):"")+"</div>";
- }).join("");
-}
-function renderApp(){
- var u=me();
- $("tsAuth").hidden=!!u; $("tsApp").hidden=!u;
- if(!u) return;
- $("tsHello").textContent=(u.role==="teacher"?"👩‍🏫 שלום, המורה ":"🎒 שלום, ")+u.display;
- $("tsTeacherPanel").hidden=u.role!=="teacher";
- $("tsStudentPanel").hidden=u.role!=="student";
- renderClassButtons(); renderMembers(); renderBoard(); renderProgress(); renderFeedbackList();
-}
-
-/* שמירת נקודת שיעור והמשך מדויק */
-function currentLessonPoint(){
- if(typeof sel==="undefined"||sel.subject===null) return null;
- var s=subjectsFor(sel.grade)[sel.subject]; if(!s) return null;
- return {grade:sel.grade,subjectIndex:sel.subject,subjectName:s.name,topic:sel.topic,level:sel.level,division:selDivision,updated:Date.now()};
-}
-function saveLessonPoint(completed){
- var u=me(); if(!u||u.role!=="student") return null;
- var point=currentLessonPoint(); if(!point) return null;
- var p=myProgress(); p.last=point;
- var key=point.grade+"|"+point.subjectName+"|"+point.topic+"|"+point.level;
- var found=p.lessons.filter(function(l){return l.key===key;})[0];
- if(found){ found.updated=Date.now(); if(completed) found.completed=true; }
- else p.lessons.push({key:key,grade:point.grade,subjectName:point.subjectName,topic:point.topic,level:point.level,updated:Date.now(),completed:!!completed});
- saveProgress();
- return point;
-}
-$("tsPause").onclick=function(){
- var point=saveLessonPoint(false);
- $("tsResumeStatus").textContent=point?("הנקודה נשמרה: "+point.subjectName+", כיתה "+GRADE_NAMES[point.grade-1]+", נושא "+(point.topic+1)+". חוזרים לכאן בלחיצה אחת."):"בוחרים מקצוע ושיעור בצעדים למעלה, ואז עוצרים ושומרים את הנקודה המדויקת.";
-};
-$("tsResume").onclick=function(){
- var u=me(); if(!u) return;
- var p=myProgress();
- if(!p.last){ $("tsResumeStatus").textContent="בוחרים לפי חמשת הצעדים, והשיעור הראשון נשמר כאן להמשך מדויק."; scrollTopOf(document.getElementById("start")); return; }
- var last=p.last;
- selDivision=last.division; sel.grade=last.grade; sel.subject=last.subjectIndex; sel.topic=last.topic; sel.level=last.level;
- chosen.division=true; chosen.grade=true; chosen.subject=true; chosen.topic=true; chosen.level=true;
- document.querySelectorAll("#levelGrid .level").forEach(function(x){ x.setAttribute("aria-pressed",+x.getAttribute("data-level")===last.level?"true":"false"); });
- document.getElementById("gradeTitle").textContent="צעד 2 · "+DIVISIONS[selDivision].name+" · באיזו כיתה לומדים?";
- renderDivisions(); renderGrades(); renderSchoolSubjects(); renderTopics(); updateFlow();
- renderLesson(true);
- $("tsResumeStatus").textContent="חזרתם בדיוק לנקודה האחרונה: "+last.subjectName+", כיתה "+GRADE_NAMES[last.grade-1]+", נושא "+(last.topic+1)+".";
-};
-
-/* משוב */
-document.querySelectorAll("[data-ts-rate]").forEach(function(b){
- b.onclick=function(){ tsRate=+b.getAttribute("data-ts-rate");
-   document.querySelectorAll("[data-ts-rate]").forEach(function(x){ x.setAttribute("aria-pressed",x===b?"true":"false"); }); };
-});
-function addFeedback(context,rate,text){
- var u=me(); if(!u) return false;
- var p=myProgress();
- p.feedbacks.push({context:context,rate:rate||2,text:text||"",created:Date.now()});
- if(u.role==="student"){ p.points+=5; state.points+=5; save(); }
- saveProgress(); renderFeedbackList();
- return true;
-}
-$("tsSendFeedback").onclick=function(){
- if(!tsRate){ $("tsFeedbackStatus").textContent="בוחרים פנים למעלה, ושולחים משוב שמקדם את הלמידה."; return; }
- var point=currentLessonPoint();
- addFeedback(point?("שיעור "+point.subjectName):"למידה במפ״ל",tsRate,$("tsFeedbackText").value.trim());
- $("tsFeedbackText").value="";
- $("tsFeedbackStatus").textContent=(me()&&me().role==="student")?"תודה על המשוב! קיבלתם 5 נקודות, והמשוב נשמר בהתקדמות שלכם.":"תודה על המשוב! הוא נשמר במכשיר הזה.";
-};
-
-/* חיבור לשיעור, לתרגול ולמבחן הקיימים */
-var _origRenderLesson=renderLesson;
-renderLesson=function(scroll){
- _origRenderLesson(scroll);
- if(typeof sel!=="undefined"&&sel.subject!==null){
-   saveLessonPoint(false);
-   var panel=document.getElementById("schoolPanel");
-   if(panel&&!panel.querySelector(".lessonBar")){
-     var bar=document.createElement("div"); bar.className="lessonBar";
-     bar.innerHTML="<b>השיעור נשמר להמשך מדויק.</b>"
-       +"<button class='btn ghost' type='button' id='tsPauseLesson'>עוצרים כאן</button>"
-       +"<button class='btn' type='button' id='tsFinishLesson'>סיימתי שיעור, למשוב</button>"
-       +"<span class='tsStatus' id='tsLessonStatus' aria-live='polite'></span>";
-     panel.appendChild(bar);
-     bar.querySelector("#tsPauseLesson").onclick=function(){
-       var point=saveLessonPoint(false);
-       bar.querySelector("#tsLessonStatus").textContent=point?"הנקודה נשמרה. ממשיכים מכאן באזור התלמיד.":"נכנסים כתלמיד באזור מורים ותלמידים, והנקודה נשמרת בהתקדמות האישית.";
-       if(!point) scrollTopOf(document.getElementById("classroom"));
-     };
-     bar.querySelector("#tsFinishLesson").onclick=function(){
-       saveLessonPoint(true);
-       var u=me();
-       if(u&&u.role==="student"){ var p=myProgress(); p.points+=20; state.points+=20; save(); saveProgress(); }
-       bar.querySelector("#tsLessonStatus").textContent=(u&&u.role==="student")?"כל הכבוד, השיעור הושלם וקיבלתם 20 נקודות! המשוב מחכה באזור מורים ותלמידים.":"כל הכבוד, השיעור הושלם! נכנסים כתלמיד, והנקודות וההתקדמות נשמרות אישית.";
-       scrollTopOf(document.getElementById("tsFeedbackCard"));
-     };
-   }
- }
-};
-var _origBindQuestions=bindQuestions;
-bindQuestions=function(root){
- _origBindQuestions(root);
- root.querySelectorAll(".opt").forEach(function(b){
-   b.addEventListener("click",function(){
-     var box=b.closest(".q"); if(!box||box.dataset.tsCounted) return; box.dataset.tsCounted="1";
-     var right=+b.getAttribute("data-oi")===+b.getAttribute("data-a");
-     var u=me();
-     if(u&&u.role==="student"){
-       var p=myProgress(); p.answered++; if(right){ p.correct++; p.points+=10; } else { p.points+=2; state.points+=2; save(); }
-       saveProgress(); saveLessonPoint(false);
-     }
-     var fb=box.querySelector(".feedback");
-     if(fb){
-       var praise=document.createElement("div"); praise.className="praise";
-       praise.textContent=right?"⭐ מצוין! קיבלתם 10 נקודות. ממשיכים לשאלה הבאה בביטחון.":"💪 יופי על הניסיון! קיבלתם 2 נקודות על המאמץ, והפתרון בירוק מראה את הדרך.";
-       fb.parentNode.insertBefore(praise,fb.nextSibling);
-     }
-   });
- });
-};
-document.addEventListener("click",function(e){
- if(e.target&&e.target.id==="finishExam"){
-   setTimeout(function(){
-     var res=document.getElementById("examResult"); if(!res||res.querySelector(".praise")) return;
-     var u=me();
-     if(u&&u.role==="student"){ var p=myProgress(); p.points+=15; state.points+=15; save(); saveProgress(); }
-     var d=document.createElement("div"); d.className="praise";
-     d.innerHTML=(u&&u.role==="student"?"🏆 כל הכבוד על סיום המבחן! קיבלתם 15 נקודות. ":"🏆 כל הכבוד על סיום המבחן! ")+"<a href='#classroom'>שולחים משוב קצר ורואים התקדמות</a>";
-     res.appendChild(d);
-   },0);
- }
-});
-
-setRole("teacher");
-renderApp();
-})();
-</script>
-
-<script>
-(function(){
- var wa=document.getElementById("joinWa"), mail=document.getElementById("joinMail");
- var swa=document.getElementById("schoolWa"), smail=document.getElementById("schoolMail");
- if(wa&&swa) swa.innerHTML=wa.innerHTML;
- if(mail&&smail) smail.innerHTML=mail.innerHTML;
- function refreshSchool(){
-  var msg=encodeURIComponent("שלום, אשמח לרישיון בית ספרי במפ״ל. בית הספר: "+(document.getElementById("schoolName").value||"")+". איש קשר: "+(document.getElementById("schoolContact").value||"")+". גודל: "+document.getElementById("schoolSize").value+". אשמח לפרטים ולהפעלה.");
-  if(swa) swa.href="https://api.whatsapp.com/send?text="+msg;
-  if(smail) smail.href="mailto:?subject="+encodeURIComponent("רישיון בית ספרי במפ״ל")+"&body="+msg;
- }
- ["schoolName","schoolContact","schoolSize"].forEach(function(id){var e=document.getElementById(id); if(e){e.addEventListener("input",refreshSchool); e.addEventListener("change",refreshSchool);}});
- refreshSchool();
- document.querySelectorAll("[data-school]").forEach(function(b){b.onclick=function(){document.getElementById("schoolSize").value=b.getAttribute("data-school"); refreshSchool(); var j=document.getElementById("schoolJoin"); scrollTopOf(j); j.classList.remove("flash"); void j.offsetWidth; j.classList.add("flash"); document.getElementById("schoolName").focus({preventScroll:true});};});
-})();
-</script>
 <script>
 /* כל קישור פנימי: גלילה והבלטה נראית ליעד */
 document.addEventListener("click",function(e){
@@ -2798,6 +2305,6 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 })();
 </script>
 
-<script src="studio.js"></script>
+<script src="studio.js?v=2"></script>
 </body>
 </html>

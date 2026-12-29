@@ -89,3 +89,8 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #studio #courses button{font-size:14px}
 }
 @media(max-width:365px){.appLogo{font-size:18px}#top .appTabs button{font-size:13px;padding:4px}}
+#studio .access{font:15px/1.5 Arial;color:#41605b;margin:0 0 14px}
+#top .access a,#top #pricing a,#top #contact a,#top #classroom a{color:#006153;text-decoration:underline}
+#controls #copyLesson{color:#006153;background:#dcf4ea;font-size:15px;padding:10px}
+#controls #back{padding:10px;font-size:15px}
+#controls #copyStatus{display:block;font-size:15px;margin-bottom:8px}
