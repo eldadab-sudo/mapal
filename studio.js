@@ -21,7 +21,7 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
-  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
+  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, או מחפשים נושא — למשל פרבולה — ואני מוביל אותך לשיעור.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
   <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>אפשר להתחיל בכיתה או במקצוע.</p></div></div>
   <button id="continueLesson" hidden>חזרה לשיעור האחרון ←</button>
   <div id="inbox" hidden></div><div class="library">
@@ -133,17 +133,33 @@
   $('lookup').placeholder=s?'חיפוש נושא במקצוע…':'חיפוש נושא בכל המקצועות…';
   $('lookup').setAttribute('aria-label',$('lookup').placeholder);
   $('skills').hidden=!s;
+  const SYN={'פרבולה':['ריבועית','פרבולה'],'קודקוד':['ריבועית'],'דיסקרימיננטה':['ריבועית'],'שורשים':['ריבועית','משוואה'],'גרף':['פונקציה'],'משוואה ריבועית':['ריבועית'],'פונקציה ריבועית':['ריבועית'],'טריגו':['טריגונומטריה'],'סינוס':['טריגונומטריה'],'קוסינוס':['טריגונומטריה'],'טנגנס':['טריגונומטריה'],'פיתגורס':['גיאומטריה','טריגונומטריה'],'הסתברות':['הסתברות','סטטיסטיקה'],'ממוצע':['סטטיסטיקה'],'חציון':['סטטיסטיקה'],'שברים':['שבר'],'אחוזים':['אחוז'],'משוואות':['משוואה'],'אי שוויון':['אי-שוויון','אי שוויון'],'חזקה':['חזקות'],'שורש':['שורש','חזקות']};
+  const termsFor=q=>{const out=[q];Object.keys(SYN).forEach(k=>{if(q.includes(k)||k.includes(q))SYN[k].forEach(v=>{if(!out.includes(v))out.push(v)})});return out};
   $('lookup').oninput=()=>{
    const q=$('lookup').value.trim(), list=$('skills');
    list.hidden=!s&&!q;list.replaceChildren();
-   subjects.forEach((c,j)=>c.topics.forEach((t,k)=>{
-    if((s&&j!==subject)||(!s&&!q)||(q&&!(c.name+' '+t).includes(q)))return;
-    const r=stat(c,t), pct=r?.answered?Math.round(100*r.correct/r.answered):0;
+   const terms=q?termsFor(q):[];
+   const matches=(c,t)=>!q||terms.some(term=>(c.name+' '+t).includes(term));
+   const add=(g,c,j,t,k,other)=>{
+    const r=g===grade?stat(c,t):null, pct=r?.answered?Math.round(100*r.correct/r.answered):0;
     const b=document.createElement('button');
-    b.innerHTML=`<span class="num">${k+1}</span><span>${q?esc(c.name)+' · ':''}${esc(t)}<small>${r?.answered?r.correct+' מתוך '+r.answered+' נכונות · '+pct+'%':'טרם תורגל'}</small></span><span class="meter"><i style="width:${pct}%"></i></span><span>‹</span>`;
-    b.onclick=()=>openTopic(j,k);list.append(b);
+    b.innerHTML=`<span class="num">${k+1}</span><span>${q?esc(c.name)+' · ':''}${esc(t)}${other?'<small>כיתה '+esc(GRADE_NAMES[g-1])+' · '+esc(c.name)+'</small>':''}<small>${r?.answered?r.correct+' מתוך '+r.answered+' נכונות · '+pct+'%':'טרם תורגל'}</small></span><span class="meter"><i style="width:${pct}%"></i></span><span>‹</span>`;
+    b.onclick=()=>{if(g!==grade){grade=g;subject=j;$('lookup').value='';draw()}openTopic(j,k)};list.append(b);
+   };
+   subjects.forEach((c,j)=>c.topics.forEach((t,k)=>{
+    if((s&&j!==subject)||(!s&&!q)||!matches(c,t))return;
+    add(grade,c,j,t,k,false);
    }));
-   if(!list.children.length)list.textContent='לא נמצאו נושאים בכיתה זו. נסו מילה אחרת.';
+   if(q&&!list.children.length){
+    catalog.forEach((subs,g0)=>{const g=g0+1;if(g===grade)return;
+     subs.forEach((c,j)=>c.topics.forEach((t,k)=>{if(matches(c,t))add(g,c,j,t,k,true)}));
+    });
+    if(list.children.length){
+     const note=document.createElement('p');note.textContent='הנושא נמצא בכיתה אחרת. לחיצה תעביר אותך אליו:';
+     list.prepend(note);
+    }
+   }
+   if(!list.children.length)list.textContent='לא נמצאו נושאים לחיפוש הזה. נסו מילה אחרת, למשל פרבולה, שברים או הסתברות.';
   }; $('lookup').oninput();
  }
  $('year').onchange=e=>{grade=+e.target.value;subject=pending&&grade?catalog[grade-1].findIndex(c=>c.name===pending):null;$('lookup').value='';draw();if(grade)$('courses').focus({preventScroll:true})};
