@@ -438,9 +438,14 @@ let practiceAssignment=false;
   if(summary.querySelector('.endlessBox'))return;
   const rows=[...skills.querySelectorAll('button')];
   if(!rows.length)return;
+  // Only after the student actually practiced something. Before that,
+  // the topic list itself is the way forward; no "you finished" box.
+  const done=rows.filter(r=>/מתוך \d+ נכונות/.test(r.textContent)).length;
+  if(!done)return;
+  const all=done>=rows.length;
   const box=document.createElement('div');box.className='endlessBox adapt';
-  box.innerHTML='<b>סיימתם? ממשיכים מכאן — התרגול לא נגמר</b>'+
-   '<p>בכל כניסה מחדש לנושא מחכה סט חדש: שאלות אחרות, מספרים אחרים, חזרה מעורבת ודרגת אתגר שעולה. בוחרים:</p>'+
+  box.innerHTML='<b>'+(all?'סיימתם את כל הנושאים? ממשיכים מכאן':'ממשיכים מכאן')+' — התרגול לא נגמר</b>'+
+   '<p>בכל כניסה מחדש לנושא מחכה סט חדש: שאלות אחרות, מספרים אחרים, חזרה מעורבת ודרגת אתגר שעולה.</p>'+
    '<div class="subjectActions">'+
    '<button class="cta" type="button" data-endless="practice">עוד תרגול חדש</button>'+
    '<button class="cta alt" type="button" data-endless="exam">מבחן נוסף</button>'+
