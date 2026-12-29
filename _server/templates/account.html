@@ -9,7 +9,13 @@ button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16p
 </style>
 <main><b>מפ״ל · סביבת בדיקה</b>
 {% if alias %}
-<h1>שלום, {{ alias }}</h1><p>אין מנוי בתשלום. נתוני הלמידה בדפדפן אינם מקושרים לחשבון הזה.</p>
+<h1>שלום, {{ alias }}</h1><section aria-label="מצב מנוי הבדיקה" style="background:#edf8f5;border-radius:16px;padding:16px">
+{% if trial.expires %}
+<strong>{% if trial.active %}מנוי בדיקה פעיל{% else %}מנוי הבדיקה הסתיים{% endif %}</strong>
+<p>סיום התקופה לפי שעון ישראל<br><bdi dir="ltr">{{ trial.expires|date:"d/m/Y H:i" }}</bdi></p>
+{% else %}<strong>אין מנוי בדיקה פעיל</strong>{% endif %}
+<p>אין חידוש אוטומטי. תקופה נוספת מתחילה בתום התקופה הפעילה.</p></section>
+<p>אין מנוי בתשלום. נתוני הלמידה בדפדפן אינם מקושרים לחשבון הזה.</p>
 {% if checkout %}<form action="/checkout/" method="post">{% csrf_token %}<label>בדיקת PayPal ללא חיוב <select name="plan"><option value="day">יומי 29 ₪</option><option value="month">חודשי 99 ₪</option><option value="year">שנתי 699 ₪</option></select></label><button>מעבר לסביבת בדיקה</button></form>{% endif %}
 <form action="/logout/" method="post">{% csrf_token %}<button>יציאה מהחשבון</button></form>
 {% else %}

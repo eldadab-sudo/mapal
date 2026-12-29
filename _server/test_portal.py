@@ -56,3 +56,32 @@ class CheckoutTests(TestCase):
         self.assertEqual(TrialOrder.objects.get().capture,'TEST')
         self.client.post(url)
         self.assertEqual(call.call_count,4)
+        self.assertContains(self.client.get('/'),'מנוי בדיקה פעיל')
+        self.assertContains(other.get('/'),'אין מנוי בדיקה פעיל')
+
+from datetime import datetime, timedelta, timezone
+from billing.access import extend, sandbox_status
+
+class PeriodTests(TestCase):
+    def test_lengths(self):
+        start=datetime(2024,1,31,15,tzinfo=timezone.utc)
+        leap=start.replace(month=2,day=29)
+        self.assertEqual(extend(start,'month'),leap)
+        self.assertEqual(extend(leap,'year'),leap.replace(year=2025,day=28))
+        self.assertEqual(extend(start,'day')-start,timedelta(hours=24))
+
+    def test_extension_and_expiry(self):
+        user=get_user_model().objects.create_user('buyer')
+        start=datetime(2026,1,1,tzinfo=timezone.utc)
+        def purchase(n,hour,captured=True):
+            TrialOrder.objects.create(user=user,order=str(n),plan='day',price=29,
+                capture=str(n) if captured else None,paid_at=start+timedelta(hours=hour))
+        def status(hour):
+            return sandbox_status(user,start+timedelta(hours=hour))
+        purchase(1,0)
+        purchase(2,3)
+        purchase(3,4,False)
+        purchase(4,55)
+        self.assertTrue(status(47)['active'])
+        self.assertFalse(status(48)['active'])
+        self.assertEqual(status(56)['expires'],start+timedelta(hours=79))

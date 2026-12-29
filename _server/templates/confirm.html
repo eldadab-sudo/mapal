@@ -1,5 +1,5 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מפ״ל · הדמיית תשלום</title><h1>בדיקה בלבד · {{ order.price }} ₪</h1>
-{% if order.capture %}<p>התשלום אומת בסביבת הבדיקה. לא בוצע חיוב אמיתי ולא הופעל מנוי.</p>
+{% if order.capture %}<p>התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.</p>
 {% else %}<form method="post">{% csrf_token %}<button>אישור תשלום מדומה</button></form>{% endif %}
 <a href="/">חזרה לחשבון</a></html>

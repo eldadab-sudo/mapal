@@ -1,0 +1,42 @@
+"""Browser flow with a simulated approval redirect. No provider network calls."""
+import secrets
+from unittest.mock import patch
+from django.shortcuts import redirect
+from django.contrib.auth import get_user_model
+from django.test import LiveServerTestCase, override_settings
+from playwright.sync_api import sync_playwright
+
+@override_settings(STATIC_URL="/static/",PAYPAL_ID="test",PAYPAL_SECRET="test",PAYPAL_SELLER="test")
+class CheckoutBrowser(LiveServerTestCase):
+    host="127.0.0.1"
+    @patch('billing.views.redirect')
+    @patch('billing.views.call')
+    def test_order(self,provider,approval):
+        approval.return_value=redirect('/confirm/?token=ABC')
+        password=secrets.token_urlsafe(18)
+        get_user_model().objects.create_user("buyer",password=password)
+        payment={"id":"capture1","status":"COMPLETED","amount":{"value":"99.00","currency_code":"ILS"}}
+        provider.side_effect=[
+            {"id":"ABC","links":[{"rel":"payer-action","href":"https://www.sandbox.paypal.com/checkoutnow?token=ABC"}]},
+            {"id":"ABC","status":"COMPLETED","purchase_units":[
+                {"payee":{"merchant_id":"test"},"payments":{"captures":[payment]}}]}]
+        with sync_playwright() as p:
+            browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+            page=browser.new_page(viewport={"width":360,"height":800})
+            page.set_default_timeout(6000)
+            page.goto(self.live_server_url+'/login/')
+            self.assertIn("id_username",page.content(),page.inner_text("body")[:140])
+            page.fill('#id_username','buyer')
+            page.fill('#id_password',password)
+            page.click('button')
+            page.select_option('[name=plan]','month')
+            page.click('form[action="/checkout/"] button')
+            approval.assert_called_once_with('https://www.sandbox.paypal.com/checkoutnow?token=ABC')
+            page.click('button')
+            page.get_by_text("מנוי הבדיקה עודכן",exact=False).wait_for()
+            page.reload()
+            page.click('a[href="/"]')
+            page.get_by_text('מנוי בדיקה פעיל',exact=True).wait_for()
+            self.assertEqual(provider.call_count,2)
+            self.assertEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            browser.close()

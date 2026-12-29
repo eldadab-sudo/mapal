@@ -1,3 +1,4 @@
+from billing.access import sandbox_status
 from billing import views as billing
 from django import forms
 from django.contrib.auth import login
@@ -38,7 +39,7 @@ def signup(request):
 @never_cache
 @login_required
 def account(request):
-    return render(request,"account.html",{"alias":request.user.username,"checkout":billing.enabled()})
+    return render(request,"account.html",{"alias":request.user.username,"checkout":billing.enabled(),"trial":sandbox_status(request.user)})
 
 urlpatterns = [
     path("checkout/",billing.create),path("confirm/",billing.confirm),
