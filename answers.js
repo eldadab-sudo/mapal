@@ -22,7 +22,7 @@ function answerGuide(q){
  const card=document.createElement('details');
  card.className='answerGuide';
  const summary=document.createElement('summary');
- summary.textContent='הסבר את התרגיל הזה, צעד אחר צעד';
+ summary.textContent='הסבר את התשובה';
  card.append(summary);
  const answer=String(q.opts[q.a]);
  const why=itemHelp(q.q,answer).why||String(q.why||'').trim();
@@ -35,8 +35,8 @@ function answerGuide(q){
  // Never hide the part that connects the reasoning to the result.
  const explanation=document.createElement('div');
  explanation.dir='auto';
- const cleanQ=String(q.q).replace(/^בנושא [^:]+:\s*/,'').replace(/^חזרה מעורבת · [^:]+:\s*/,'');
- explanation.textContent=why?('בתרגיל הזה: '+cleanQ+' '+why):('בתרגיל הזה: '+cleanQ+' התשובה הנכונה היא '+answer+'. בודקים: מציבים את '+answer+' בתרגיל ורואים שהוא מתקיים, ואילו שאר האפשרויות אינן מקיימות אותו.');
+ // Keep the worked calculation without copying the entire prompt.
+ explanation.textContent=why||'התשובה היא '+answer+'.';
  card.append(explanation);
  return card;
 }
@@ -200,6 +200,7 @@ function itemHelp(prompt,answer){
 // A child who is stuck gets the method for THIS exercise, before answering.
 function methodHint(prompt,answer){
  const help=itemHelp(prompt,answer);
+ if(help.hint)return help.hint;
  if(help.why){
   // turn the worked solution into a guided method: same steps, final answer held back
   let t=help.why.replace(/^בתרגיל הזה פותרים כך: /,'').replace(/^בתרגיל הזה /,'');
@@ -211,7 +212,7 @@ function methodHint(prompt,answer){
 function addStuckButtons(){
  document.querySelectorAll('.q:not([data-stuck]):not(:has(.stuckBtn))').forEach(box=>{
   const title=box.querySelector('p b'),opts=[...box.querySelectorAll('.opt')];
-  if(!title||!opts.length)return;
+  if(!title||!opts.length||box.closest('#examBox'))return;
   box.dataset.stuck='1';
   const right=opts.find(o=>+o.getAttribute('data-oi')===+o.getAttribute('data-a'));
   const btn=document.createElement('button');

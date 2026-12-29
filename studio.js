@@ -364,8 +364,9 @@
  }
  $('erase').onclick=()=>{
   if(guestMode)return;
-  if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
+  if(!confirm('למחוק לצמיתות את ההתקדמות, הסימונים בתוכנית האישית, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
+   learningStore.clearPlans();
    for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','auto-level','practice-rounds-v1','recent-prompts','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}

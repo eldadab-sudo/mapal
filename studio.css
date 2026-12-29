@@ -244,3 +244,14 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #schoolPanel:has(.stageExplain:not([hidden]) .probe):has(.diagQ:not([hidden])) .taskGoal{background:none;margin:0;padding:0;font-size:15px}
 #schoolPanel #topicBox .probe .briefAnswers .opt{overflow-wrap:anywhere}
 #top #schoolPanel:has(.stageExplain:not([hidden]) .modelLayer:not([hidden]) .diagSkip:not([hidden])) > .action{display:none!important}
+#growth{max-width:790px;margin:10px auto 24px;text-align:right;padding:clamp(14px,3vw,28px);background:white;border:1px solid #cce4de;border-radius:20px;overflow-wrap:anywhere}
+#growth .growthHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#growthTotal{font:bold 28px Arial;color:#006858}
+#growth select,#growth button{background:white;border:1px solid #6a9c93;color:#064e43;font:bold 16px Arial;padding:12px;border-radius:12px;max-width:100%;cursor:pointer}
+#growthTopic{width:100%;margin-top:6px}
+#growthBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin-bottom:16px}
+#growthBody div{background:#eaf7f4;border-radius:14px;padding:16px;line-height:1.5}
+#growthBody strong{display:block;color:#005a4d;margin-bottom:4px}
+#growthBody div:nth-child(3){background:#fff5df}
+#growth .publicAction,#growth button{display:inline-block;margin:4px 0;white-space:normal}
+#growth small{display:block;color:#465f59;line-height:1.5}

@@ -27,7 +27,15 @@ with sync_playwright() as p:
     student.click('#more')
     student.click('[data-view=pricing]')
     assert student.locator('#pricing input:not(#pupils)').count()==0
+    assert student.is_visible('#pricing h3:text("מידע להורים")')
+    student.click('#schoolInquiry')
+    student.fill('#schoolName','בדיקת טיוטה')
+    student.click('#schoolInquiry')
+    assert not student.locator('#schoolJoin').count()
+    student.click('#schoolInquiry')
+    assert student.input_value('#schoolName')==''
     student.click('#pricing a[href="#contact"]')
+    student.wait_for_selector('#schoolJoin',state='detached')
     student.evaluate("localStorage.setItem('other','ok');localStorage.setItem('mapal-progress','{}')")
     student.on('dialog',lambda d:d.accept())
     with student.expect_navigation():
