@@ -22,6 +22,10 @@
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
   <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, או מחפשים נושא — למשל פרבולה — ואני מוביל אותך לשיעור.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
+  <div class="mission">
+   <label><input type="checkbox" id="adaptiveMode" aria-describedby="modeInfo" style="width:22px;height:22px;margin:0 0 0 8px;vertical-align:middle;accent-color:#007566"> לימוד אדפטיבי</label>
+   <div id="modeInfo" role="status"></div>
+  </div>
   <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>אפשר להתחיל בכיתה או במקצוע.</p></div></div>
   <button id="continueLesson" hidden>חזרה לשיעור האחרון ←</button>
   <div id="inbox" hidden></div><div class="library">
@@ -32,6 +36,19 @@
    <div id="skills"></div></div>
   </div>
  </div><div id="controls" hidden><button id="back">→ לכל הנושאים</button><button id="copyLesson">העתקת קישור לשיעור</button><span role="status" id="copyStatus"></span><input hidden readonly id="lessonURL" aria-label="קישור לשיעור"><div id="steps"></div></div>`);
+ const mode=$('adaptiveMode');
+ mode.checked=read('mapal-auto-level')===true;
+ function describeMode(){
+  $('modeInfo').textContent=mode.checked?
+   'בלמידה עצמאית, כשיש מספיק מידע מהמבדק, הרמה תותאם אוטומטית בהמשך לשיעור. בתרגול נציע שינויים לבחירתכם.':
+   'הרמה תשתנה רק אם תבחרו בכך. הפעילו לימוד אדפטיבי להתאמה אוטומטית לפי המבדק.';
+ }
+ describeMode();
+ mode.onchange=()=>{
+  describeMode();
+  try{learningStore.setItem('mapal-auto-level',JSON.stringify(mode.checked))}
+  catch{$('modeInfo').append(' הבחירה תקפה עד לרענון הדף.')}
+ };
  const stored=read('mapal-inbox');
  const inbox=Array.isArray(stored)?stored.filter(a=>a&&Number.isInteger(a.grade)&&a.grade>=1&&a.grade<=12&&
   Number.isInteger(a.subject)&&Number.isInteger(a.topic)&&[1,2,3].includes(a.level)&&[60,80,100].includes(a.goal)&&
@@ -254,7 +271,14 @@
    }
    showQuestion=question;
   }
+  let pending=null;
+  function change(l,step=1){
+   level=l;openTopic(subject,sel.topic,target,assignedLevel);
+   $('steps').children[step].click();
+  }
   function stage(i){
+   if(pending && i>0 && i<4)return change(pending,i);
+   if(i===4)pending=null;
    checkpoint(i);
    currentCtx={grade,subject:s.name,level,topic:s.topics[sel.topic]};
    panel.hidden=i===4;
@@ -271,7 +295,7 @@
   panel.querySelector('[data-stage-target="explain"]').onclick=e=>{e.stopPropagation();stage(1)};
   $('goExam').onclick=()=>stage(4);
   installCoach({panel,practice,questions,stage,level,target,topic:s.topics[sel.topic],
-   change:l=>{level=l;openTopic(subject,sel.topic,target,assignedLevel);$('steps').children[1].click()}});
+   change,adapt:mode.checked&&!target ? l=>{pending=l} : null});
   const initial=[1,2,3].includes(active?.step)?active.step:0;
   showQuestion(cursor);stage(initial);
  };
@@ -289,7 +313,7 @@
   if(guestMode)return;
   if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
-   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
+   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','auto-level','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };
@@ -436,10 +460,10 @@ function setupTeacher(){
  render();
 }
 
-function installCoach({panel,practice,questions,stage,level,target,topic,change}){
+function installCoach({panel,practice,questions,stage,level,target,topic,change,adapt}){
  const header=document.createElement('p');
  header.className='taskGoal';
- header.textContent=(target?'משימת מורה · יעד בתרגול '+target+'% · ':'')+'רמה '+LEVELS[level];
+ header.textContent=(target?'משימת מורה · יעד בתרגול '+target+'% · ':'')+'רמה '+LEVELS[level]+(adapt?' · לימוד אדפטיבי':'');
  panel.querySelector('h3').after(header);
  function button(box,text,action){
   const b=document.createElement('button');b.textContent=text;b.onclick=action;box.append(b);
@@ -456,6 +480,14 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
   box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. ';
   if(initial&&!evidence){
    box.append('המבדק כלל שאלות מתחומים שונים. אין די שאלות חוזרות בכל מיומנות לשינוי רמה. כדאי להתחיל בתרגול הנושא שבחרתם.');
+   return;
+  }
+  if(initial&&adapt&&recommended!==level){
+   adapt(recommended);
+   box.append('בהמשך לשיעור נעבור אוטומטית לרמה '+LEVELS[recommended]+'. ');
+   button(box,'להישאר ברמה '+LEVELS[level],()=>{
+    adapt(null);box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. נשארים ברמה '+LEVELS[level]+'.';
+   });
    return;
   }
   if(recommended!==level){

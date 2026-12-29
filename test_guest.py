@@ -17,6 +17,7 @@ with sync_playwright() as p:
     original=snapshot()
     t.click('#guestEntry')
     t.wait_for_selector('#guestNotice')
+    t.check('#adaptiveMode')
     assert t.input_value('#year')=='0' and t.is_hidden('#continueLesson')
     assert t.evaluate('document.body.scrollWidth')==320
     assert t.evaluate('state.answered')==0
@@ -28,6 +29,7 @@ with sync_playwright() as p:
     assert t.evaluate('state.answered')==1
     assert snapshot()==original
     t.reload()
+    assert not t.is_checked('#adaptiveMode')
     assert t.is_visible('#guestNotice') and t.evaluate('state.answered')==0
     t.goto(url.split('?')[0]+'?guest=1&lesson=1-1-1-2&goal=80')
     assert t.is_visible('.taskGoal') and 'guest=1' in t.url

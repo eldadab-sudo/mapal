@@ -20,6 +20,7 @@ with sync_playwright() as p:
     url=teacher.evaluate('navigator.clipboard.readText()')
     assert 'goal=80' in url
     student=page(390)
+    student.add_init_script("localStorage.setItem('mapal-auto-level','true')")
     student.goto(url)
     assert '80%' in student.inner_text('.taskGoal')
     student.evaluate("""() => document.querySelectorAll('.diagQ').forEach(q=>{
@@ -28,6 +29,7 @@ with sync_playwright() as p:
       Array.from(options).find(b=>b.textContent!==expected).click()
     })""")
     score=student.inner_text(".diagResult")
+    assert "מעבר לרמה" in score
     student.locator(".skillRetry summary").first.click()
     student.locator(".skillRetry button").first.click()
     assert student.locator(".skillRetry [role=status]").first.inner_text()
