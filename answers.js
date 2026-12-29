@@ -137,12 +137,48 @@ function itemHelp(prompt,answer){
  if(m){const a=m[1]===''?1:m[1]==='-'?-1:+m[1],b=(m[2]==='+'?1:-1)*+m[3],c=+m[4];
   if(a!==0&&Math.abs((c-b)/a-Number(answer))<1e-9)return{hint:'מעבירים את המספר החופשי לאגף השני.',
    why:'בתרגיל הזה מעבירים את '+(b>=0?b:'−'+(-b))+' לאגף ימין בסימן הפוך: '+eq(a+'x = '+c+' '+(b>=0?'− '+b:'+ '+(-b))+' = '+(c-b))+'. מחלקים ב־'+a+': '+eq('x = '+(c-b)+' ÷ '+a+' = '+answer)+'. בדיקה: מציבים '+answer+' במקום x והמשוואה מתקיימת.'};}
- // plain arithmetic a op b
- m=text.match(/כמה זה\s*(-?\d+(?:\.\d+)?)\s*([+\-−×x*÷:])\s*(-?\d+(?:\.\d+)?)/);
- if(m){const a=+m[1],op=m[2],b=+m[3];
+ // plain arithmetic: teach HOW to solve this exact exercise, step by step
+ m=text.match(/(?:כמה זה\s*)?(-?\d+(?:\.\d+)?)\s*([+\-−×x*÷:])\s*(-?\d+(?:\.\d+)?)\s*(?:=|\?|$)/);
+ if(m&&/כמה זה|^\s*-?\d/.test(text.replace(/^בנושא [^:]+:\s*/,''))){
+  const a=+m[1],op=m[2],b=+m[3];
   const res=op==='+'?a+b:(op==='-'||op==='−')?a-b:(op==='÷'||op===':')?a/b:a*b;
-  if(Math.abs(res-Number(answer))<1e-9)return{hint:'מחשבים צעד אחד בכל פעם.',
-   why:'בתרגיל הזה מחשבים '+eq(a+' '+op+' '+b)+'. התוצאה היא '+eq(answer)+'. בדיקה הפוכה: '+(op==='+'?eq(answer+' − '+b+' = '+a):(op==='-'||op==='−')?eq(answer+' + '+b+' = '+a):(op==='÷'||op===':')?eq(answer+' × '+b+' = '+a):eq(answer+' ÷ '+b+' = '+a))+', אז התשובה נכונה.'};}
+  if(Math.abs(res-Number(answer))<1e-9){
+   let steps='';
+   if(op==='+'&&Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0){
+    const big=Math.max(a,b),small=Math.min(a,b);
+    if(small<=10&&big<20){
+     const seq=[];for(let i=1;i<=small;i++)seq.push(big+i);
+     steps='מתחילים מהמספר הגדול, '+big+', וסופרים קדימה '+small+' צעדים: '+seq.join(', ')+'. המספר האחרון שמגיעים אליו הוא התשובה: '+eq(answer)+'.';
+     if(big<10&&big+small>10)steps+=' אפשר גם להשלים ל־10: '+eq(big+' + '+(10-big)+' = 10')+', נשארו '+(small-(10-big))+', ו־'+eq('10 + '+(small-(10-big))+' = '+answer)+'.';
+    }else{
+     const tens=Math.floor(b/10)*10,ones=b-tens;
+     steps='מפרקים את '+b+' לעשרות ויחידות: '+eq(b+' = '+tens+' + '+ones)+'. קודם מוסיפים את העשרות: '+eq(a+' + '+tens+' = '+(a+tens))+'. אחר כך מוסיפים את היחידות: '+eq((a+tens)+' + '+ones+' = '+answer)+'.';
+    }
+   }else if((op==='-'||op==='−')&&Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0){
+    if(b<=10&&a<20){
+     const seq=[];for(let i=1;i<=b;i++)seq.push(a-i);
+     steps='מתחילים מ־'+a+' וסופרים אחורה '+b+' צעדים: '+seq.join(', ')+'. המספר האחרון הוא התשובה: '+eq(answer)+'.';
+     if(a>10&&a-b<10)steps+=' אפשר גם לרדת קודם ל־10: '+eq(a+' − '+(a-10)+' = 10')+', נשאר להוריד '+(b-(a-10))+', ו־'+eq('10 − '+(b-(a-10))+' = '+answer)+'.';
+    }else{
+     const tens=Math.floor(b/10)*10,ones=b-tens;
+     steps='מפרקים את '+b+' לעשרות ויחידות: '+eq(b+' = '+tens+' + '+ones)+'. קודם מורידים את העשרות: '+eq(a+' − '+tens+' = '+(a-tens))+'. אחר כך מורידים את היחידות: '+eq((a-tens)+' − '+ones+' = '+answer)+'.';
+    }
+   }else if((op==='×'||op==='x'||op==='*')&&Number.isInteger(a)&&Number.isInteger(b)){
+    if(b<=10&&a<=10){
+     const parts=Array.from({length:b},()=>a);
+     steps=eq(a+' × '+b)+' פירושו '+b+' קבוצות של '+a+'. מחברים: '+eq(parts.join(' + ')+' = '+answer)+'.';
+    }else{
+     const tens=Math.floor(a/10)*10,ones=a-tens;
+     steps='מפרקים את '+a+' לעשרות ויחידות: '+eq(a+' = '+tens+' + '+ones)+'. מכפילים כל חלק ב־'+b+': '+eq(tens+' × '+b+' = '+(tens*b))+' ו־'+eq(ones+' × '+b+' = '+(ones*b))+'. מחברים: '+eq((tens*b)+' + '+(ones*b)+' = '+answer)+'.';
+    }
+   }else if((op==='÷'||op===':')&&b!==0){
+    steps=eq(a+' ÷ '+b)+' שואל: כמה קבוצות של '+b+' נכנסות ב־'+a+'? בודקים בכפל: '+eq(b+' × '+answer+' = '+a)+', ולכן התשובה היא '+eq(answer)+'.';
+   }else{
+    steps='מחשבים צעד אחד בכל פעם: '+eq(a+' '+op+' '+b+' = '+answer)+'.';
+   }
+   return{hint:'נסו לספור צעד אחר צעד, כמו בהסבר.',why:'בתרגיל הזה פותרים כך: '+steps};
+  }
+ }
  const known=[
   ['רדיוס עיגול 6 ס״מ. מה הקוטר?','הקוטר הוא שני רדיוסים. ⁦2 × 6 = 12⁩ ס״מ.'],
   ['מה הנגזרת של x^2?','החזקה 2 עוברת למקדם ויורדת ל־1. ⁦2 × x¹ = 2x⁩.'],
@@ -158,4 +194,41 @@ function itemHelp(prompt,answer){
  const match=known.find(([suffix])=>text.endsWith(suffix));
  if(match)return {why:match[1]};
  return {};
+}
+
+
+// A child who is stuck gets the method for THIS exercise, before answering.
+function methodHint(prompt,answer){
+ const help=itemHelp(prompt,answer);
+ if(help.why){
+  // turn the worked solution into a guided method: same steps, final answer held back
+  let t=help.why.replace(/^בתרגיל הזה פותרים כך: /,'').replace(/^בתרגיל הזה /,'');
+  t=t.split('המספר האחרון')[0].split('ולכן התשובה')[0].split('התשובה היא')[0].split('התשובה:')[0].trim();if(t&&!/[.!?]$/.test(t))t+='.';
+  return t+' עכשיו נסו לבחור את התשובה בעצמכם.';
+ }
+ return 'קראו את התרגיל לאט. מה בדיוק שואלים? חפשו את המספרים או המילים החשובות, פתרו צעד אחד בכל פעם, ואז בחרו את האפשרות שמתאימה למה שקיבלתם.';
+}
+function addStuckButtons(){
+ document.querySelectorAll('.q:not([data-stuck])').forEach(box=>{
+  const title=box.querySelector('p b'),opts=[...box.querySelectorAll('.opt')];
+  if(!title||!opts.length)return;
+  box.dataset.stuck='1';
+  const right=opts.find(o=>+o.getAttribute('data-oi')===+o.getAttribute('data-a'));
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='cta alt stuckBtn';
+  btn.textContent='אני לא יודע/ת — איך פותרים את התרגיל הזה?';
+  const panel=document.createElement('div');
+  panel.className='adapt stuckPanel';panel.hidden=true;
+  btn.onclick=()=>{
+   panel.hidden=!panel.hidden;
+   if(!panel.hidden&&!panel.textContent)
+    panel.textContent=methodHint(title.textContent,right?right.textContent:'');
+  };
+  box.append(btn,panel);
+ });
+}
+if(window.MutationObserver){
+ const mo=new MutationObserver(()=>{try{addStuckButtons()}catch(e){}});
+ const start=()=>{if(document.body)mo.observe(document.body,{childList:true,subtree:true});addStuckButtons();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 }
