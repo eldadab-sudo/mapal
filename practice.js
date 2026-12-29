@@ -1,0 +1,279 @@
+// Practice engine: bigger, level-aware, non-repeating practice.
+// Every entry to a topic (and every "more practice" / new exam) advances a
+// round counter, so the student gets a different set, in a different order,
+// with different numbers in generated math questions.
+(function(){
+ const origLessonQuestions=window.lessonQuestions;
+ if(typeof origLessonQuestions!=='function')return;
+
+ function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+ function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ function shuffle(arr,rand){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function norm(q){return String(q||'').replace(/\s+/g,' ').trim()}
+ function nextRound(key){
+  try{
+   const all=JSON.parse(learningStore.getItem('mapal-practice-rounds-v1')||'{}');
+   all[key]=(all[key]||0)+1;
+   learningStore.setItem('mapal-practice-rounds-v1',JSON.stringify(all));
+   return all[key];
+  }catch(e){return Math.floor(Math.random()*100000)+1}
+ }
+ function Q(q,opts,a,why,d){return{q,opts:opts.map(String),a,why,d:d||2}}
+ function numQ(q,ans,why,wrongs,d){
+  const seen=new Set([String(ans)]),w=[];
+  (wrongs||[]).forEach(x=>{x=String(x);if(!seen.has(x)){seen.add(x);w.push(x)}});
+  let pad=1;const base=parseFloat(ans);
+  while(w.length<3){const c=String(isNaN(base)?ans+' '+pad:base+pad);if(!seen.has(c)){seen.add(c);w.push(c)}pad++}
+  return Q(q,[ans,...w.slice(0,3)],0,why,d);
+ }
+
+ // ---- generated math: new numbers every round, harder at higher levels ----
+ function mathPool(topic,grade,level,rand){
+  const out=[],ri=(lo,hi)=>lo+Math.floor(rand()*(hi-lo+1)),L=level;
+  const has=(...ws)=>ws.some(w=>topic.includes(w));
+  if(has('ריבועית','פרבולה')){
+   for(let i=0;i<4;i++){const r1=ri(-6,6)||3,r2=ri(-6,6)||-2;if(r1===r2)continue;
+    const b=-(r1+r2),c=r1*r2;
+    out.push(numQ('מהם שורשי המשוואה x² '+(b>=0?'+ '+b:'− '+Math.abs(b))+'x '+(c>=0?'+ '+c:'− '+Math.abs(c))+' = 0?',
+     r1+' ו'+r2,'מפרקים לגורמים: (x − ('+r1+'))(x − ('+r2+')) = 0, ולכן x = '+r1+' או x = '+r2+'.',
+     [(-r1)+' ו'+(-r2),(r1+1)+' ו'+r2,r1+' ו'+(r2+1)],2));}
+   for(let i=0;i<3;i++){const h=ri(-5,5),k=ri(-4,8),a=[1,1,2,-1][ri(0,3)];
+    out.push(numQ('מהו קודקוד הפרבולה y = '+(a===1?'':a===-1?'−':a)+'(x '+(h>=0?'− '+h:'+ '+Math.abs(h))+')² '+(k>=0?'+ '+k:'− '+Math.abs(k))+'?',
+     '('+h+', '+k+')','בצורה הקודקודית y=a(x−h)²+k הקודקוד הוא (h,k), כלומר ('+h+', '+k+'). '+(a>0?'הפרבולה פונה למעלה וזהו מינימום.':'הפרבולה פונה למטה וזהו מקסימום.'),
+     ['('+(-h)+', '+k+')','('+k+', '+h+')','(0, '+k+')'],2));}
+   for(let i=0;i<3;i++){const x=ri(-4,6),a=ri(1,3),b=ri(-5,5),y=a*x*x+b;
+    out.push(numQ('בפונקציה y = '+(a===1?'x²':a+'x²')+' '+(b>=0?'+ '+b:'− '+Math.abs(b))+', מה ערך y כאשר x = '+x+'?',y,
+     'מציבים x = '+x+': '+a+'·'+(x*x)+' '+(b>=0?'+ '+b:'− '+Math.abs(b))+' = '+y+'.',[y+2,y-2,a*x+b],1));}
+   if(L>=2){const a=ri(1,3),b=2*ri(-4,4)||2;out.push(numQ('מהו ציר הסימטריה של הפרבולה y = '+(a===1?'x²':a+'x²')+' '+(b>=0?'+ '+b:'− '+Math.abs(b))+'?',
+    'x = '+(-b/(2*a)),'ציר הסימטריה הוא x = −b/(2a) = '+(-b)+'/'+(2*a)+' = '+(-b/(2*a))+'.',
+    ['x = '+(b/(2*a)),'x = 0','y = '+b],3));}
+   if(L>=3){const p=ri(2,9)*10;out.push(numQ('כדור נזרק וגובהו במטרים הוא h(t) = −5t² + '+p+'t. מהו הגובה המרבי?',
+    (p*p/20)+' מטר','הקודקוד ב־t = '+p+'/10 = '+(p/10)+' שניות. מציבים ומקבלים גובה מרבי של '+(p*p/20)+' מטר.',
+    [(p/2)+' מטר',p+' מטר',(p*p/10)+' מטר'],3));}
+  }
+  if(has('קווית','ישר','שיפוע')){
+   for(let i=0;i<4;i++){const m=ri(-5,6)||2,b=ri(-6,8),x=ri(-4,6);
+    out.push(numQ('בפונקציה y = '+m+'x '+(b>=0?'+ '+b:'− '+Math.abs(b))+', מה ערך y כאשר x = '+x+'?',m*x+b,
+     'מציבים: '+m+'·'+x+' '+(b>=0?'+ '+b:'− '+Math.abs(b))+' = '+(m*x+b)+'.',[m*x-b,m+b,m*x+b+2],1));
+    out.push(numQ('מהו השיפוע של הישר y = '+m+'x '+(b>=0?'+ '+b:'− '+Math.abs(b))+'?',m,
+     'במשוואה y=mx+b השיפוע הוא המקדם של x, כלומר '+m+'. '+(m>0?'הישר עולה.':'הישר יורד.'),[b,-m,m+1],1));}
+   if(L>=2)for(let i=0;i<3;i++){const x1=ri(-3,3),y1=ri(-4,6),m=ri(-4,5)||3,x2=x1+ri(1,4),y2=y1+m*(x2-x1);
+    out.push(numQ('מהו שיפוע הישר העובר בנקודות ('+x1+', '+y1+') ו־('+x2+', '+y2+')?',m,
+     'שיפוע = הפרש y חלקי הפרש x = '+(y2-y1)+'/'+(x2-x1)+' = '+m+'.',[-m,m+1,(x2-x1)],2));}
+   if(L>=3){const m=ri(2,5),b=ri(1,9);out.push(numQ('ישר מקביל ל־y = '+m+'x + '+b+' ועובר בנקודה (0, '+(b+3)+'). מהי משוואתו?',
+    'y = '+m+'x + '+(b+3),'לישרים מקבילים שיפוע שווה, '+m+'. החיתוך עם ציר y הוא '+(b+3)+'.',
+    ['y = '+(m+1)+'x + '+(b+3),'y = '+m+'x + '+b,'y = −'+m+'x + '+(b+3)],3));}
+  }
+  if(has('משווא','אלגברה')){
+   for(let i=0;i<4;i++){const a=ri(2,6+L*3),x=ri(-6,12),b=ri(-9,15);
+    out.push(numQ('פתרו: '+a+'x '+(b>=0?'+ '+b:'− '+Math.abs(b))+' = '+(a*x+b)+'. מהו x?',x,
+     'מעבירים אגף: '+a+'x = '+(a*x)+', מחלקים ב־'+a+' ומקבלים x = '+x+'. בודקים בהצבה.',[x+1,x-1,a*x+b],L));}
+   if(L>=2)for(let i=0;i<3;i++){const x=ri(1,9),y=ri(1,9);
+    out.push(numQ('איזה זוג מקיים יחד x + y = '+(x+y)+' וגם x − y = '+(x-y)+'?',
+     'x = '+x+', y = '+y,'מחברים את המשוואות: 2x = '+(2*x)+', לכן x = '+x+', ומציבים ומקבלים y = '+y+'.',
+     ['x = '+y+', y = '+x,'x = '+(x+1)+', y = '+(y-1),'x = '+(x+y)+', y = 0'],2));}
+  }
+  if(has('אחוז')){
+   for(let i=0;i<4;i++){const base=[100,200,250,400,500,80,120][ri(0,6)],p=[10,20,25,30,40,50,75][ri(0,6)];
+    out.push(numQ('כמה הם '+p+'% של '+base+'?',base*p/100,p+'% הם '+p+'/100. מחשבים '+base+'·'+p+'/100 = '+(base*p/100)+'.',
+     [base*p/100+10,base-p,base*p/10],1));
+    out.push(numQ('מוצר ב־'+base+' שקלים בהנחה של '+p+'%. מה המחיר אחרי ההנחה?',base-base*p/100,
+     'ההנחה היא '+(base*p/100)+' שקלים, ולכן משלמים '+base+' − '+(base*p/100)+' = '+(base-base*p/100)+'.',
+     [base*p/100,base-p,base+base*p/100],2));}
+   if(L>=3){const base=[100,200,400][ri(0,2)];out.push(numQ('מחיר של '+base+' שקלים עלה ב־20% ואז ירד ב־20%. מה המחיר הסופי?',
+    base*0.96,'עלייה ב־20% היא כפל ב־1.2, ירידה ב־20% היא כפל ב־0.8. יחד 0.96 מהמקור, כלומר '+(base*0.96)+' שקלים. לא חוזרים למחיר המקורי.',
+    [base,base*1.04,base*0.8],3));}
+  }
+  if(has('שבר')){
+   for(let i=0;i<4;i++){const d=[4,5,6,8,10,12][ri(0,5)],a=ri(1,d-2),b=ri(1,d-a-1)||1;
+    out.push(numQ('כמה זה '+a+'/'+d+' + '+b+'/'+d+'?',(a+b)+'/'+d,'אותו מכנה: מחברים מונים, '+a+'+'+b+'='+(a+b)+', והמכנה נשאר '+d+'.',
+     [(a+b)+'/'+(2*d),Math.abs(a-b)+'/'+d,(a*b)+'/'+d],1));}
+   if(L>=2)for(let i=0;i<3;i++){const d=[3,4,5,6,8][ri(0,4)],n=ri(1,d-1),whole=d*ri(2,9);
+    out.push(numQ('כמה הם '+n+'/'+d+' של '+whole+'?',whole*n/d,'מחלקים '+whole+' ל־'+d+' חלקים שווים ('+(whole/d)+' בכל חלק) ולוקחים '+n+' חלקים: '+(whole*n/d)+'.',
+     [whole/d,whole*n,whole-n],2));}
+  }
+  if(has('חזק','שורש')){
+   for(let i=0;i<4;i++){const a=ri(2,6+L*3);
+    out.push(numQ('כמה זה '+a+'²?',a*a,a+'² פירושו '+a+' כפול '+a+', כלומר '+(a*a)+'.',[2*a,a*a+a,a+2],1));
+    out.push(numQ('מהו השורש הריבועי של '+(a*a)+'?',a,'כי '+a+' כפול '+a+' שווה '+(a*a)+'.',[a+1,a*a/2,a-1],1));}
+   if(L>=3){const a=ri(2,5);out.push(numQ('כמה זה '+a+'³?',a*a*a,a+'³ = '+a+'·'+a+'·'+a+' = '+(a*a*a)+'.',[3*a,a*a,a*a*a+a],3));}
+  }
+  if(has('סטטיסטיקה','הסתברות','נתונים','סיכויים')){
+   for(let i=0;i<3;i++){const vals=[ri(1,9),ri(1,9),ri(1,9),ri(1,9)],sum=vals.reduce((x,y)=>x+y,0);
+    out.push(numQ('מהו הממוצע של המספרים '+vals.join(', ')+'?',sum/4,'סכום המספרים הוא '+sum+', מחלקים ב־4 ומקבלים '+(sum/4)+'.',
+     [sum,sum/2,vals[0]],2));}
+   for(let i=0;i<3;i++){const red=ri(1,6),blue=ri(1,6);
+    out.push(numQ('בשקית '+red+' כדורים אדומים ו־'+blue+' כחולים. מה ההסתברות להוציא כדור אדום?',
+     red+'/'+(red+blue),'יש '+red+' אדומים מתוך '+(red+blue)+' כדורים בסך הכול.',
+     [blue+'/'+(red+blue),red+'/'+blue,'1/'+(red+blue)],2));}
+   if(L>=3)out.push(numQ('מטילים קובייה הוגנת פעמיים. מה ההסתברות לקבל 6 בשתי ההטלות?','1/36',
+    'ההסתברות ל־6 בהטלה אחת היא 1/6. לשתי הטלות מכפילים: 1/6 · 1/6 = 1/36.',['1/6','1/12','2/6'],3));
+  }
+  if(has('פיתגורס','גיאומטריה','משולש')){
+   const triples=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]];
+   for(let i=0;i<3;i++){const t=triples[ri(0,triples.length-1)];
+    out.push(numQ('במשולש ישר זווית הניצבים הם '+t[0]+' ו־'+t[1]+'. מהו היתר?',t[2],
+     'לפי פיתגורס: '+t[0]+'² + '+t[1]+'² = '+(t[0]*t[0]+t[1]*t[1])+', והשורש הוא '+t[2]+'.',
+     [t[0]+t[1],t[2]+1,t[1]+2],2));}
+   for(let i=0;i<3;i++){const a=ri(3,15),b=ri(3,15);
+    out.push(numQ('מהו שטח מלבן שצלעותיו '+a+' ו־'+b+' ס״מ?',(a*b)+' סמ״ר','שטח מלבן הוא צלע כפול צלע: '+a+'·'+b+' = '+(a*b)+'.',
+     [(2*(a+b))+' סמ״ר',(a+b)+' סמ״ר',(a*b+10)+' סמ״ר'],1));
+    out.push(numQ('מהו היקף מלבן שצלעותיו '+a+' ו־'+b+' ס״מ?',(2*(a+b))+' ס״מ','היקף הוא סכום כל הצלעות: 2·('+a+'+'+b+') = '+(2*(a+b))+'.',
+     [(a*b)+' ס״מ',(a+b)+' ס״מ',(2*a+b)+' ס״מ'],1));}
+  }
+  if(has('סדר')){
+   for(let i=0;i<3;i++){const a=ri(1,20),d=ri(2,9),n=ri(4,10);
+    out.push(numQ('בסדרה חשבונית האיבר הראשון הוא '+a+' וההפרש הוא '+d+'. מהו האיבר ה־'+n+'?',a+(n-1)*d,
+     'מוסיפים את ההפרש '+(n-1)+' פעמים: '+a+' + '+(n-1)+'·'+d+' = '+(a+(n-1)*d)+'.',
+     [a+n*d,a+(n-1)*(d+1),a*d],2));}
+   if(L>=2)for(let i=0;i<2;i++){const a=ri(1,5),r=ri(2,4);
+    out.push(numQ('בסדרה הנדסית: '+a+', '+(a*r)+', '+(a*r*r)+', … מה האיבר הבא?',a*r*r*r,
+     'כל איבר מוכפל ב־'+r+', ולכן הבא הוא '+(a*r*r)+'·'+r+' = '+(a*r*r*r)+'.',
+     [a*r*r+r,a*r*r*2,a*r*r+a],2));}
+  }
+  if(has('נגזר','חדו')){
+   for(let i=0;i<4;i++){const n=ri(2,6),c=ri(1,9);
+    out.push(numQ('מהי הנגזרת של f(x) = x^'+n+' + '+c+'x?',n+'x^'+(n-1)+' + '+c,
+     'לפי כלל החזקה: נגזרת x^'+n+' היא '+n+'x^'+(n-1)+', ונגזרת '+c+'x היא '+c+'.',
+     [(n-1)+'x^'+n+' + '+c,n+'x^'+n,c+'x'],2));}
+  }
+  if(has('אינטגרל')){
+   for(let i=0;i<3;i++){const n=ri(1,5);
+    out.push(numQ('מהי פונקציה קדומה של '+(n+1)+'x^'+n+'?','x^'+(n+1),
+     'נגזרת x^'+(n+1)+' היא '+(n+1)+'x^'+n+', ולכן x^'+(n+1)+' היא פונקציה קדומה.',
+     [(n+1)+'x^'+(n+1),'x^'+n,(n+1)+'x^'+(n-1)],2));}
+  }
+  if(has('טריגונומטריה','סינוס')){
+   out.push(Q('במשולש ישר זווית, סינוס של זווית חדה הוא היחס בין:',
+    ['הניצב שמול הזווית ליתר','הניצב שליד הזווית ליתר','היתר לניצב שמול הזווית','שני הניצבים'],0,
+    'סינוס = ניצב מול חלקי יתר. קוסינוס = ניצב ליד חלקי יתר.',1));
+   if(L>=2){const hyp=[10,20,50][ri(0,2)];out.push(numQ('במשולש ישר זווית היתר הוא '+hyp+' וזווית חדה היא 30°. מהו אורך הניצב שמול הזווית?',
+    hyp/2,'סינוס 30° שווה חצי, ולכן הניצב שמול הוא חצי מהיתר: '+(hyp/2)+'.',[hyp,hyp*0.75,hyp/4],2));}
+  }
+  // general arithmetic by grade, always available for math subjects
+  if(grade<=6||has('חשבון','מספרים','חיבור','כפל')){
+   for(let i=0;i<5;i++){
+    const scale=grade<=2?10:grade<=4?60:200,a=ri(3,scale),b=ri(2,grade<=2?9:40);
+    if(i%3===0)out.push(numQ('כמה זה '+a+' + '+b+'?',a+b,'מחברים: '+a+' + '+b+' = '+(a+b)+'. בודקים בחיסור: '+(a+b)+' − '+b+' = '+a+'.',[a+b+1,a+b-1,a+b+10],1));
+    else if(i%3===1){const x=ri(2,9+L*2),y=ri(2,9);out.push(numQ('כמה זה '+x+' × '+y+'?',x*y,x+' קבוצות של '+y+' הן '+(x*y)+'.',[x*y+x,x*y-1,x+y],1));}
+    else out.push(numQ('כמה זה '+(a+b)+' − '+b+'?',a,'מתחילים ב־'+(a+b)+' ומורידים '+b+', נשארים '+a+'.',[a+1,a-1,b],1));
+   }
+   if(L>=3&&grade>=4){const a=ri(12,60),b=ri(3,9);out.push(numQ('בכיתה '+a+' תלמידים. מחלקים אותם ל־'+b+' קבוצות שוות ככל האפשר. כמה תלמידים בכל קבוצה וכמה נשארים?',
+    Math.floor(a/b)+' בכל קבוצה, נשארים '+(a%b),a+' חלקי '+b+' הם '+Math.floor(a/b)+' עם שארית '+(a%b)+'.',
+    [Math.floor(a/b)+' בכל קבוצה, נשארים 0',(Math.floor(a/b)+1)+' בכל קבוצה, נשארים '+(a%b),b+' בכל קבוצה, נשארים '+(a%b)],3));}
+  }
+  return out;
+ }
+
+ // ---- transformations of existing questions: reasoning, error-spotting, pairs ----
+ function transformedPool(base,level,rand){
+  const out=[],clean=base.filter(q=>q&&q.q&&Array.isArray(q.opts)&&q.opts.length>=3&&q.why);
+  clean.forEach((q,i)=>{
+   const right=q.opts[q.a],wrongs=q.opts.filter((_,j)=>j!==q.a);
+   if(level>=2&&clean.length>=3){
+    const otherWhys=shuffle(clean.filter((_,j)=>j!==i).map(x=>x.why),rand).slice(0,2);
+    if(otherWhys.length===2)out.push(Q('איזה נימוק תומך בתשובה הנכונה לשאלה: ״'+norm(q.q)+'״',
+     [q.why,...otherWhys],0,'הנימוק הנכון: '+q.why+' התשובה הנכונה היא ״'+right+'״.',2));
+   }
+   if(level>=2&&wrongs.length){
+    const wrong=wrongs[Math.floor(rand()*wrongs.length)];
+    out.push(Q('תלמיד ענה ״'+wrong+'״ על השאלה: ״'+norm(q.q)+'״ מהי התשובה הנכונה?',
+     [right,...wrongs.filter(w=>w!==wrong).slice(0,2)],0,'התשובה הנכונה היא ״'+right+'״. '+q.why,2));
+   }
+   if(level>=3&&wrongs.length>=2){
+    out.push(Q('איזו מהתשובות הבאות אינה נכונה לשאלה: ״'+norm(q.q)+'״',
+     [wrongs[0],right,wrongs[1]],0,'״'+right+'״ היא התשובה הנכונה, ולכן ״'+wrongs[0]+'״ אינה נכונה. '+q.why,3));
+   }
+  });
+  if(level>=3&&clean.length>=2){
+   for(let i=0;i+1<clean.length;i+=2){
+    const q1=clean[i],q2=clean[i+1],r1=q1.opts[q1.a],r2=q2.opts[q2.a];
+    const w1=q1.opts.find((_,j)=>j!==q1.a),w2=q2.opts.find((_,j)=>j!==q2.a);
+    if(w1&&w2)out.push(Q('ענו על שתי השאלות: (1) '+norm(q1.q)+' (2) '+norm(q2.q)+' איזה זוג תשובות נכון?',
+     [r1+' | '+r2,w1+' | '+r2,r1+' | '+w2],0,'(1) '+q1.why+' (2) '+q2.why,3));
+   }
+  }
+  return out;
+ }
+
+ window.lessonQuestions=function(s,band,diagnostic){
+  const base=origLessonQuestions(s,band,diagnostic);
+  if(diagnostic||!base||!base.length)return base;
+  const topic=s.topics[sel.topic],grade=sel.grade,level=sel.level||2;
+  const key=[grade,s.name,topic,level].join('|');
+  const round=nextRound(key);
+  const rand=rng(hash(key+'|'+round));
+  const isMath=/מתמטיקה|חשבון|חשבונאות/.test(s.name);
+  let pool=base.map(q=>({...q,d:q.d||1}));
+  if(isMath)pool=pool.concat(mathPool(topic,grade,level,rand));
+  pool=pool.concat(transformedPool(base,level,rand));
+  // dedup by question text
+  const seen=new Set();pool=pool.filter(q=>{const k=norm(q.q);if(seen.has(k))return false;seen.add(k);return true});
+  // level mix: L1 mostly core, L2 core+reasoning, L3 reasoning/challenge first
+  const want=level===1?8:level===2?10:12;
+  const byD=d=>shuffle(pool.filter(q=>(q.d||1)===d),rand);
+  let ordered=[];
+  if(level===1)ordered=[...byD(1),...byD(2),...byD(3)];
+  else if(level===2)ordered=[...shuffle([...byD(1),...byD(2)],rand),...byD(3)];
+  else ordered=[...shuffle([...byD(2),...byD(3)],rand),...byD(1)];
+  // rotate by round so re-entry starts at a different place in the pool
+  if(ordered.length>want){
+   const start=((round-1)*want)%ordered.length;
+   ordered=ordered.slice(start).concat(ordered.slice(0,start));
+  }
+  const picked=ordered.slice(0,Math.min(want,ordered.length));
+  return picked.map(q=>{
+   const order=shuffle(q.opts.map((o,i)=>({o,ok:i===q.a})),rand);
+   return{q:q.q,opts:order.map(x=>x.o),a:order.findIndex(x=>x.ok),why:q.why};
+  });
+ };
+
+ // ---- extra worked example + choose-again buttons in the practice stage ----
+ const origRender=window.renderLesson;
+ if(typeof origRender==='function'){
+  window.renderLesson=function(scroll){
+   origRender(scroll);
+   try{
+    const panel=document.getElementById('schoolPanel');
+    const practice=panel&&panel.querySelector('.stagePractice');
+    if(!practice||practice.querySelector('.morePracticeBox'))return;
+    const s=subjectsFor(sel.grade)[sel.subject],topic=s.topics[sel.topic];
+    const box=document.createElement('div');box.className='adapt morePracticeBox';
+    let extra='';
+    try{
+     const pair=(typeof applications!=='undefined')&&applications.get([bandOf(sel.grade),s.name,topic].join('|'));
+     if(pair)extra='<p><b>דוגמה נוספת:</b> '+esc(pair[0])+'</p><p><b>פתרון:</b> '+esc(pair[1])+'</p>';
+    }catch(e){}
+    box.innerHTML='<b>רוצים עוד?</b>'+extra+
+     '<p>בכל כניסה מחדש השאלות מתחלפות: סדר אחר, מספרים אחרים ושאלות חשיבה חדשות. בוחרים מה לעשות עכשיו:</p>'+
+     '<div class="subjectActions">'+
+     '<button class="cta" type="button" data-more="practice">עוד תרגול חדש</button>'+
+     '<button class="cta alt" type="button" data-more="exam">מבחן נוסף</button>'+
+     (sel.level<3?'<button class="cta alt" type="button" data-more="harder">רמה מאתגרת יותר</button>':'')+
+     '</div>';
+    const actions=practice.querySelector('.subjectActions');
+    if(actions)practice.insertBefore(box,actions);else practice.appendChild(box);
+    box.querySelectorAll('[data-more]').forEach(btn=>{
+     btn.onclick=()=>{
+      const kind=btn.getAttribute('data-more');
+      if(kind==='harder'){sel.level=Math.min(3,sel.level+1);chosen.level=true;}
+      if(kind==='exam'){
+       const ex=document.getElementById('exam');if(ex)ex.hidden=false;
+       const start=document.getElementById('startExam');if(start)start.click();
+       if(ex&&window.scrollTopOf)scrollTopOf(ex);
+       return;
+      }
+      window.renderLesson(false);
+      const steps=document.getElementById('steps');
+      if(steps&&steps.children[3])steps.children[3].click();
+      else{
+       const wrap=document.querySelector('#schoolPanel .stageWrap');
+       if(wrap){wrap.querySelector('.stageExplain').hidden=true;wrap.querySelector('.stagePractice').hidden=false;}
+       if(window.scrollTopOf)scrollTopOf(panel);
+      }
+     };
+    });
+   }catch(e){}
+  };
+ }
+})();
