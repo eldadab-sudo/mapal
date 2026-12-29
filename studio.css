@@ -203,3 +203,6 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #landing .benefits>div{display:flex;flex-direction:column;align-items:start}
 #landing .benefits p{flex:1;margin-bottom:12px}
 #landing .benefits a{color:var(--teal);font-weight:bold;text-underline-offset:4px}
+#top #guestNotice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#fff1cd;color:#483107;font:bold 16px/1.4 Arial}
+#endGuest{flex:none;background:#144949;color:white;font:bold 16px Arial;border-radius:10px;padding:12px;border:0}
+#guestEntry{display:inline-block;color:#07574d;font:bold 15px/1.4 Arial;padding:12px 0;text-underline-offset:4px}

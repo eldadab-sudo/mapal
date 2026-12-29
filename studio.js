@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id), start=$('start'), panel=$('schoolPanel');
- const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}};
+ const read=k=>{try{return JSON.parse(learningStore.getItem(k))||{}}catch{return {}}};
  const last=read('mapal-route');
  let grade=0, subject=null, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
@@ -38,7 +38,7 @@
   subjectsFor(a.grade)[a.subject]?.topics[a.topic]===a.name&&typeof a.name==='string'&&Array.isArray(a.answers)):[];
  let active=null;
  function persist(){
-  try{localStorage.setItem('mapal-inbox',JSON.stringify(inbox))}
+  try{learningStore.setItem('mapal-inbox',JSON.stringify(inbox))}
   catch{$('copyStatus').textContent='השמירה חסומה. השאירו את הדף פתוח כדי לשמור על התרגול.'}
  }
  function resumeTask(a){
@@ -168,7 +168,7 @@
   if(panel.hidden||!flowComplete())return;
   ({grade,subject,level}=sel);
   Object.assign(last,sel,{goal:target});
-  try{localStorage.setItem('mapal-route',JSON.stringify(last))}catch{}
+  try{learningStore.setItem('mapal-route',JSON.stringify(last))}catch{}
   $('studio').hidden=true;$('controls').hidden=false;
   const explain=panel.querySelector('.stageExplain'),practice=panel.querySelector('.stagePractice');
   const layers=explain.querySelectorAll(':scope > .modelLayer');
@@ -259,10 +259,21 @@
   const initial=[1,2,3].includes(active?.step)?active.step:0;
   showQuestion(cursor);stage(initial);
  };
+ if(guestMode){
+  $('guestNotice').hidden=false;
+  $('guestEntry').hidden=true;
+  $('studio').querySelector('.access').textContent='מצב אורח · ההתקדמות זמנית בלבד';
+  $('erase').hidden=true;
+  $('endGuest').onclick=()=>location.replace(location.pathname+'#home');
+  $('register').querySelector('p').textContent='במצב אורח אפשר לבחור כיתה ורמת התחלה ללמידה הנוכחית בלבד.';
+  $('register').querySelectorAll('p')[1].textContent='לשמירת פרופיל קבוע יש לסיים את מצב האורח.';
+  $('regSubmit').textContent='בחירה זמנית';
+ }
  $('erase').onclick=()=>{
+  if(guestMode)return;
   if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
-   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
+   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };
@@ -280,7 +291,7 @@
  function sharedLesson(){
   const params=new URLSearchParams(location.search),value=params.get('lesson'),goal=Number(params.get('goal'));
   if(!value)return;
-  history.replaceState(null,'',location.pathname+location.hash);
+  history.replaceState(null,'',location.pathname+(guestMode?'?guest=1':'')+location.hash);
   if(location.hash!=='#learn')return;
   if(/^\d{1,2}-\d{1,3}-\d{1,3}-[123]$/.test(value)){
    const [g,j,k,l]=value.split('-').map(Number);
@@ -307,15 +318,15 @@
   e.preventDefault();
   const data={grade:+$('regGrade').value,level:+$('regLevel').value};
   try{
-   localStorage.setItem('mapal-profile',JSON.stringify(data));
-   localStorage.removeItem('mapal-route');
+   learningStore.setItem('mapal-profile',JSON.stringify(data));
+   learningStore.removeItem('mapal-route');
   }catch{
    $('regStatus').textContent='השמירה חסומה בדפדפן. אפשר להמשיך ללמוד ללא הרשמה.';
    return;
   }
   registered=true;Object.assign(profile,data);grade=data.grade;level=data.level;subject=null;delete last.grade;
   $('back').click();
-  $('regStatus').textContent='הפרופיל נשמר. אפשר לעבור ללמידה.';
+  $('regStatus').textContent=guestMode?'הבחירה זמנית עד לרענון או לסיום.':'הפרופיל נשמר. אפשר לעבור ללמידה.';
   $('regSubmit').textContent='עדכון הפרופיל';
  };
  setupTeacher();
@@ -384,9 +395,9 @@ function setupTeacher(){
  }
  g.onchange=subjects;s.onchange=topics;t.onchange=l.onchange=goal.onchange=preview;subjects();
  let tasks=[];
- try{tasks=JSON.parse(localStorage.getItem('mapal-tasks')||'[]').filter(a=>Array.isArray(a)&&a.every(Number.isInteger)&&a[0]>=1&&a[0]<=12&&subjectsFor(a[0])[a[1]]?.topics[a[2]]&&LEVELS[a[3]]&&[60,80,100].includes(a[4]))}catch{}
+ try{tasks=JSON.parse(learningStore.getItem('mapal-tasks')||'[]').filter(a=>Array.isArray(a)&&a.every(Number.isInteger)&&a[0]>=1&&a[0]<=12&&subjectsFor(a[0])[a[1]]?.topics[a[2]]&&LEVELS[a[3]]&&[60,80,100].includes(a[4]))}catch{}
  function save(){
-  try{localStorage.setItem('mapal-tasks',JSON.stringify(tasks));el('taskStatus').textContent='השינויים נשמרו במכשיר.'}
+  try{learningStore.setItem('mapal-tasks',JSON.stringify(tasks));el('taskStatus').textContent=guestMode?'המשימה זמינה עד לרענון או לסיום.':'השינויים נשמרו במכשיר.'}
   catch{el('taskStatus').textContent='השמירה חסומה. המשימה זמינה עד לסגירת הדף.'}
   render();
  }
