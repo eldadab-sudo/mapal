@@ -567,7 +567,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 @media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
 @media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
 </style>
-<link rel="stylesheet" href="studio.css?v=4">
+<link rel="stylesheet" href="studio.css?v=5">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
@@ -658,10 +658,23 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 
 
 <section id="classroom" aria-labelledby="classroom-h">
-<h2 id="classroom-h">שיתוף שיעור בכיתה</h2>
-<p>בחרו כיתה, מקצוע ונושא בלוח הלמידה. בשיעור לחצו על ״העתקת קישור לשיעור״ והדביקו אותו בקבוצת הכיתה. כל תלמיד יכול לפתוח את השיעור במכשיר שלו ללא הרשמה.</p>
-<p>הקישור כולל את בחירת השיעור והרמה בלבד. הציונים והתשובות נשארים בדפדפן של התלמיד. אין מעקב מורה מרחוק.</p>
-<a href="#start">לבחירת שיעור</a></section>
+<h2 id="classroom-h">מרחב המורים</h2>
+<p>בונים משימה, בודקים מה התלמידים יראו ומשתפים קישור בכיתה. המשימות נשמרות בדפדפן הזה בלבד.</p>
+<div class="teacherGrid">
+<form id="taskBuilder">
+<h3>משימה חדשה</h3>
+<label>כיתה<select id="tGrade"></select></label>
+<label>מקצוע<select id="tSubject"></select></label>
+<label>נושא<select id="tTopic"></select></label>
+<label>רמת התחלה<select id="tLevel"></select></label>
+<label>יעד לתרגול<select id="tGoal"><option>60%</option><option selected>80%</option><option>100%</option></select></label>
+<button class="publicAction">שמירת המשימה</button>
+</form>
+<div><h3>תצוגה מקדימה</h3><div id="previewTask"></div>
+<h3>המשימות שלי</h3><p id="taskStatus" role="status"></p><div id="taskList"></div></div>
+</div>
+<p>בסיום התרגול התלמידים יכולים להעתיק סיכום ולשתף אותו איתכם בערוץ הכיתתי. התוצאות אינן נשלחות אוטומטית. אין צורך בשמות תלמידים.</p>
+</section>
 
 <section id="plan" aria-labelledby="plan-h">
 <h2 id="plan-h">תוכנית למידה אישית</h2>
@@ -678,10 +691,16 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 
 <section id="about" aria-labelledby="aboutTitle">
 <h2 id="aboutTitle">מי אנחנו</h2>
-<p>מפ״ל — מורה פרטי לתלמיד — הוא מיזם חינוכי עצמאי בעברית לתלמידי כיתות א׳ עד י״ב. המטרה שלנו היא לעזור לכל תלמיד לזהות מה כבר מובן לו ולבחור מה לתרגל עכשיו.</p>
-<p>כל שיעור משלב אבחון קצר, הסבר, התנסות ותרגול עם משוב. הורים יכולים לעיין בהתקדמות במכשיר הלמידה ומורים יכולים לשתף קישור לשיעור.</p>
-<p>התכנים נכתבו בהשראת תוכניות הלימודים. המיזם עצמאי ואינו מופעל על ידי משרד החינוך.</p>
-<a href="#start">לבחירת שיעור</a></section>
+<div class="mission"><h3>הרגע הזה שבו אומרים ״עכשיו הבנתי!״</h3>
+<p>בשביל הרגע הזה בנינו את מפ״ל — מורה פרטי לתלמיד. מכיתה א׳ ועד י״ב, משברים בחשבון ועד הבנת טקסט באנגלית, אפשר לעצור, לנסות שוב ולגלות דרך שמתאימה לכם.</p></div>
+<h3>מתחילים במה שכבר יודעים</h3>
+<p>מבדק קצר בתחילת הנושא עוזר לבחור נקודת פתיחה. לפי התשובות, מפ״ל מציעה מתי כדאי לחזור לבסיס ומתי אפשר להתקדם לאתגר הבא.</p>
+<h3>טעות היא הזדמנות לנסות בדרך אחרת</h3>
+<p>במהלך התרגול מקבלים משוב מיידי. נתקעתם? אפשר לחזור לדוגמה פתורה, לבדוק את דרך הפתרון ולבחור רמת תרגול אחרת.</p>
+<h3>לומדים בכיתה וממשיכים בבית</h3>
+<p>המורים בוחרים נושא ויעד, והתלמידים מתרגלים בקצב שלהם ומשתפים סיכום. התכנים נשענים על נושאים מתוכניות הלימודים של משרד החינוך וכוללים גם העשרה. מפ״ל הוא מיזם עצמאי והכיסוי משתנה לפי מקצוע וכיתה.</p>
+<a href="#start">למרחב התלמידים</a> · <a href="#classroom">למרחב המורים</a>
+</section>
 <section id="reach" aria-labelledby="reachTitle">
 <h2 id="reachTitle">צור קשר</h2>
 <p>מצאתם טעות בשיעור או תקלה באתר? הורים ומורים מוזמנים לפתוח פנייה בלוח הפרויקט ב־GitHub. ציינו את הכיתה, המקצוע והנושא ותארו מה קרה.</p>
@@ -913,7 +932,7 @@ function nextStepText(c){
   if(m.answered>=3&&m.pct>=80&&c.level===3) return "שליטה מלאה ברמה המתקדמת ("+m.pct+"%). הצעד הבא: מבחן לדוגמה עם שעון, כמו בבחינה אמיתית.";
   if(m.answered>=4&&m.pct<=40&&c.level>1) return "מחזקים את הבסיס: יורדים לרמה "+LEVELS[c.level-1]+" עם הסבר איטי, ומשם עולים בביטחון.";
   if(m.streak>=3) return "רצף של "+m.streak+" תשובות נכונות. ממשיכים באותה רמה ומסיימים את הנושא.";
-  return "ממשיכים לתרגל ברמה "+LEVELS[c.level]+", עוד כמה שאלות והרמה תתעדכן מעצמה.";
+  return "ממשיכים לתרגל ברמה "+LEVELS[c.level]+", עוד כמה שאלות ובודקים איזו רמה מתאימה להמשך.";
 }
 function recordAnswer(c,right){
   if(!c) return;
@@ -2349,6 +2368,6 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 })();
 </script>
 
-<script src="studio.js?v=4"></script>
+<script src="studio.js?v=5"></script>
 </body>
 </html>

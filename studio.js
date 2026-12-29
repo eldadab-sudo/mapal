@@ -5,8 +5,9 @@
  let grade=GRADE_NAMES[last.grade-1]?last.grade:1, subject=last.subject||0, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
  document.querySelector('.skip').textContent='דילוג למסלול הלמידה';
- document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['הלמידה שלי','התקדמות','למורים','תוכנית אישית','עזרה ופרטיות'][i]);
+ document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['כניסת תלמידים','התקדמות','כניסת מורים','תוכנית אישית','עזרה ופרטיות'][i]);
  const tabs=document.querySelector('.appTabs');
+ tabs.children[0].after(tabs.children[2]);
  const more=document.createElement('button');
  more.id='more';more.textContent='עוד ▾';more.setAttribute('aria-expanded','false');
  tabs.after(more);
@@ -58,7 +59,9 @@
  }
  $('year').onchange=e=>{grade=+e.target.value;subject=0;$('lookup').value='';draw()};
  $('difficulty').onchange=e=>{level=+e.target.value;draw()};
- function openTopic(j,k){
+ let target=null;
+ function openTopic(j,k,goal=null){
+  target=goal;
   selDivision=DIVISIONS.findIndex(d=>grade>=d.from&&grade<=d.to);
   Object.assign(sel,{grade,subject:j,topic:k,level});
   Object.keys(chosen).forEach(k=>chosen[k]=true);
@@ -119,18 +122,21 @@
   if(skip)skip.onclick=()=>stage(1);
   panel.querySelector('[data-stage-target="explain"]').onclick=e=>{e.stopPropagation();stage(1)};
   $('goExam').onclick=()=>stage(4);
+  installCoach({panel,practice,questions,stage,level,target,topic:s.topics[sel.topic],
+   change:l=>{level=l;openTopic(subject,sel.topic,target);$('steps').children[1].click()}});
   stage(0);
  };
  $('erase').onclick=()=>{
   if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
-   for(const key of ['profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
+   for(const key of ['tasks','profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };
  function lessonURL(){
   const url=new URL(location.pathname,location.origin);
   url.searchParams.set('lesson',[sel.grade,sel.subject,sel.topic,sel.level].join('-'));
+  if(target)url.searchParams.set('goal',target);
   return url.href;
  }
  $('copyLesson').onclick=async()=>{
@@ -139,14 +145,14 @@
   catch{field.value=url;field.hidden=false;field.select();$('copyStatus').textContent='העתיקו את הקישור המסומן'}
  };
  function sharedLesson(){
-  const value=new URLSearchParams(location.search).get('lesson');
+  const params=new URLSearchParams(location.search),value=params.get('lesson'),goal=Number(params.get('goal'));
   if(!value)return;
   history.replaceState(null,'',location.pathname+location.hash);
   if(location.hash!=='#learn')return;
   if(/^\d{1,2}-\d{1,3}-\d{1,3}-[123]$/.test(value)){
    const [g,j,k,l]=value.split('-').map(Number);
    if(g>=1&&g<=12&&subjectsFor(g)[j]?.topics[k]){
-    grade=g;level=l;subject=j;draw();openTopic(j,k);return;
+    grade=g;level=l;subject=j;draw();openTopic(j,k,[60,80,100].includes(goal)?goal:null);return;
    }
   }
   $('studio').insertAdjacentHTML('afterbegin','<p role="alert">השיעור בקישור אינו זמין. אפשר לבחור נושא מהרשימה.</p>');
@@ -178,6 +184,7 @@
   $('regSubmit').textContent='עדכון הפרופיל';
  };
  draw();sharedLesson();
+ setupTeacher();
 })();
 
 (() => {
@@ -196,3 +203,99 @@
  count.addEventListener('input',quote);
  quote();
 })();
+
+function copySummary(button,text){
+ navigator.clipboard?.writeText(text).then(()=>button.textContent='הועתק').catch(()=>window.prompt('העתיקו את הטקסט',text));
+ if(!navigator.clipboard)window.prompt('העתיקו את הטקסט',text);
+}
+
+function setupTeacher(){
+ const el=id=>document.getElementById(id);
+ const g=el('tGrade'),s=el('tSubject'),t=el('tTopic'),l=el('tLevel'),goal=el('tGoal');
+ g.innerHTML=el('year').innerHTML;l.innerHTML=el('difficulty').innerHTML;l.value=2;
+ const fill=(field,items)=>field.replaceChildren(...items.map((v,i)=>new Option(v,i)));
+ function subjects(){fill(s,subjectsFor(+g.value).map(x=>x.name));topics()}
+ function topics(){fill(t,subjectsFor(+g.value)[+s.value].topics);preview()}
+ function selection(){return [+g.value,+s.value,+t.value,+l.value,parseInt(goal.value)]}
+ function describe([grade,subject,topic,level,pct]){
+  const course=subjectsFor(grade)[subject];
+  return 'כיתה '+GRADE_NAMES[grade-1]+' · '+course.name+' · '+course.topics[topic]+' · רמה '+LEVELS[level]+' · יעד '+pct+'%';
+ }
+ function preview(){
+  el('previewTask').textContent=describe(selection());
+  const [grade,subject,topic]=selection(),course=subjectsFor(grade)[subject];
+  const example=document.createElement('p');
+  example.textContent=ENRICH[[bandOf(grade),course.name,course.topics[topic]].join('|')]?.exp?.split('. ')[0]||'אבחון, הסבר, התנסות ותרגול';
+  if(grade===1&&course.name==='חשבון'&&course.topics[topic]==='חיבור וחיסור')example.textContent=additionLesson().exp;
+  el('previewTask').append(example);
+ }
+ g.onchange=subjects;s.onchange=topics;t.onchange=l.onchange=goal.onchange=preview;subjects();
+ let tasks=[];
+ try{tasks=JSON.parse(localStorage.getItem('mapal-tasks')||'[]').filter(a=>Array.isArray(a)&&a.every(Number.isInteger)&&a[0]>=1&&a[0]<=12&&subjectsFor(a[0])[a[1]]?.topics[a[2]]&&LEVELS[a[3]]&&[60,80,100].includes(a[4]))}catch{}
+ function save(){
+  try{localStorage.setItem('mapal-tasks',JSON.stringify(tasks));el('taskStatus').textContent='השינויים נשמרו במכשיר.'}
+  catch{el('taskStatus').textContent='השמירה חסומה. המשימה זמינה עד לסגירת הדף.'}
+  render();
+ }
+ function render(){
+  const list=el('taskList');list.textContent=tasks.length?'':'כאן יופיעו המשימות שתשמרו.';
+  tasks.forEach((a,i)=>{
+   const card=document.createElement('div'),copy=document.createElement('button'),remove=document.createElement('button');
+   const url=new URL(location.pathname,location.origin);
+   url.searchParams.set('lesson',a.slice(0,4).join('-'));url.searchParams.set('goal',a[4]);
+   card.textContent=describe(a);copy.textContent='העתקת קישור';remove.textContent='הסרה מהרשימה';
+   copy.onclick=()=>copySummary(copy,url.href);
+   remove.onclick=()=>{tasks.splice(i,1);save()};
+   card.append(document.createElement('br'),copy,remove);list.append(card);
+  });
+ }
+ el('taskBuilder').onsubmit=e=>{
+  e.preventDefault();const a=selection();
+  tasks=[a,...tasks.filter(x=>x.join()!=a.join())];save();
+ };
+ render();
+}
+
+function installCoach({panel,practice,questions,stage,level,target,topic,change}){
+ const diag=[...panel.querySelectorAll('.diagQ')];
+ const header=document.createElement('p');
+ header.className='taskGoal';
+ header.textContent=(target?'משימת מורה · יעד בתרגול '+target+'% · ':'')+'רמה '+LEVELS[level];
+ panel.querySelector('h3').after(header);
+ function button(box,text,action){
+  const b=document.createElement('button');b.textContent=text;b.onclick=action;box.append(b);
+ }
+ function advise(box,items,initial){
+  const done=items.filter(q=>q.dataset.done);
+  const correct=done.filter(q=>!q.querySelector('.wrong')).length;
+  const rate=correct/done.length;
+  const delta=rate<0.5?-1:rate>=0.8&&done.length>=2?1:0;
+  const recommended=Math.max(1,Math.min(3,level+delta));
+  box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. ';
+  if(recommended!==level){
+   box.append('כדאי לנסות רמה '+LEVELS[recommended]+'. שינוי הרמה יפתח את ההסבר מחדש.');
+   button(box,'מעבר לרמה '+LEVELS[recommended],()=>change(recommended));
+  }else box.append(rate<0.5?'כדאי לחזור לדוגמה ולנסות שוב.':'אפשר להמשיך ברמה הנוכחית.');
+  if(initial)return;
+  if(rate<1){
+   const hint=document.createElement('p');
+   hint.textContent='דרך לפתרון: '+approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder;
+   box.append(hint);
+   button(box,'חזרה להסבר',()=>stage(1));
+  }
+  if(done.length===items.length){
+   const summary='כיתה '+GRADE_NAMES[sel.grade-1]+' · '+subjectsFor(sel.grade)[sel.subject].name+' · '+topic+' · רמה '+LEVELS[level]+' · '+correct+'/'+done.length+' בתרגול'+(target?' · יעד '+target+'% '+(rate*100>=target?'הושג':'טרם הושג'):'');
+   if(target)box.append(document.createTextNode(summary));
+   button(box,'העתקת סיכום למורה',()=>copySummary(box.lastElementChild,summary));
+  }
+ }
+ for(const q of diag)q.addEventListener('click',e=>{
+  if(e.target.closest('.opt')&&diag.every(x=>x.dataset.done))advise(panel.querySelector('.diagResult'),diag,true);
+ });
+ const out=document.createElement('div');out.className='coach';out.setAttribute('role','status');
+ practice.querySelector('.practiceCounter').after(out);
+ for(const q of questions)q.addEventListener('click',e=>{
+  if(!e.target.closest('.opt'))return;
+  q.after(out);advise(out,questions,false);
+ });
+}

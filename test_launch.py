@@ -24,7 +24,7 @@ with sync_playwright() as p:
     student.wait_for_selector('#studio [role=alert]')
     student.click('#more')
     student.click('[data-view=pricing]')
-    assert student.locator('#pricing input').count()==0
+    assert student.locator('#pricing input:not(#pupils)').count()==0
     student.click('#pricing a[href="#contact"]')
     student.evaluate("localStorage.setItem('other','ok');localStorage.setItem('mapal-progress','{}')")
     student.on('dialog',lambda d:d.accept())

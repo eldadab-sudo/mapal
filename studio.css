@@ -123,3 +123,13 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #pricing #pupils{width:120px;margin:0;font-size:18px}
 #annualCost{color:var(--teal);font-weight:bold;margin-inline-start:auto}
 @media(max-width:680px){#pricing .rates{grid-template-columns:1fr;gap:8px}.rates>div{padding:12px}.rates strong{margin:0;font-size:24px}#annualCost{width:100%}}
+.teacherGrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.teacherGrid>*,#previewTask,#taskList>div,.mission,.taskGoal,.coach:not(:empty){min-width:0;padding:18px;border-radius:16px;background:#edf8f4;margin:10px 0}
+.teacherGrid #previewTask,#taskList>div{background:white}
+#taskBuilder label,#taskBuilder select{display:block;width:100%;margin:8px 0}
+#taskBuilder select{font:16px Arial;padding:10px;border:1px solid #aacac2;border-radius:10px}
+#taskList button,.coach button,.diagResult button{background:#006d60;color:white;border:none;border-radius:10px;padding:12px;margin:6px;cursor:pointer;font:bold 15px Arial}
+#taskList button:last-child{background:white;color:#14524a}
+.taskGoal{text-align:center}
+@media(max-width:720px){.teacherGrid{display:block}.appTabs.expanded{grid-template-columns:1fr 1fr}#top .appTabs button{font-size:14px;padding:6px}}
+@media(max-width:365px){#top .appTabs button{font-size:13px;padding:3px}}
