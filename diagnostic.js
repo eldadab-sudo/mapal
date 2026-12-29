@@ -118,7 +118,7 @@ function buildProbe(s,band,grade,topicIndex,practice,language){
    const pools=s.topics.map((skill,i)=>{
     if(i===topicIndex)return [];
     Object.assign(sel,{grade,topic:i,level:2});
-    return lessonQuestions(s,band).map(q=>({...q,q:clean(q.q),skill}));
+    return lessonQuestions(s,band,true).map(q=>({...q,q:clean(q.q),skill}));
    });
    for(let i=0;i<Math.max(...pools.map(p=>p.length));i++)
     for(const pool of pools)if(pool[i])add(pool[i]);

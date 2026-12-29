@@ -402,7 +402,8 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
   if(recommended!==level){
    box.append('כדאי לנסות רמה '+LEVELS[recommended]+'. שינוי הרמה יפתח את ההסבר ויתחיל תרגול חדש.');
    button(box,'מעבר לרמה '+LEVELS[recommended],()=>change(recommended));
-  }else box.append(rate<0.5?'כדאי לחזור לדוגמה ולנסות שוב.':'אפשר להמשיך ברמה הנוכחית.');
+   }else if(!evidence)box.append('כדאי להשלים גם את משימת היישום ולהשוות לפתרון לפני שינוי רמה.');
+  else box.append(rate<0.5?'כדאי לחזור לדוגמה ולנסות שוב.':'אפשר להמשיך ברמה הנוכחית.');
   if(initial)return;
   if(rate<1){
    const hint=document.createElement('p');
@@ -423,8 +424,24 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
  const out=document.createElement('div');out.className='coach';out.setAttribute('role','status');
  practice.querySelector('.practiceCounter').after(out);
  if(questions.some(q=>q.dataset.done))advise(out,questions,false);
- for(const q of questions)q.addEventListener('click',e=>{
-  if(!e.target.closest('.opt'))return;
-  q.after(out);advise(out,questions,false);
- });
+ function reflect(q){
+  if(!q.querySelector('.wrong')||q.querySelector('.reflection'))return;
+  const correction=document.createElement('details');
+  correction.className='reflection';
+  const right=q.querySelector('.correct').textContent;
+  const wrong=q.querySelector('.wrong').textContent;
+  const task=level===1?'איזה פרט עוזר לבחור ב״'+right+'״?':
+   level===2?'מה עזר לכם להבין מדוע ״'+wrong+'״ אינה התשובה המתאימה?':
+   'מה צריך לשנות בשאלה כדי ש״'+wrong+'״ תתאים? אם זה בלתי אפשרי, הסבירו למה.';
+  correction.innerHTML='<summary>מתקנים ומסבירים במילים שלנו</summary><label>'+esc(task)+'<textarea rows="3"></textarea></label><small>אפשר גם לענות בעל פה. התיקון לא נשמר ולא משנה את הציון.</small>';
+  q.append(correction);
+ }
+ for(const q of questions){
+  reflect(q);
+  q.addEventListener('click',e=>{
+   if(!e.target.closest('.opt'))return;
+   reflect(q);
+   q.after(out);advise(out,questions,false);
+  });
+ }
 }

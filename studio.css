@@ -161,3 +161,4 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #studio #welcome #suggest{width:67%}
 #studio #welcome #suggest h2{max-width:100%;font-size:21px!important;margin:0 0 8px!important}
 }
+.reflection{padding:12px;background:#edf8f5;border-radius:12px;margin-top:12px}.reflection summary{font-weight:700;cursor:pointer}.reflection textarea{display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:8px}

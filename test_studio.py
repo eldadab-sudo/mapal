@@ -16,7 +16,11 @@ with sync_playwright() as p:
   t.click('.diagSkip')
   t.click('#schoolPanel .action')
   t.click('#schoolPanel .action')
-  t.click('.stagePractice .q:visible .opt')
+  assert t.locator('.stagePractice .q').count()>=5
+  t.locator('.stagePractice .q:visible').evaluate('q=>[...q.querySelectorAll(".opt")].find(b=>b.dataset.oi!==b.dataset.a).click()')
+  t.click('.reflection summary')
+  t.fill('.reflection textarea','בדיקה')
+  assert t.locator('.stagePractice .q[data-done]').count()==1
   t.click('.pager button:last-child')
   t.click('#goExam')
   t.click('#back')
