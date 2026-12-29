@@ -165,6 +165,65 @@
   return out;
  }
 
+
+ // ---- generated English: word banks, sentences, grammar by level ----
+ function englishPool(topic,level,rand){
+  const out=[],L=level;
+  const words=[['dog','כלב'],['cat','חתול'],['book','ספר'],['school','בית ספר'],['friend','חבר'],['house','בית'],['water','מים'],['sun','שמש'],['tree','עץ'],['bird','ציפור'],['apple','תפוח'],['morning','בוקר'],['family','משפחה'],['teacher','מורה'],['garden','גינה'],['window','חלון'],['happy','שמח'],['big','גדול'],['small','קטן'],['fast','מהיר'],['slow','איטי'],['new','חדש'],['old','ישן'],['good','טוב'],['read','לקרוא'],['write','לכתוב'],['run','לרוץ'],['play','לשחק'],['eat','לאכול'],['drink','לשתות'],['important','חשוב'],['different','שונה'],['decide','להחליט'],['decision','החלטה'],['environment','סביבה'],['government','ממשלה'],['experience','ניסיון'],['knowledge','ידע'],['available','זמין'],['necessary','הכרחי'],['possible','אפשרי'],['remember','לזכור'],['improve','לשפר'],['protect','להגן'],['discover','לגלות'],['achieve','להשיג'],['community','קהילה'],['education','חינוך'],['health','בריאות'],['future','עתיד'],['journey','מסע']];
+  const pick=n=>shuffle(words,rand).slice(0,n);
+  pick(14).forEach(([en,he],i)=>{
+   const wrongs=shuffle(words.filter(w=>w[1]!==he),rand).slice(0,3).map(w=>w[1]);
+   if(i%2===0)out.push(Q('What does the word "'+en+'" mean?',[he,...wrongs],0,'"'+en+'" פירושו '+he+'.',1));
+   else{const w2=shuffle(words.filter(w=>w[0]!==en),rand).slice(0,3).map(w=>w[0]);
+    out.push(Q('איך אומרים "'+he+'" באנגלית?',[en,...w2],0,he+' באנגלית הוא '+en+'.',1));}
+  });
+  const sentences=[
+   ['I ___ a student.',['am','is','are','be'],0,'עם I משתמשים ב־am.'],
+   ['She ___ to school every day.',['goes','go','going','gone'],0,'בהווה פשוט עם she מוסיפים s לפועל: goes.'],
+   ['They ___ football yesterday.',['played','play','plays','playing'],0,'yesterday מסמן עבר פשוט: played.'],
+   ['We have lived here ___ 2020.',['since','for','from','until'],0,'עם נקודת זמן בעבר משתמשים ב־since.'],
+   ['If it rains, we ___ at home.',['will stay','stays','stayed','stay yesterday'],0,'תנאי ראשון: If + הווה, ואז will + פועל.'],
+   ['The book ___ by many students.',['was read','read','reads','reading'],0,'סביל בעבר: was + צורת עבר שלישית, was read.'],
+   ['He is taller ___ his brother.',['than','then','from','to'],0,'בהשוואה משתמשים ב־than.'],
+   ['I enjoy ___ books in the evening.',['reading','read','to reads','reads'],0,'אחרי enjoy בא פועל ב־ing.'],
+   ['She asked me where I ___.',['lived','live yesterday','lives','living'],0,'בדיבור עקיף הזמן נסוג לעבר: lived.'],
+   ['The students, ___ worked hard, passed the exam.',['who','which','whom book','what'],0,'לאנשים משתמשים ב־who במשפט יחס.'],
+   ['By the time we arrived, the film ___.',['had started','starts','start','starting'],0,'פעולה שהושלמה לפני פעולה אחרת בעבר: had + צורה שלישית.'],
+   ['Neither the teacher nor the students ___ late.',['were','was','is','be'],0,'עם neither...nor הפועל מתאים לנושא הקרוב, students, ולכן were.']];
+  shuffle(sentences,rand).forEach(([q,opts,a,why],i)=>{
+   out.push(Q('Choose the correct word: '+q,opts,a,why,i<4?1:i<8?2:3));
+  });
+  const dialogues=[
+   ['A: How are you today? B: ___',['I am fine, thank you.','I am a book.','Yesterday at school.','Blue and green.'],0,'לשאלה How are you עונים על ההרגשה.'],
+   ['A: What time is it? B: ___',['It is three o\'clock.','It is a table.','I am from Israel.','Yes, please.'],0,'לשאלה על השעה עונים בשעה.'],
+   ['A: Can I help you? B: ___',['Yes, I am looking for a notebook.','I am twelve.','It is raining books.','Yesterday.'],0,'בחנות עונים מה מחפשים.'],
+   ['A: Where do you live? B: ___',['I live in a small village.','I live yesterday.','I am a village.','At three o\'clock.'],0,'לשאלה Where עונים במקום.'],
+   ['A: Why are you late? B: ___',['Because the bus was late.','Because I am a bus.','At school tomorrow.','Yes, I do.'],0,'לשאלה Why עונים בסיבה, because.'],
+   ['A: Would you like some water? B: ___',['Yes, please.','I am water.','Yesterday morning.','He is tall.'],0,'להצעה מנומסת עונים Yes, please או No, thank you.']];
+  dialogues.forEach(([q,opts,a,why])=>out.push(Q('Complete the dialogue: '+q,opts,a,why,2)));
+  if(L>=2){
+   const reading=[
+    ['Dana planted a tree near her house. Every morning she gave it water. After a year, birds built a nest in its branches. Why did birds come to the tree?','It grew and gave them a place for a nest','Dana gave the birds water every morning','The house moved near the tree','Birds plant trees in the morning','העץ גדל וענפיו נתנו מקום לקן.'],
+    ['Tom missed the bus, so he walked to school. He arrived late but met his friend on the way. How did Tom get to school?','He walked','He took the bus','His friend drove him','He stayed at home','הוא פספס את האוטובוס ולכן הלך ברגל.'],
+    ['The library opens at nine. Students can borrow two books for three weeks. How long can a student keep a book?','Three weeks','Two weeks','Nine days','One morning','בטקסט כתוב שאפשר לשאול ספרים לשלושה שבועות.'],
+    ['Recycling saves energy and reduces waste. When we recycle a can, factories use less metal from the ground. What is one benefit of recycling?','It saves energy','It creates more waste','It closes factories','It uses more metal','המשפט הראשון אומר שמיחזור חוסך אנרגיה.']];
+   reading.forEach(([q,right,w1,w2,w3,why])=>out.push(Q('Read and answer: '+q,[right,w1,w2,w3],0,why,2)));
+  }
+  if(L>=3){
+   const errors=[
+    ['Choose the correct sentence:',['She doesn\'t like coffee.','She don\'t like coffee.','She doesn\'t likes coffee.','She not like coffee.'],0,'עם she משתמשים ב־doesn\'t ואחריו פועל בצורת בסיס.'],
+    ['Choose the correct sentence:',['I have never been to London.','I have never be to London.','I never have been to London yesterday.','I has never been to London.'],0,'הווה מושלם: have + צורה שלישית, been.'],
+    ['Choose the correct sentence:',['The information is useful.','The information are useful.','The informations is useful.','An information is useful.'],0,'information היא שם עצם לא ספיר, ולכן is.'],
+    ['Choose the correct sentence:',['He suggested that we leave early.','He suggested us to leave early.','He suggested to leave early us.','He suggested that we leaves early.'],0,'אחרי suggest that בא נושא ופועל בצורת בסיס.']];
+   errors.forEach(([q,opts,a,why])=>out.push(Q(q,opts,a,why,3)));
+   pick(6).forEach(([en,he])=>{
+    const wrongs=shuffle(words.filter(w=>w[0]!==en),rand).slice(0,3).map(w=>w[0]);
+    out.push(Q('Which word best completes the sentence about "'+he+'"? The word we need is ___.',[en,...wrongs],0,en+' פירושו '+he+'.',3));
+   });
+  }
+  return out;
+ }
+
  // ---- transformations of existing questions: reasoning, error-spotting, pairs ----
  function transformedPool(base,level,rand){
   const out=[],clean=base.filter(q=>q&&q.q&&Array.isArray(q.opts)&&q.opts.length>=3&&q.why);
@@ -206,6 +265,7 @@
   const isMath=/מתמטיקה|חשבון|חשבונאות/.test(s.name);
   let pool=base.map(q=>({...q,d:q.d||1}));
   if(isMath)pool=pool.concat(mathPool(topic,grade,level,rand));
+  if(/אנגלית/.test(s.name))pool=pool.concat(englishPool(topic,level,rand));
   pool=pool.concat(transformedPool(base,level,rand));
   // dedup by question text
   const seen=new Set();pool=pool.filter(q=>{const k=norm(q.q);if(seen.has(k))return false;seen.add(k);return true});
