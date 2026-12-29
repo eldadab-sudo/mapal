@@ -5,7 +5,7 @@
  let grade=GRADE_NAMES[last.grade-1]?last.grade:1, subject=last.subject||0, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
  document.querySelector('.skip').textContent='דילוג למסלול הלמידה';
- document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['הלמידה שלי','התקדמות','למורים','תוכנית אישית','להורים','עזרה ופרטיות'][i]);
+ document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['הלמידה שלי','התקדמות','למורים','תוכנית אישית','עזרה ופרטיות'][i]);
  const tabs=document.querySelector('.appTabs');
  const more=document.createElement('button');
  more.id='more';more.textContent='עוד ▾';more.setAttribute('aria-expanded','false');
@@ -124,7 +124,7 @@
  $('erase').onclick=()=>{
   if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
-   for(const key of ['route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
+   for(const key of ['profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };
@@ -151,5 +151,31 @@
   }
   $('studio').insertAdjacentHTML('afterbegin','<p role="alert">השיעור בקישור אינו זמין. אפשר לבחור נושא מהרשימה.</p>');
  }
+ const profile=read('mapal-profile');
+ const registered=GRADE_NAMES[profile.grade-1]&&LEVELS[profile.level];
+ $('regGrade').innerHTML=$('year').innerHTML;
+ $('regLevel').innerHTML=$('difficulty').innerHTML;
+ $('regGrade').value=registered?profile.grade:grade;
+ $('regLevel').value=registered?profile.level:level;
+ if(registered){
+  $('regSubmit').textContent='עדכון הפרופיל';
+  $('regStatus').textContent='פרופיל הלמידה שמור בדפדפן הזה.';
+  if(!last.grade){grade=profile.grade;level=profile.level}
+ }
+ $('profile').onsubmit=e=>{
+  e.preventDefault();
+  const data={grade:+$('regGrade').value,level:+$('regLevel').value};
+  try{
+   localStorage.setItem('mapal-profile',JSON.stringify(data));
+   localStorage.removeItem('mapal-route');
+  }catch{
+   $('regStatus').textContent='השמירה חסומה בדפדפן. אפשר להמשיך ללמוד ללא הרשמה.';
+   return;
+  }
+  grade=data.grade;level=data.level;subject=0;delete last.grade;
+  $('back').click();
+  $('regStatus').textContent='הפרופיל נשמר. אפשר לעבור ללמידה.';
+  $('regSubmit').textContent='עדכון הפרופיל';
+ };
  draw();sharedLesson();
 })();

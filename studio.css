@@ -94,3 +94,23 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #controls #copyLesson{color:#006153;background:#dcf4ea;font-size:15px;padding:10px}
 #controls #back{padding:10px;font-size:15px}
 #controls #copyStatus{display:block;font-size:15px;margin-bottom:8px}
+.brandRow,.infoNav,#top .appLogo{display:flex;align-items:center;gap:12px}
+.brandRow{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+#top .appLogo{text-decoration:none;font-size:29px}
+#top .appLogo small{display:block;font-size:17px;color:var(--forest);border-inline-start:1px solid #acc6bf;padding-inline-start:12px}
+#top .appTabs{margin:0}
+.infoNav button,#top .publicAction{display:inline-block;border:0;background:transparent;font:bold 16px Arial;color:var(--forest);cursor:pointer;padding:11px 14px;border-radius:10px;text-decoration:none}
+.infoNav button:hover,.infoNav button[aria-selected=true]{background:#dcf4ea}
+.infoNav [data-view=register],#top .publicAction{background:var(--teal);color:white}
+#profile{display:grid;max-width:420px;gap:8px;margin:18px 0}
+#profile select{width:100%;margin-bottom:12px}
+#top .appBar{padding-block:8px}
+#top .appBarRow{justify-content:space-between}
+@media(max-width:760px){
+.brandRow{flex-direction:column;gap:5px;padding-bottom:4px}
+.infoNav{justify-content:space-between;gap:0;width:100%}
+.infoNav button{font-size:15px;padding:10px 7px}
+#top .appLogo{font-size:24px}
+#top .appLogo small{font-size:16px}
+#top .appBar{position:relative}
+}

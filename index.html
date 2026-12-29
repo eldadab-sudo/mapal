@@ -567,17 +567,19 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 @media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
 @media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
 </style>
-<link rel="stylesheet" href="studio.css?v=2">
+<link rel="stylesheet" href="studio.css?v=3">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
 <main id="top">
-<div class="appBar" role="navigation" aria-label="ניווט ראשי"><div class="appBarRow"><div class="appLogo">מפ״ל<small>מורה פרטי לתלמיד</small></div><div class="appTabs" role="tablist">
+<div class="appBar" role="navigation" aria-label="ניווט ראשי"><div class="brandRow"><a class="appLogo" href="#start">מפ״ל<small>מורה פרטי לתלמיד</small></a>
+<div class="infoNav"><button data-view="reach">צור קשר</button><button data-view="about">מי אנחנו</button><button data-view="pricing">עלויות</button><button data-view="register">הרשמה</button></div></div>
+<div class="appBarRow"><div class="appTabs" role="tablist">
 <button type="button" data-view="learn" aria-selected="true">🎓 לומדים</button>
 <button type="button" data-view="progress" aria-selected="false">📈 ההתקדמות שלי</button>
 <button type="button" data-view="classroom" aria-selected="false">👩‍🏫 מורים ותלמידים</button>
 <button type="button" data-view="plan" aria-selected="false">🗓️ תוכנית אישית</button>
-<button type="button" data-view="pricing" aria-selected="false">💙 להורים: מחירים</button>
+
 <button type="button" data-view="contact" aria-selected="false">✉️ צור קשר</button>
 </div></div></div>
 
@@ -674,7 +676,27 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 </div>
 </section>
 
-<section id="pricing" aria-labelledby="pricing-h"><h2 id="pricing-h">מידע להורים</h2>
+<section id="about" aria-labelledby="aboutTitle">
+<h2 id="aboutTitle">מי אנחנו</h2>
+<p>מפ״ל — מורה פרטי לתלמיד — הוא מיזם חינוכי עצמאי בעברית לתלמידי כיתות א׳ עד י״ב. המטרה שלנו היא לעזור לכל תלמיד לזהות מה כבר מובן לו ולבחור מה לתרגל עכשיו.</p>
+<p>כל שיעור משלב אבחון קצר, הסבר, התנסות ותרגול עם משוב. הורים יכולים לעיין בהתקדמות במכשיר הלמידה ומורים יכולים לשתף קישור לשיעור.</p>
+<p>התכנים נכתבו בהשראת תוכניות הלימודים. המיזם עצמאי ואינו מופעל על ידי משרד החינוך.</p>
+<a href="#start">לבחירת שיעור</a></section>
+<section id="reach" aria-labelledby="reachTitle">
+<h2 id="reachTitle">צור קשר</h2>
+<p>מצאתם טעות בשיעור או תקלה באתר? הורים ומורים מוזמנים לפתוח פנייה בלוח הפרויקט ב־GitHub. ציינו את הכיתה, המקצוע והנושא ותארו מה קרה.</p>
+<p><strong>הפנייה גלויה לציבור ומחייבת חשבון GitHub.</strong> אל תפרסמו שמות תלמידים, פרטי קשר, ציונים או צילומי מסך עם מידע אישי.</p>
+<a class="publicAction" href="https://github.com/eldadab-sudo/mapal/issues/new" target="_blank" rel="noopener noreferrer">פתיחת פנייה ציבורית ב־GitHub ↗</a>
+<p><a href="#contact">לעזרה ולמידע על פרטיות</a></p></section>
+<section id="register" aria-labelledby="regTitle">
+<h2 id="regTitle">הרשמה</h2>
+<p>בחרו כיתה ורמת התחלה לפרופיל הלמידה במכשיר הזה. אפשר לשנות אותן בכל עת.</p>
+<p>ההרשמה חינם ורשות. הפרופיל נשמר בדפדפן הזה בלבד, ללא שם או סיסמה. ההתקדמות משותפת לכל מי שמשתמש בדפדפן.</p>
+<form id="profile"><label for="regGrade">כיתה</label><select id="regGrade"></select>
+<label for="regLevel">רמת התחלה</label><select id="regLevel"></select>
+<button class="publicAction" id="regSubmit">הרשמה בחינם</button></form>
+<p id="regStatus" role="status"></p><a href="#start">מעבר ללמידה</a></section>
+<section id="pricing" aria-labelledby="pricing-h"><h2 id="pricing-h">עלויות</h2><p><strong>₪0 — למידה עצמאית</strong></p><p>השיעורים, התרגול, המבחנים ושיתוף הקישורים כלולים ללא חיוב. אין מנוי מתחדש.</p><a href="#register">הרשמה בחינם</a><h3>מידע להורים</h3>
  <p>הלמידה פתוחה כעת ללא תשלום וללא הרשמה. אין צורך בפרטי אשראי או בשם התלמיד.</p>
  <p>בחרו כיתה ונושא, נסו את האבחון וקראו יחד את ההסבר. במסך ההתקדמות אפשר לבדוק אילו נושאים כדאי לתרגל שוב.</p>
  <p>בחלק מהנושאים יש מעט שאלות והן עשויות לחזור במבחן. התוצאות נועדו לתרגול עצמי ואינן ציון רשמי.</p>
@@ -685,7 +707,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
  <button type="button" class="btn" id="erase">מחיקת נתוני מפ״ל במכשיר הזה</button><p role="status" id="eraseStatus"></p></section>
 </main>
 <footer>מפ״ל — מורה פרטי לתלמיד · מכיתה א׳ ועד י״ב
-<nav class="footerNav" aria-label="ניווט תחתון" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:14px auto 4px;max-width:820px"><a href="#start">ללמידה</a><a href="#classroom">מורים ותלמידים</a><a href="#plan">תוכנית אישית</a><a href="#pricing">מידע להורים</a><a href="#contact">עזרה ופרטיות</a></nav>
+<nav class="footerNav" aria-label="ניווט תחתון" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:14px auto 4px;max-width:820px"><a href="#start">ללמידה</a><a href="#classroom">מורים ותלמידים</a><a href="#plan">תוכנית אישית</a><a href="#reach">צור קשר</a><a href="#about">מי אנחנו</a><a href="#register">הרשמה</a><a href="#pricing">עלויות</a><a href="#contact">עזרה ופרטיות</a></nav>
 <p style="font-size:14px;line-height:1.7;max-width:820px;margin:12px auto 0">הצהרה משפטית: מפ״ל הוא אתר פרטי ועצמאי. התכנים באתר נבנו בהשראת תוכניות הלימודים של משרד החינוך ובתוספת תכני העשרה, והם נועדו לתרגול ולהעשרה בלבד. האתר אינו מפוקח על ידי משרד החינוך, אינו מופעל מטעמו, ואין כל קשר, במישרין או בעקיפין, בין האתר לבין משרד החינוך או מוסדותיו. אין באמור באתר כדי להחליף את תוכנית הלימודים הרשמית, את הנחיות בית הספר או את הוראות המורה. האחריות על השימוש בתכנים חלה על המשתמש בלבד.</p></footer>
 
 <script>
@@ -1966,7 +1988,7 @@ document.addEventListener("click",function(e){
 </script>
 <script id="appShellJs">
 (function(){
- var views={learn:["start"],progress:["progress"],classroom:["classroom"],plan:["plan"],pricing:["pricing"],contact:["contact"]};
+ var views={learn:["start"],progress:["progress"],classroom:["classroom"],plan:["plan"],about:["about"],reach:["reach"],register:["register"],pricing:["pricing"],contact:["contact"]};
  var hero=document.querySelector(".hero");
  function show(name,focusEl){
    if(!views[name]) name="learn";
@@ -2305,6 +2327,6 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 })();
 </script>
 
-<script src="studio.js?v=2"></script>
+<script src="studio.js?v=3"></script>
 </body>
 </html>
