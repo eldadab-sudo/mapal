@@ -1,0 +1,47 @@
+from django import forms
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.views import LoginView, LogoutView
+from django.db import IntegrityError, transaction
+from django.shortcuts import redirect, render
+from django.urls import path
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+class AdultSignup(UserCreationForm):
+    adult = forms.BooleanField(label="אני בגיל 18 ומעלה")
+    def clean_username(self):
+        name = super().clean_username()
+        if name and "@" in name:
+            raise forms.ValidationError("יש לבחור כינוי ללא כתובת דוא״ל.")
+        return name
+
+@never_cache
+@require_http_methods(["GET","POST"])
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("/")
+    form = AdultSignup(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                user = form.save()
+        except IntegrityError:
+            form.add_error("username","בחרו כינוי אחר.")
+        else:
+            login(request,user,backend="django.contrib.auth.backends.ModelBackend")
+            return redirect("/")
+    return render(request,"account.html",{"form":form,"signup":True})
+
+@never_cache
+@login_required
+def account(request):
+    return render(request,"account.html",{"alias":request.user.username})
+
+urlpatterns = [
+    path("",account),
+    path("signup/",signup),
+    path("login/",LoginView.as_view(template_name="account.html")),
+    path("logout/",LogoutView.as_view()),
+]

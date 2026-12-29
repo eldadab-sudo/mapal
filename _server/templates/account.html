@@ -1,0 +1,20 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפ״ל | חשבון מבוגר</title>
+<style>
+body{background:#edf8f5;font:17px/1.55 Arial;color:#103d3d;margin:16px}
+main{max-width:460px;margin:5vh auto;background:white;border-radius:24px;padding:5%;overflow-wrap:anywhere}
+h1{font-size:26px}input:not([type=checkbox]),button{display:block;width:100%;padding:12px;box-sizing:border-box;font:inherit;border:1px solid #68908a;border-radius:10px}
+button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16px 0}a{color:#00594e}.errorlist{color:#922018}.helptext{font-size:15px}
+</style>
+<main><b>מפ״ל · סביבת בדיקה</b>
+{% if alias %}
+<h1>שלום, {{ alias }}</h1><p>אין מנוי בתשלום. נתוני הלמידה בדפדפן אינם מקושרים לחשבון הזה.</p>
+<form action="/logout/" method="post">{% csrf_token %}<button>יציאה מהחשבון</button></form>
+{% else %}
+<h1>{% if signup %}יצירת חשבון למבוגרים{% else %}כניסה לחשבון{% endif %}</h1>
+<p>השתמשו בכינוי בלבד, בלי שם אמיתי או פרטים של ילדים. אין עדיין אפשרות לשחזר סיסמה.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button>{% if signup %}יצירת חשבון{% else %}כניסה{% endif %}</button></form>
+{% if signup %}<a href="/login/">כבר יש לי חשבון</a>{% else %}<a href="/signup/">יצירת חשבון למבוגרים</a>{% endif %}
+{% endif %}</main></html>

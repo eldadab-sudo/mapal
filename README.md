@@ -62,3 +62,20 @@
 * `python test_studio.py` — בחירת כיתה ומקצוע, תרגול וחזרה בנייד ובמחשב.
 
 לפני השקה מלאה נדרשים עדיין אימות זהויות והרשאות נפרדות לחשבונות, בדיקת פרטיות של מסלול השיתוף ומיפוי התכנים ליעדי משרד החינוך. אין להסתמך על מצב אורח להגנת חשבון קבוע במחשב ציבורי.
+
+## חשבונות מבוגרים — אבטיפוס שרת לתיאום עם קרמבו
+
+התיקייה `_server` מכילה יישום Django נפרד לבדיקות בלבד. GitHub Pages אינו מריץ אותו. אין קשר לנתוני תלמידים או לסליקה. ההצהרה על גיל אינה אימות זהות. לפני פרסום דרושים אירוח HTTPS ואחסון מתמשך, הגבלת הרשמות, מדיניות שמירת מידע, שחזור ומחיקה, בדיקת אבטחה וחיבור הרשאות ומנויים.
+
+לבדיקה מקומית מתוך _server בסביבה וירטואלית עם Playwright ו־Chromium, השתמשו רק בנתוני דמה. מסד הבדיקה צריך להישאר מחוץ לתיקייה המוגשת בשרת הקבצים.
+
+```bash
+python -m pip install -r requirements.txt
+export DJANGO_SETTINGS_MODULE=settings MAPAL_LOCAL=1
+export MAPAL_SECRET="$(openssl rand -hex 48)" MAPAL_DB="$(mktemp -d)/test.sqlite3"
+python -m django test test_portal
+python -m django migrate
+python -m django runserver 127.0.0.1:8293 --noreload
+```
+
+בחלון נוסף מריצים `python test_browser.py` מתוך _server. עברו בדיקות יצירת חשבון, כינוי כפול, הגנת CSRF, הפרדה בין דפדפנים ויציאה וכניסה חוזרת ברוחב 320 פיקסלים. גם audit.py ו־test_studio.py עברו מקומית.
