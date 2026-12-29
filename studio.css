@@ -1,0 +1,91 @@
+:root{--forest:#103d3d;--teal:#006d60;--line:#dde7e4}
+body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-family:Arial,sans-serif}
+#top,#top #start{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-width:1120px!important;padding:0 22px!important;margin:auto!important}
+#top #start{padding:0!important;margin:32px 0 64px!important}
+#top .hero,#start>.stepWrap,#start>.avatarWrap,#stepDots,#flowSummary,#waFloat,#top>section[aria-labelledby="faq-h"],#top [hidden]{display:none!important}
+#top .appBar{margin:0 -22px;padding:12px 22px;box-shadow:0 0 0 100vmax white;clip-path:inset(0 -100vmax);border-bottom:1px solid var(--line)}
+.appBarRow{max-width:none}
+.appLogo{color:var(--teal);font-size:29px;line-height:1.15}
+.appTabs{min-width:0}
+#top .appTabs button,#studio button,#controls button,#start .action{font: bold 16px Arial;color:var(--forest);padding:12px 16px;border:0;background:none;cursor:pointer;border-radius:12px;box-shadow:none;min-height:44px}
+#top .appTabs button[aria-selected=true],#top .appTabs button:hover,#studio button:hover,#controls button:hover,#studio button[aria-pressed=true]{background:#dcf4ea;color:#006151}
+#studio .line,#studio #skills button{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#studio h1,#studio h2{margin:0!important;font:bold 32px/1.25 Arial!important;color:var(--forest)!important;text-align:right!important;letter-spacing:-.6px;background:none!important;padding:0!important;border:0!important}
+#studio h2{font-size:23px!important}
+#studio select,#studio input{background:white;color:var(--forest);font:bold 16px Arial;border:1px solid #cddcd8;padding:11px;border-radius:12px;width:auto;margin:0;min-height:44px}
+#studio input{width:100%;font-weight:400;margin:20px 0 4px;background:#f8faf9}
+#studio .peak{background:#d9f4ef url(trail.svg) no-repeat left bottom;background-size:auto 100%;border-radius:24px;overflow:hidden;margin:22px 0 30px}
+#suggest{width:55%;padding:32px 36px;color:var(--teal);font-size:16px}
+#studio #suggest h2{font-size:34px!important;margin:8px 0 21px!important}
+#start button.action,#controls button[aria-pressed=true]{background:var(--teal);color:white;padding:14px 25px;font-size:17px}
+#start button.action:hover{background:#094c45}
+.library{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+.library>*,#top #schoolPanel,#top #exam,#top>section:not(#start){background:white!important;border:1px solid var(--line)!important;border-radius:20px!important;padding:24px!important;min-width:0;box-shadow:0 4px 14px #103d3d05!important}
+#courses{margin-top:16px}
+#studio #courses button{display:flex;width:100%;gap:12px;align-items:center;text-align:right;margin:3px 0;padding:12px}
+#courses span{font-size:21px}
+#studio #skills button{width:100%;text-align:right;font-size:18px;padding:18px 8px;border-bottom:1px solid var(--line);border-radius:0}
+#skills button span:nth-child(2){flex:1}
+#skills small{display:block;color:#5a706d;font:14px Arial;margin-top:6px}
+.num{display:grid;place-items:center;width:40px;height:40px;background:#edf3ff;color:#435f98;border-radius:50%}
+.meter{width:22%;height:8px;border-radius:12px;background:#edf1f1;overflow:hidden}
+.meter i{display:block;height:100%;background:#14a68a}
+#skills button span:last-child{font-size:28px;color:var(--teal)}
+#controls,#top #schoolPanel,#top #exam{max-width:850px;margin:16px auto!important}
+#steps{display:flex;gap:4px;background:#e7efec;border-radius:14px;padding:5px}
+#controls #steps button{flex:1;padding:10px 2px}
+#schoolPanel .pathGrid,#schoolPanel .modelLayer:first-of-type .pathGrid,#schoolPanel .stageExplain>.modelLayer>.modelCard:has(.pathGrid) h4,#schoolPanel .topicTitle{display:none!important}
+#schoolPanel .modelCard,#schoolPanel .q,#schoolPanel .adapt,#schoolPanel .readBox{border:1px solid var(--line)!important;background:#f7fbfa!important;border-radius:16px!important;box-shadow:none!important;padding:18px!important}
+#schoolPanel h3,#schoolPanel h4,#top section h2{color:var(--forest)!important}
+#schoolPanel .opt:not(.correct):not(.wrong){border:1px solid #a5c7c2!important;background:white!important;color:var(--forest)!important;border-radius:12px!important}
+#schoolPanel .opt:not(.correct):not(.wrong):hover{background:#def7ef!important}
+#schoolPanel .action{display:block;margin:16px auto}
+@media(max-width:950px){
+#studio .peak{background-size:50% auto}
+.library{grid-template-columns:220px 1fr}
+}
+@media(max-width:720px){
+#top{padding:0 14px!important}
+#top .appBar{padding:9px 14px;margin:0 -14px}
+.appLogo{font-size:22px}.appLogo small{display:none}
+#top .appTabs button{padding:8px;font-size:14px;min-height:40px}
+#top #start{margin-top:20px!important}
+#studio h1{font-size:26px!important}
+#studio .peak{margin:14px 0 20px;background-size:54% auto}
+#suggest{padding:20px 16px;width:100%;font-size:14px}
+#studio #suggest h2{font-size:23px!important;max-width:75%}
+#start button.action{font-size:15px;padding:12px 15px}
+.library{display:block}
+.library>*,#top #schoolPanel,#top #exam{padding:14px!important}
+.library aside{margin-bottom:14px}
+#courses{display:flex;gap:4px;overflow:auto;margin-top:8px}
+#studio #courses button{width:auto;flex:none;padding:7px;gap:6px;font-size:15px}
+#studio h2{font-size:19px!important}
+#studio select{font-size:15px;padding:7px}
+#studio #skills button{gap:8px;font-size:16px;padding:15px 2px}
+#controls #steps button{font-size:14px}
+#steps{gap:1px}
+#schoolPanel .modelCard,#schoolPanel .q{padding:10px!important}
+}
+#more{display:none}
+#schoolPanel #topicBox,#schoolPanel .lessonBar{background:none;border:none;padding:0;margin:8px 0}
+#schoolPanel #topicBox .modelLayer{margin:0 auto}
+#schoolPanel #topicBox .modelCard:has(.pathGrid){display:none}
+#schoolPanel>h3{font:bold 26px/1.25 Arial!important;margin:10px auto!important}
+#schoolPanel #topicBox .modelCard h4{font-size:21px!important;margin:6px 0}
+#schoolPanel #topicBox .modelCard p{font-size:18px!important;line-height:1.55!important;margin:10px 0}
+#schoolPanel .pager{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#schoolPanel .pager button,#more,#schoolPanel .modelBtns button{cursor:pointer;background:#e0f4ed;color:#065447;border:0;padding:12px;border-radius:10px;font:bold 16px Arial}
+#schoolPanel .pager button:disabled{opacity:.45;cursor:default}
+@media(max-width:720px){
+#more{display:block;font-size:14px;padding:10px;white-space:nowrap}
+.appBarRow{gap:4px}
+.appTabs{margin:auto}
+.appTabs:not(.expanded) button:nth-child(n+3){display:none}
+.appTabs.expanded{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.appTabs.expanded button{white-space:normal}
+#controls #steps button{font-size:0}
+#controls #steps button::after{content:attr(data-name);font-size:14px}
+#studio #courses button{font-size:14px}
+}
+@media(max-width:365px){.appLogo{font-size:18px}#top .appTabs button{font-size:13px;padding:4px}}

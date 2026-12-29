@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 240">
+<defs>
+<g id="pine"><path d="M-2 0h4v-32h-4" fill="#193e43"/><path d="M0-91 -23-22H23Z" fill="#185954"/><path d="M0-91V-22H23Z" fill="#0c4744"/></g>
+<g id="cloud" fill="#fff"><path d="M0 0q2-13 19-12C24-41 65-41 72-16Q96-18 97 0Z"/></g>
+</defs>
+<circle cx="173" cy="96" r="60" fill="#ffbf5b"/>
+<use href="#cloud" x="30" y="70"/><use href="#cloud" x="340" y="94"/>
+<path fill="#9cd5bf" d="M0 70 90 166 212 110 363 178 455 125 560 240H0"/>
+<path fill="#4fae98" d="M0 137 92 98 161 159 276 62 476 240H0"/>
+<path fill="#258678" d="M276 62 303 128 271 132 348 240H476Z"/>
+<path fill="#fffdea" d="m276 62-50 42 29-7 9 9 13-14 24 15 1-22Z"/>
+<path stroke="#163e43" stroke-width="4" d="M276 63V12"/>
+<path fill="#f26443" d="M278 13q18-6 34 1t34 0l-9 14 9 12q-18 7-34 0t-34-1"/>
+<path fill="#86c981" d="M0 190Q105 124 244 152T560 240H0"/>
+<path fill="#379c77" d="M0 147Q120 219 312 169T560 240H0"/>
+<path fill="#ffedbc" d="M248 153Q122 161 252 176T287 240H155Q355 197 223 183T248 153"/>
+<path fill="#155c54" d="M0 180Q113 176 183 240H0M560 240H322Q404 172 560 240"/>
+<use href="#pine" transform="translate(67 212) scale(1.4)"/><use href="#pine" transform="translate(109 221) scale(.85)"/><use href="#pine" transform="translate(391 218) scale(.86)"/><use href="#pine" transform="translate(425 221) scale(.55)"/>
+<path fill="none" stroke="#255957" stroke-width="3" stroke-linecap="round" d="M346 48q8-3 14 5 2-9 11-10m12 20q6-3 10 4 2-7 8-8"/>
+</svg>
