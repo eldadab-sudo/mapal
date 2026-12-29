@@ -8,7 +8,7 @@ with sync_playwright() as p:
     sender.set_default_timeout(5000)
     sender.goto(url)
     sender.select_option('#year','5')
-    sender.click('#courses button:first-child')
+    sender.select_option('#courses','0')
     sender.select_option('#difficulty','3')
     sender.click('#skills button:nth-child(2)')
     sender.click('#copyLesson')

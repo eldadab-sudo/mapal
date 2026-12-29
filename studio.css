@@ -21,9 +21,9 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #start button.action:hover{background:#094c45}
 .library{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
 .library>*,#top #schoolPanel,#top #exam,#top>section:not(#start){background:white!important;border:1px solid var(--line)!important;border-radius:20px!important;padding:24px!important;min-width:0;box-shadow:0 4px 14px #103d3d05!important}
-#courses{margin-top:16px}
-#studio #courses button{display:flex;width:100%;gap:12px;align-items:center;text-align:right;margin:3px 0;padding:12px}
-#courses span{font-size:21px}
+
+
+
 #studio #skills button{width:100%;text-align:right;font-size:18px;padding:18px 8px;border-bottom:1px solid var(--line);border-radius:0}
 #skills button span:nth-child(2){flex:1}
 #skills small{display:block;color:#5a706d;font:14px Arial;margin-top:6px}
@@ -58,8 +58,8 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 .library{display:block}
 .library>*,#top #schoolPanel,#top #exam{padding:14px!important}
 .library aside{margin-bottom:14px}
-#courses{display:flex;gap:4px;overflow:auto;margin-top:8px}
-#studio #courses button{width:auto;flex:none;padding:7px;gap:6px;font-size:15px}
+
+
 #studio h2{font-size:19px!important}
 #studio select{font-size:15px;padding:7px}
 #studio #skills button{gap:8px;font-size:16px;padding:15px 2px}
@@ -86,7 +86,7 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 .appTabs.expanded button{white-space:normal}
 #controls #steps button{font-size:0}
 #controls #steps button::after{content:attr(data-name);font-size:14px}
-#studio #courses button{font-size:14px}
+
 }
 @media(max-width:365px){.appLogo{font-size:18px}#top .appTabs button{font-size:13px;padding:4px}}
 #studio .access{font:15px/1.5 Arial;color:#41605b;margin:0 0 14px}
@@ -147,18 +147,20 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #schoolPanel .application textarea{display:block;margin-top:12px;border:1px solid #709b92;border-radius:12px;font:18px/1.6 Arial;padding:10px}
 #schoolPanel .application bdi{unicode-bidi:plaintext}
 #schoolPanel .practiceHint summary{cursor:pointer;color:var(--teal);font-weight:bold;padding:12px}
-#studio #gradeChoices,#studio .choosing #courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
-#studio #gradeChoices button,#studio .choosing #courses button{background:white;border:1px solid #cadfd9;margin:0;min-height:60px;font-size:18px}
-#studio #gradeChoices button:hover,#studio .choosing #courses button:hover{background:#dcf4ea;border-color:var(--teal)}
+
+
+
 #studio .library.choosing{display:flex;flex-direction:column;align-items:stretch}
 #studio #continueLesson{color:var(--teal);text-decoration:underline;margin-bottom:12px}
 #studio #welcome{background-size:contain}
 #studio #welcome p{margin:0}
 @media(max-width:720px){
-#studio #gradeChoices,#studio .choosing #courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#studio .choosing #courses button{font-size:15px;white-space:normal}
+
+
 #studio #welcome{background-size:42% auto}
 #studio #welcome #suggest{width:67%}
 #studio #welcome #suggest h2{max-width:100%;font-size:21px!important;margin:0 0 8px!important}
 }
 .reflection{padding:12px;background:#edf8f5;border-radius:12px;margin-top:12px}.reflection summary{font-weight:700;cursor:pointer}.reflection textarea{display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:8px}
+#studio #courses{width:100%;max-width:100%;min-width:0;min-height:48px;margin:0;font-weight:700;color:var(--teal);text-overflow:ellipsis}
+#studio .library>*{min-width:0}

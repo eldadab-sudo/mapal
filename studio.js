@@ -23,10 +23,9 @@
  <div id="studio">
   <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><div class="line"><h1>הלמידה שלי</h1><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select></div>
   <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>בוחרים כיתה, מקצוע ונושא.</p></div></div>
-  <div id="gradeChoices" aria-label="בחירת כיתה"></div>
   <button id="continueLesson" hidden>חזרה לשיעור האחרון ←</button>
   <div id="inbox" hidden></div><div class="library">
-   <aside><h2>בחירת מקצוע</h2><div id="courses"></div></aside>
+   <aside><select id="courses" aria-label="בחירת מקצוע"></select></aside>
    <div class="units"><div class="line"><h2 id="course"></h2><select id="difficulty" aria-label="רמת הלימוד"><option value="1">רמה בסיסית</option><option value="2">רמה בינונית</option><option value="3">רמה מתקדמת</option></select></div>
    <input type="search" id="lookup" placeholder="חיפוש נושא בכל המקצועות…" aria-label="חיפוש נושא בכיתה">
    <div id="skills"></div></div>
@@ -80,7 +79,6 @@
   if(!subjects[subject])subject=null;
   const s=subjects[subject],records=read('mapal-topic-mastery-v1');
   $('year').value=grade; $('difficulty').value=level;
-  $('gradeChoices').hidden=!!grade;
   $('welcome').hidden=!!grade;
   $('studio').querySelector('.library').hidden=!grade;
   $('studio').querySelector('.library').classList.toggle('choosing',!s);
@@ -92,8 +90,14 @@
    else{grade=last.grade;level=last.level;openTopic(last.subject,last.topic)}
   };
   const stat=(c,t)=>records[[grade,c.name,t,level].join('|')];
-  $('courses').innerHTML=subjects.map((c,j)=>`<button aria-pressed="${j===subject}"><span>${esc(c.icon||'📘')}</span>${esc(c.name)}</button>`).join('');
-  $('courses').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{subject=j;$('lookup').value='';draw();$('course').focus({preventScroll:true});$('course').scrollIntoView({block:'nearest'})});
+  const courses=$('courses');
+  courses.replaceChildren(new Option('בחירת מקצוע',''),...subjects.map((c,j)=>new Option(c.name,j)));
+  courses.value=subject??'';
+  courses.onchange=()=>{
+   subject=courses.value===''?null:Number(courses.value);
+   $('lookup').value='';
+   draw();
+  };
   $('course').tabIndex=-1;
   $('course').textContent=s?s.name:'חיפוש ישיר בכיתה';
   $('difficulty').hidden=!s;
@@ -111,7 +115,7 @@
    if(!list.children.length)list.textContent='לא נמצאו נושאים בכיתה זו. נסו מילה אחרת.';
   }; $('lookup').oninput();
  }
- $('year').onchange=e=>{grade=+e.target.value;subject=null;$('lookup').value='';draw()};
+ $('year').onchange=e=>{grade=+e.target.value;subject=null;$('lookup').value='';draw();if(grade)$('courses').focus({preventScroll:true})};
  $('difficulty').onchange=e=>{level=+e.target.value;draw()};
  let target=null,assignedLevel=null;
  function openTopic(j,k,goal=null,assigned=level){
@@ -285,12 +289,6 @@
  };
  setupTeacher();
  $('year').prepend(new Option('בחירת כיתה','0'));
- GRADE_NAMES.forEach((name,i)=>{
-  const b=document.createElement('button');
-  b.textContent='כיתה '+name;
-  b.onclick=()=>{$('year').value=i+1;$('year').onchange({target:$('year')});$('courses').firstElementChild?.focus()};
-  $('gradeChoices').append(b);
- });
  function home(){
   if(!$('controls').hidden){clearInterval(examTimer);panel.hidden=$('exam').hidden=$('controls').hidden=true;$('studio').hidden=false}
   subject=null;grade=registered?profile.grade:0;$('lookup').value='';draw();

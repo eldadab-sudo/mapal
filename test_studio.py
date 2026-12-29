@@ -9,9 +9,21 @@ with sync_playwright() as p:
   t.set_default_timeout(8000)
   t.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/',wait_until='domcontentloaded')
   assert t.locator('#skills button').count()==0
-  t.click('#gradeChoices button:first-child')
+  assert not t.locator('#gradeChoices').count()
+  for grade in range(1,13):
+   t.select_option('#year',str(grade))
+   assert t.is_visible('#courses') and t.input_value('#courses')==''
+   assert t.eval_on_selector('#courses','e=>Array.from(e.options).slice(1).map(o=>o.text)')==t.evaluate('(g)=>subjectsFor(g).map(s=>s.name)',grade)
+   t.select_option('#courses','0')
+   assert t.is_visible('#skills button:first-child')
+  t.select_option('#year','1')
+  t.click('#courses')
+  t.keyboard.press('ArrowDown')
+  t.keyboard.press('Enter')
+  assert t.input_value('#courses')=='0'
+  t.select_option('#courses','')
   assert not t.locator('#skills button').count()
-  t.click('#courses button:first-child')
+  t.select_option('#courses','0')
   t.click('#skills button:first-child')
   t.click('.diagSkip')
   t.click('#schoolPanel .action')
@@ -25,12 +37,12 @@ with sync_playwright() as p:
   t.click('#goExam')
   t.click('#back')
   t.reload()
-  assert t.is_visible("#gradeChoices") and t.is_visible("#continueLesson")
+  assert t.is_visible("#year") and t.is_visible("#continueLesson")
   assert "קריאה והבנת הנקרא" not in t.inner_text("#studio")
-  assert t.locator("#courses button").count()==0
+  assert not t.is_visible("#courses")
   t.select_option('#year','12')
   assert not t.locator('#skills button').count()
-  t.click('#courses button:first-child')
+  t.select_option('#courses','0')
   assert not errors,errors
   assert t.evaluate('document.body.scrollWidth')==w
   print(w,t.locator('#skills button').count(), t.evaluate('document.body.scrollWidth'))
