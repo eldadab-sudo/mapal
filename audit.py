@@ -32,7 +32,8 @@ with sync_playwright() as p:
  }""")
  def record():
   return t.evaluate("""() => Object.values(JSON.parse(localStorage['mapal-topic-mastery-v1']))[0]""")
- assert record()['answered']==0
+ assert t.evaluate("localStorage.getItem('mapal-topic-mastery-v1')") is None
+ assert t.locator('.application').count()==1
  for i in range(2):
   t.evaluate("""() => {
    document.querySelector('[data-stage-target="practice"]').click();

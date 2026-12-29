@@ -317,8 +317,16 @@ function setupTeacher(){
   el('previewTask').textContent=describe(selection());
   const [grade,subject,topic]=selection(),course=subjectsFor(grade)[subject];
   const example=document.createElement('p');
-  example.textContent=ENRICH[[bandOf(grade),course.name,course.topics[topic]].join('|')]?.exp?.split('. ')[0]||'אבחון, הסבר, התנסות ותרגול';
-  if(grade===1&&course.name==='חשבון'&&course.topics[topic]==='חיבור וחיסור')example.textContent=additionLesson().exp;
+  const name=course.topics[topic],key=[bandOf(grade),course.name,name].join('|');
+  const firstAdd=grade===1&&course.name==='חשבון'&&name==='חיבור וחיסור';
+  const math=course.name==='חשבון'&&earlyMath(grade,name,+l.value);
+  const en=firstAdd?additionLesson():math||workedExample(key,ENRICH[key]);
+  example.textContent=en?.exp?.split('. ')[0]||'אבחון, הסבר, התנסות ותרגול';
+  const prompt=applications.get(key+(firstAdd?'|1':''));
+  if(prompt){
+   const task=document.createElement('p');task.textContent='משימת יישום · '+prompt[0];
+   el('previewTask').append(task);
+  }
   el('previewTask').append(example);
  }
  g.onchange=subjects;s.onchange=topics;t.onchange=l.onchange=goal.onchange=preview;subjects();

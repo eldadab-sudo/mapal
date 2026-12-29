@@ -143,3 +143,7 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 .probe .diagResult button{display:block}
 .probe details{margin-block:14px}
 .probe summary{cursor:pointer;font-weight:bold}
+#schoolPanel .application summary{cursor:pointer;font-weight:bold;color:var(--teal);padding:10px 0}
+#schoolPanel .application textarea{display:block;margin-top:12px;border:1px solid #709b92;border-radius:12px;font:18px/1.6 Arial;padding:10px}
+#schoolPanel .application bdi{unicode-bidi:plaintext}
+#schoolPanel .practiceHint summary{cursor:pointer;color:var(--teal);font-weight:bold;padding:12px}
