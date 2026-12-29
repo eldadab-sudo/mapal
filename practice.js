@@ -152,7 +152,7 @@ let practiceAssignment=false;
     hyp/2,'סינוס 30° שווה חצי, ולכן הניצב שמול הוא חצי מהיתר: '+(hyp/2)+'.',[hyp,hyp*0.75,hyp/4],2));}
   }
   // general arithmetic by grade, always available for math subjects
-  if(grade<=6||has('חשבון','מספרים','חיבור','כפל')){
+  if((grade<=6&&!has('שבר'))||has('חשבון','מספרים','חיבור','כפל')){
    for(let i=0;i<5;i++){
     const scale=grade<=2?10:grade<=4?60:200,a=ri(3,scale),b=ri(2,grade<=2?9:40);
     if(i%3===0)out.push(numQ('כמה זה '+a+' + '+b+'?',a+b,'מחברים: '+a+' + '+b+' = '+(a+b)+'. בודקים בחיסור: '+(a+b)+' − '+b+' = '+a+'.',[a+b+1,a+b-1,a+b+10],1));
@@ -182,14 +182,14 @@ let practiceAssignment=false;
    ['I ___ a student.',['am','is','are','be'],0,'עם I משתמשים ב־am.'],
    ['She ___ to school every day.',['goes','go','going','gone'],0,'בהווה פשוט עם she מוסיפים s לפועל: goes.'],
    ['They ___ football yesterday.',['played','play','plays','playing'],0,'yesterday מסמן עבר פשוט: played.'],
-   ['We have lived here ___ 2020.',['since','for','from','until'],0,'עם נקודת זמן בעבר משתמשים ב־since.'],
-   ['If it rains, we ___ at home.',['will stay','stays','stayed','stay yesterday'],0,'תנאי ראשון: If + הווה, ואז will + פועל.'],
+   ['We have lived here ___ 2020.',['since','for','from','until'],0,'2020 היא שנת ההתחלה, לכן אומרים since 2020.'],
+   ['If it rains, we ___ at home.',['will stay','stays','stayed','stay yesterday'],0,'אם ירד גשם נישאר בבית. אחרי If it rains מתארים מה יקרה בעזרת will stay.'],
    ['The book ___ by many students.',['was read','read','reads','reading'],0,'סביל בעבר: was + צורת עבר שלישית, was read.'],
-   ['He is taller ___ his brother.',['than','then','from','to'],0,'בהשוואה משתמשים ב־than.'],
-   ['I enjoy ___ books in the evening.',['reading','read','to reads','reads'],0,'אחרי enjoy בא פועל ב־ing.'],
+   ['He is taller ___ his brother.',['than','then','from','to'],0,'משווים את הגובה שלו לגובה אחיו, לכן אומרים taller than.'],
+   ['I enjoy ___ books in the evening.',['reading','read','to reads','reads'],0,'אחרי enjoy מוסיפים לפועל ing, ולכן read הופך ל־reading.'],
    ['She asked me where I ___.',['lived','live yesterday','lives','living'],0,'בדיבור עקיף הזמן נסוג לעבר: lived.'],
-   ['The students, ___ worked hard, passed the exam.',['who','which','whom book','what'],0,'לאנשים משתמשים ב־who במשפט יחס.'],
-   ['By the time we arrived, the film ___.',['had started','starts','start','starting'],0,'פעולה שהושלמה לפני פעולה אחרת בעבר: had + צורה שלישית.'],
+   ['The students, ___ worked hard, passed the exam.',['who','which','whom book','what'],0,'המילה who מתייחסת לתלמידים שעבדו קשה.'],
+   ['By the time we arrived, the film ___.',['had started','starts','start','starting'],0,'הסרט כבר התחיל כשהגענו, לכן אומרים had started.'],
    ['Neither the teacher nor the students ___ late.',['were','was','is','be'],0,'עם neither...nor הפועל מתאים לנושא הקרוב, students, ולכן were.']];
   shuffle(sentences,rand).forEach(([q,opts,a,why],i)=>{
    out.push(Q('Choose the correct word: '+q,opts,a,why,i<4?1:i<8?2:3));
@@ -353,7 +353,7 @@ let practiceAssignment=false;
   // endless mixed review: from round 2 on, pull questions from other topics
   // of the same subject so the pool never runs dry and old material returns
   // in new combinations.
-  if(round>=2&&s.topics.length>1){
+  if(round>=2&&s.topics.length>1&&topic!=='שברים'){
    const savedTopic=sel.topic;
    const others=shuffle(s.topics.map((t,i)=>i).filter(i=>i!==savedTopic),rand).slice(0,3);
    others.forEach(i=>{

@@ -570,9 +570,15 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change,
  for(const q of questions){
   const hint=document.createElement('details');
   hint.className='practiceHint';
-  const clue=topic==='בעיות מילוליות'?'מה מחפשים בסיפור? מצאו את הכמויות וחשבו מה הקשר ביניהן.':approachOf(subjectsFor(sel.grade)[sel.subject],topic).reminder;
-  hint.innerHTML='<summary>רמז</summary><p>'+esc(clue)+'</p>';
-  q.querySelector('p').after(hint);
+  const opts=[...q.querySelectorAll('.opt')];
+  const correct=opts.find(o=>o.dataset.a===o.dataset.oi);
+  const clue=itemHelp(q.querySelector('p b').textContent,correct.textContent).hint;
+  // If there is no worked hint, eliminate one actual distractor.
+  const wrong=opts.find(o=>o!==correct);
+  if(clue||opts.length>2){
+   hint.innerHTML='<summary>רמז</summary><p>'+esc(clue||'אפשר לפסול את האפשרות ״'+wrong.textContent+'״.')+'</p>';
+   q.querySelector('p').after(hint);
+  }
   reflect(q);
   q.addEventListener('click',e=>{
    if(!e.target.closest('.opt'))return;

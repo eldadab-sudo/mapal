@@ -13,7 +13,14 @@ with sync_playwright() as p:
  Object.assign(sel,{grade,subject,topic,level});
  let qs=lessonQuestions(s,bandOf(grade)); counts[qs.length]=(counts[qs.length]||0)+1;
  if(firstGradeAddition(s) && (qs.length!==5 || qs.some(q=>q.opts.some(o=>Number(o)>20)))) throw Error("Grade 1 range");
- for(let q of qs)if(!q.why?.trim()||!q.opts[q.a]||new Set(q.opts.map(String)).size!==q.opts.length)bad.push([grade,name,q]);
+ for(let q of qs){
+  const answer=String(q.opts[q.a]),guide=answerGuide(q);
+  const reason=guide.querySelector(':scope > div').textContent;
+  if(!q.why?.trim()||!q.opts[q.a]||new Set(q.opts.map(String)).size!==q.opts.length||
+     !guide.textContent.includes(answer)||!reason.trim()||
+     reason!==(itemHelp(q.q,answer).why||q.why.trim()))
+    bad.push([grade,name,q]);
+ }
  }}));
  Object.keys(chosen).forEach(k=>chosen[k]=true); renderLesson(false);
  return [counts,bad.length,bad.slice(0,4),document.querySelectorAll('.diagQ').length,document.querySelectorAll('.stagePractice .q').length]
