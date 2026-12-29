@@ -36,3 +36,21 @@ with sync_playwright() as p:
  assert t.evaluate('state.answered')==0
  assert t.evaluate('document.body.scrollWidth')==375
  print('Reading probe and score isolation OK')
+ for grade,name,lang in [(7,'ערבית או צרפתית','צרפתית'),(10,'רוסית וספרדית','ספרדית'),(11,'ערבית וצרפתית','צרפתית')]:
+  t.evaluate("""([grade,name])=>{
+   Object.assign(sel,{grade,subject:subjectsFor(grade).findIndex(c=>c.name===name),topic:0,level:2});
+   renderLesson(false);
+  }""",[grade,name])
+  t.select_option('.probe select',label=lang)
+  assert t.locator('.diagQ').count()==6
+  assert t.evaluate("""()=>![...document.querySelectorAll('.diagQ')].some(q=>/[А-яء-ي]/.test(q.textContent))""")
+  for _ in range(6):
+   t.locator('.diagQ:visible button').first.click()
+  assert 'מתוך 6' in t.inner_text('.diagResult')
+ t.evaluate("""()=>{
+  Object.assign(sel,{grade:10,subject:subjectsFor(10).findIndex(c=>c.name==='פיזיקה'),topic:0,level:2});
+  renderLesson(false);
+  document.querySelectorAll('.diagQ').forEach(q=>q.querySelector('button').click());
+ }""")
+ assert 'אין די' in t.inner_text('.diagResult')
+ print('Language isolation and evidence threshold OK')

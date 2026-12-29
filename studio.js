@@ -349,7 +349,6 @@ function setupTeacher(){
 }
 
 function installCoach({panel,practice,questions,stage,level,target,topic,change}){
- const diag=[...panel.querySelectorAll('.diagQ')];
  const header=document.createElement('p');
  header.className='taskGoal';
  header.textContent=(target?'משימת מורה · יעד בתרגול '+target+'% · ':'')+'רמה '+LEVELS[level];
@@ -361,10 +360,16 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
   const done=items.filter(q=>q.dataset.done);
   const correct=done.filter(q=>!q.querySelector('.wrong')).length;
   const rate=correct/done.length;
-  const evidence=initial?done.length>=6&&new Set(done.map(q=>q.dataset.skill)).size>=2:done.length>=3;
+  const skillCounts=new Map();
+  for(const q of done)skillCounts.set(q.dataset.skill,(skillCounts.get(q.dataset.skill)||0)+1);
+  const evidence=initial?done.length>=6&&[...skillCounts.values()].filter(n=>n>=2).length>=2:done.length>=3;
   const delta=!evidence?0:rate<0.5?-1:rate>=0.8?1:0;
   const recommended=Math.max(1,Math.min(3,level+delta));
   box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. ';
+  if(initial&&!evidence){
+   box.append('המבדק כלל שאלות מתחומים שונים. אין די שאלות חוזרות בכל מיומנות לשינוי רמה. כדאי להתחיל בתרגול הנושא שבחרתם.');
+   return;
+  }
   if(recommended!==level){
    box.append('כדאי לנסות רמה '+LEVELS[recommended]+'. שינוי הרמה יפתח את ההסבר ויתחיל תרגול חדש.');
    button(box,'מעבר לרמה '+LEVELS[recommended],()=>change(recommended));
@@ -382,8 +387,9 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
    button(box,'העתקת סיכום למורה',()=>copySummary(box.lastElementChild,summary));
   }
  }
- for(const q of diag)q.addEventListener('click',e=>{
-  if(e.target.closest('.opt')&&diag.every(x=>x.dataset.done))advise(panel.querySelector('.diagResult'),diag,true);
+ panel.querySelector('.stageExplain').addEventListener('probecomplete',e=>{
+  const diag=[...e.target.querySelectorAll('.diagQ')];
+  advise(e.target.querySelector('.diagResult'),diag,true);
  });
  const out=document.createElement('div');out.className='coach';out.setAttribute('role','status');
  practice.querySelector('.practiceCounter').after(out);
