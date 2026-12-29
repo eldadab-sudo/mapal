@@ -24,8 +24,8 @@ with sync_playwright() as p:
     assert '80%' in student.inner_text('.taskGoal')
     student.evaluate("""() => document.querySelectorAll('.diagQ').forEach(q=>{
       const options=q.querySelectorAll('.opt');
-      const correct=document.querySelectorAll('.stagePractice .q')[Array.from(document.querySelectorAll('.diagQ')).indexOf(q)].querySelector('.opt').dataset.a;
-      options[(+correct+1)%options.length].click()
+      const expected=['6','8','10','5','7','9'][Array.from(document.querySelectorAll('.diagQ')).indexOf(q)];
+      Array.from(options).find(b=>b.textContent!==expected).click()
     })""")
     student.click('.diagResult button')
     assert 'בסיסית' in student.inner_text('.taskGoal')
@@ -34,4 +34,9 @@ with sync_playwright() as p:
     student.click('.coach button:last-child')
     student.wait_for_selector('.coach button:text("הועתק")')
     assert '5/5' in student.evaluate('navigator.clipboard.readText()')
+    student.click('#back')
+    assert student.locator('#inbox>div').count()==1
+    student.goto(url)
+    assert 'בסיסית' in student.inner_text('.taskGoal')
+    assert student.locator('.stagePractice .q[data-done]').count()==5
     print('Teacher assignment, level adjustment and student summary OK')

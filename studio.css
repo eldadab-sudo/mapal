@@ -133,3 +133,13 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 .taskGoal{text-align:center}
 @media(max-width:720px){.teacherGrid{display:block}.appTabs.expanded{grid-template-columns:1fr 1fr}#top .appTabs button{font-size:14px;padding:6px}}
 @media(max-width:365px){#top .appTabs button{font-size:13px;padding:3px}}
+#inbox{margin-bottom:24px}
+#inbox>div{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+#inbox span{display:block;font-size:16px;color:#456563;margin:6px 0}
+#studio #inbox button:first-of-type{background:var(--teal);color:white}
+.probeCount{font-weight:bold;color:#075e53}
+.passage{background:white;border-inline-start:4px solid #318e7d;border-radius:8px;padding:12px;font-size:20px;line-height:1.8;margin-block:10px}
+.probe .diagQ:focus,.probe .diagResult:focus{outline:none}
+.probe .diagResult button{display:block}
+.probe details{margin-block:14px}
+.probe summary{cursor:pointer;font-weight:bold}

@@ -567,7 +567,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 @media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
 @media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
 </style>
-<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
@@ -743,8 +743,8 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
  <p>בחלק מהנושאים יש מעט שאלות והן עשויות לחזור במבחן. התוצאות נועדו לתרגול עצמי ואינן ציון רשמי.</p>
  <a href="#start">התחלת למידה</a> · <a href="#contact">פרטיות במכשיר משותף</a></section>
 <section id="contact" aria-labelledby="contact-h"><h2 id="contact-h">עזרה ופרטיות</h2>
- <h3>איך חוזרים לשיעור?</h3><p>בלוח הלמידה בוחרים ״חוזרים ללמוד״. השיעור האחרון נפתח מחדש מתחילתו.</p>
- <h3>מה נשמר?</h3><p>מפ״ל שומרת את השיעור האחרון ואת תוצאות התרגול בדפדפן זה. כל מי שמשתמש באותו פרופיל דפדפן עשוי לראות את ההתקדמות. מחיקת נתוני הדפדפן עלולה לאפס אותה. האתר מתארח ב־<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>, שמתעד כתובות IP לצורכי אבטחה.</p>
+ <h3>איך חוזרים לשיעור?</h3><p>בלוח הלמידה בוחרים ״חוזרים ללמוד״. שיעור עצמאי נפתח מהתחלה. במשימות שקיבלתם מהמורה נשמרים שלב הלמידה ותשובות התרגול. האבחון והמבחן אינם נשמרים להמשך.</p>
+ <h3>מה נשמר?</h3><p>מפ״ל שומרת את המשימות שיצרתם וקיבלתם, את תשובות התרגול במשימות, את השיעור האחרון ואת תוצאות התרגול בדפדפן זה. כל מי שמשתמש באותו פרופיל דפדפן עשוי לראות את ההתקדמות. מחיקת נתוני הדפדפן עלולה לאפס אותה. האתר מתארח ב־<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>, שמתעד כתובות IP לצורכי אבטחה.</p>
  <button type="button" class="btn" id="erase">מחיקת נתוני מפ״ל במכשיר הזה</button><p role="status" id="eraseStatus"></p></section>
 </main>
 <footer>מפ״ל — מורה פרטי לתלמיד · מכיתה א׳ ועד י״ב
@@ -2256,42 +2256,14 @@ function enhanceLesson(){
  /* Khan: מסלול שיעור ברור ושליטה נראית */
  var path=document.createElement("div"); path.className="modelCard";
  path.innerHTML="<h4>מסלול השיעור</h4><div class='pathGrid'>"
-  +"<div class='pathNode now'>1 · אבחון קצר<small>2 שאלות קצרות</small></div>"
+  +"<div class='pathNode now'>1 · אבחון קצר<small>6 שאלות</small></div>"
   +"<div class='pathNode'>2 · הסבר<small>קוראים ומבינים</small></div>"
   +"<div class='pathNode'>3 · בדיקה<small>שאלה אחת באמצע</small></div>"
   +"<div class='pathNode'>4 · תרגול<small>עד שליטה</small></div></div>"
   +"<p class='lessonMasteryText'></p><div class='masteryBar lessonMasteryBar'><div></div></div>";
  layer.appendChild(path);
 
- /* IXL: אבחון קצר בתחילת הנושא */
- if(qs.length>=1){
-  var diag=document.createElement("div"); diag.className="modelCard";
-  diag.innerHTML="<h4>אבחון קצר — לפני שמתחילים</h4><p>שאלות קצרות בלבד. לפי התשובות נדע אם לקרוא את ההסבר לאט, או שאפשר להתקדם בביטחון. אותן שאלות יחזרו בתרגול אחרי ההסבר, כדי לראות את ההתקדמות. אפשר גם לדלג ישר להסבר.</p>"
-   +"<div class='diagQ'></div><div class='diagQ'></div><p class='modelOut diagResult' aria-live='polite'></p>"
-   +"<div class='modelBtns'><button type='button' class='diagSkip'>מדלגים להסבר</button></div>";
-  layer.appendChild(diag);
-  if(qs.length===1) diag.querySelectorAll(".diagQ")[1].remove();
-  var answered=0, correct=0;
-  qs.slice(0,2).forEach(function(_,i){
-   bindModelQuestion(diag.querySelectorAll(".diagQ")[i],qs[i],currentCtx,"diag",function(right){
-    answered++; if(right) correct++;
-    if(answered===Math.min(2,qs.length)){
-     var msg=correct===answered&&answered===2?"יפה מאוד: 2 מתוך 2. קוראים את ההסבר בקצב רגיל, ואז מתרגלים לאתגר."
-      :correct===1&&answered===2?"טוב: 1 מתוך 2. קוראים את ההסבר לאט ושמים לב לדוגמה הפתורה."
-      :correct===1?"יפה: 1 מתוך 1. קוראים את ההסבר בקצב רגיל, ואז מתרגלים.":"בסדר גמור. מתחילים מההסבר מההתחלה, צעד אחרי צעד, בלי למהר.";
-     diag.querySelector(".diagResult").textContent=msg;
-    }
-   });
-  });
-  diag.querySelector(".diagSkip").onclick=function(){
-   diag.querySelector(".diagResult").textContent="דילגתם על האבחון. ההסבר מתחיל מיד מתחת, ואחריו תרגול מלא.";
-   var reading=layer.nextElementSibling;
-   reading.tabIndex=-1;
-   reading.focus({preventScroll:true});
-   reading.style.scrollMarginTop="120px";
-   reading.scrollIntoView({behavior:"smooth",block:"start"});
-  };
- }
+ mountProbe(layer,s,band,qs);
  explain.insertBefore(layer,explain.children[1]||null);
 
  /* CK-12: בדיקה תוך כדי, ניסוי קטן ועוזר למידה על המכשיר */
@@ -2368,6 +2340,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 })();
 </script>
 
-<script src="studio.js?v=5"></script>
+<script src="diagnostic.js?v=1"></script>
+<script src="studio.js?v=6"></script>
 </body>
 </html>

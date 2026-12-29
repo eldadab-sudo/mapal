@@ -23,14 +23,57 @@
  <div id="studio">
   <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><div class="line"><h1>הלמידה שלי</h1><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select></div>
   <div class="peak"><div id="suggest"></div></div>
-  <div class="library">
+  <div id="inbox" hidden></div><div class="library">
    <aside><h2>המקצועות שלי</h2><div id="courses"></div></aside>
    <div class="units"><div class="line"><h2 id="course"></h2><select id="difficulty" aria-label="רמת הלימוד"><option value="1">רמה בסיסית</option><option value="2">רמה בינונית</option><option value="3">רמה מתקדמת</option></select></div>
    <input type="search" id="lookup" placeholder="חיפוש נושא בכל המקצועות…" aria-label="חיפוש נושא בכיתה">
    <div id="skills"></div></div>
   </div>
  </div><div id="controls" hidden><button id="back">→ לכל הנושאים</button><button id="copyLesson">העתקת קישור לשיעור</button><span role="status" id="copyStatus"></span><input hidden readonly id="lessonURL" aria-label="קישור לשיעור"><div id="steps"></div></div>`);
+ const stored=read('mapal-inbox');
+ const inbox=Array.isArray(stored)?stored.filter(a=>a&&Number.isInteger(a.grade)&&a.grade>=1&&a.grade<=12&&
+  Number.isInteger(a.subject)&&Number.isInteger(a.topic)&&[1,2,3].includes(a.level)&&[60,80,100].includes(a.goal)&&
+  subjectsFor(a.grade)[a.subject]?.topics[a.topic]===a.name&&typeof a.name==='string'&&Array.isArray(a.answers)):[];
+ let active=null;
+ function persist(){
+  try{localStorage.setItem('mapal-inbox',JSON.stringify(inbox))}
+  catch{$('copyStatus').textContent='השמירה חסומה. השאירו את הדף פתוח כדי לשמור על התרגול.'}
+ }
+ function resumeTask(a){
+  grade=a.grade;level=a.level;subject=a.subject;
+  openTopic(subject,a.topic,a.goal,a.assignedLevel||a.level);
+ }
+ function showInbox(){
+  const shelf=$('inbox');shelf.hidden=!inbox.length;
+  shelf.replaceChildren();
+  if(!inbox.length)return;
+  const title=document.createElement('h2');title.textContent='המשימות שקיבלתי';shelf.append(title);
+  for(const a of inbox){
+   const card=document.createElement('div'),name=document.createElement('strong'),line=document.createElement('span');
+   const done=a.answers.filter(Boolean).length,complete=done===a.total;
+   name.textContent='כיתה '+GRADE_NAMES[a.grade-1]+' · '+subjectsFor(a.grade)[a.subject].name+' · '+a.name;
+   line.textContent='רמה '+LEVELS[a.level]+' · יעד '+a.goal+'% · '+done+' מתוך '+a.total+' שאלות תרגול';
+   if(complete)line.textContent+=a.correct*100>=a.goal*a.total?' · היעד הושג':' · כדאי לתרגל שוב';
+   const go=document.createElement('button'),remove=document.createElement('button');
+   go.textContent=complete?'לסיכום':'להמשך המשימה';go.onclick=()=>resumeTask(a);
+   remove.textContent='הסרה';remove.onclick=()=>{
+    if(!confirm('להסיר את המשימה ואת התשובות השמורות שלה? הניקוד הכללי יישמר.'))return;
+    inbox.splice(inbox.indexOf(a),1);persist();showInbox();
+   };
+   card.append(name,line,go,remove);
+   if(done){
+    const retry=document.createElement('button');retry.textContent='תרגול מחדש';
+    retry.onclick=()=>{
+     if(!confirm('להתחיל ניסיון חדש במקום התרגול השמור במשימה הזו?'))return;
+     a.answers=[];a.step=3;a.index=0;resumeTask(a);
+    };
+    card.append(retry);
+   }
+   shelf.append(card);
+  }
+ }
  function draw(){
+  showInbox();
   const subjects=subjectsFor(grade);
   if(!subjects[subject])subject=0;
   const s=subjects[subject], records=read('mapal-topic-mastery-v1');
@@ -40,7 +83,10 @@
   let i=resume?last.topic:s.topics.findIndex(t=>!stat(s,t)?.answered);
   if(i<0)i=0;
   $('suggest').innerHTML=`<b>${resume?'חוזרים לשיעור':'השיעור הבא'} &nbsp; · &nbsp; ${esc(s.name)}</b><h2>${esc(s.topics[i])}</h2><button class="action">${resume?'חוזרים ללמוד':'מתחילים ללמוד'} &nbsp; ←</button>`;
-  $('suggest').querySelector('button').onclick=()=>openTopic(subject,i);
+  $('suggest').querySelector('button').onclick=()=>{
+   const task=resume&&inbox.find(a=>a.grade===grade&&a.subject===subject&&a.topic===i&&a.level===level&&a.goal===last.goal);
+   if(task)resumeTask(task);else openTopic(subject,i);
+  };
   $('courses').innerHTML=subjects.map((c,j)=>`<button aria-pressed="${j===subject}"><span>${esc(c.icon||'📘')}</span>${esc(c.name)}</button>`).join('');
   $('courses').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{subject=j;$('lookup').value='';draw();$('courses').children[j].focus({preventScroll:true})});
   $('course').textContent=s.name;
@@ -59,9 +105,10 @@
  }
  $('year').onchange=e=>{grade=+e.target.value;subject=0;$('lookup').value='';draw()};
  $('difficulty').onchange=e=>{level=+e.target.value;draw()};
- let target=null;
- function openTopic(j,k,goal=null){
-  target=goal;
+ let target=null,assignedLevel=null;
+ function openTopic(j,k,goal=null,assigned=level){
+  assignedLevel=assigned;
+  target=goal;active=null;
   selDivision=DIVISIONS.findIndex(d=>grade>=d.from&&grade<=d.to);
   Object.assign(sel,{grade,subject:j,topic:k,level});
   Object.keys(chosen).forEach(k=>chosen[k]=true);
@@ -77,7 +124,7 @@
   original(scroll);
   if(panel.hidden||!flowComplete())return;
   ({grade,subject,level}=sel);
-  Object.assign(last,sel);
+  Object.assign(last,sel,{goal:target});
   try{localStorage.setItem('mapal-route',JSON.stringify(last))}catch{}
   $('studio').hidden=true;$('controls').hidden=false;
   const explain=panel.querySelector('.stageExplain'),practice=panel.querySelector('.stagePractice');
@@ -89,9 +136,49 @@
   next.className='action';panel.append(next);
   const s=subjectsFor(grade)[subject];
   panel.querySelector('h3').textContent=s.topics[sel.topic];
-  const intro=layers[0].querySelector('.modelCard:has(.diagQ) > p');
-  if(intro)intro.textContent='נסו לענות לפני ההסבר. האבחון אינו משפיע על הציון.';
   const questions=[...practice.querySelectorAll('.q')];
+  let cursor=0,showQuestion=()=>{};
+  if(target){
+   const name=s.topics[sel.topic];
+   active=inbox.find(a=>a.grade===grade&&a.subject===subject&&a.topic===sel.topic&&(a.assignedLevel||a.level)===assignedLevel&&a.goal===target);
+   if(!active){
+    active={grade,subject,topic:sel.topic,level,assignedLevel,goal:target,name,answers:[]};
+    inbox.unshift(active);
+   }
+   if(active.level!==level){
+    active.level=level;active.answers=[];active.index=0;active.step=1;
+   }
+   active.total=questions.length;
+   active.answers=questions.map((q,i)=>{
+    const saved=active.answers[i],prompt=q.querySelector('p b').textContent;
+    if(!saved||saved.prompt!==prompt)return null;
+    const opts=[...q.querySelectorAll('.opt')],picked=opts.find(b=>b.textContent===saved.text);
+    if(!picked)return null;
+    const right=opts[+picked.dataset.a],fb=q.querySelector('.feedback');
+    right.classList.add('correct');
+    if(picked!==right)picked.classList.add('wrong');
+    q.dataset.done='1';
+    fb.className='feedback '+(picked===right?'good':'bad');
+    fb.textContent='תשובה שמורה: '+picked.textContent+'. '+picked.dataset.why;
+    return saved;
+   });
+   cursor=Number.isInteger(active.index)&&questions[active.index]?active.index:0;
+   const count=active.answers.filter(Boolean).length;
+   if(count)practice.querySelector('.practiceCounter').textContent='עניתם על '+count+' מתוך '+questions.length+' שאלות תרגול';
+   questions.forEach((q,i)=>q.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');
+    if(b&&q.dataset.done&&!active.answers[i]){
+     active.answers[i]={prompt:q.querySelector('p b').textContent,text:b.textContent};
+     checkpoint(3);
+    }
+   }));
+  }
+  function checkpoint(step){
+   if(!active)return;
+   active.index=cursor;active.step=step===4?3:step;
+   active.correct=questions.filter(q=>q.dataset.done&&!q.querySelector('.wrong')).length;
+   persist();
+  }
   if(questions.length>1){
    const pager=document.createElement('div');
    pager.className='pager';
@@ -99,15 +186,17 @@
    questions.at(-1).after(pager);
    const [prev,count,forward]=pager.children;
    function question(n){
+    cursor=n;checkpoint(3);
     questions.forEach((q,j)=>q.hidden=j!==n);
     count.textContent=(n+1)+' מתוך '+questions.length;
     prev.disabled=n===0;forward.disabled=n===questions.length-1;
     prev.onclick=()=>question(n-1);forward.onclick=()=>question(n+1);
     if(!practice.hidden)questions[n].scrollIntoView({block:'center'});
    }
-   question(0);
+   showQuestion=question;
   }
   function stage(i){
+   checkpoint(i);
    currentCtx={grade,subject:s.name,level,topic:s.topics[sel.topic]};
    panel.hidden=i===4;
    [...steps.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -123,13 +212,14 @@
   panel.querySelector('[data-stage-target="explain"]').onclick=e=>{e.stopPropagation();stage(1)};
   $('goExam').onclick=()=>stage(4);
   installCoach({panel,practice,questions,stage,level,target,topic:s.topics[sel.topic],
-   change:l=>{level=l;openTopic(subject,sel.topic,target);$('steps').children[1].click()}});
-  stage(0);
+   change:l=>{level=l;openTopic(subject,sel.topic,target,assignedLevel);$('steps').children[1].click()}});
+  const initial=[1,2,3].includes(active?.step)?active.step:0;
+  showQuestion(cursor);stage(initial);
  };
  $('erase').onclick=()=>{
   if(!confirm('למחוק לצמיתות את ההתקדמות, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
   try{
-   for(const key of ['tasks','profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
+   for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])localStorage.removeItem('mapal-'+key);
    location.replace(location.pathname+'#learn');location.reload();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };
@@ -152,6 +242,8 @@
   if(/^\d{1,2}-\d{1,3}-\d{1,3}-[123]$/.test(value)){
    const [g,j,k,l]=value.split('-').map(Number);
    if(g>=1&&g<=12&&subjectsFor(g)[j]?.topics[k]){
+    const existing=inbox.find(a=>a.grade===g&&a.subject===j&&a.topic===k&&(a.assignedLevel||a.level)===l&&a.goal===goal);
+    if(existing){resumeTask(existing);return}
     grade=g;level=l;subject=j;draw();openTopic(j,k,[60,80,100].includes(goal)?goal:null);return;
    }
   }
@@ -269,11 +361,12 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
   const done=items.filter(q=>q.dataset.done);
   const correct=done.filter(q=>!q.querySelector('.wrong')).length;
   const rate=correct/done.length;
-  const delta=rate<0.5?-1:rate>=0.8&&done.length>=2?1:0;
+  const evidence=initial?done.length>=6&&new Set(done.map(q=>q.dataset.skill)).size>=2:done.length>=3;
+  const delta=!evidence?0:rate<0.5?-1:rate>=0.8?1:0;
   const recommended=Math.max(1,Math.min(3,level+delta));
   box.textContent=correct+' מתוך '+done.length+' תשובות נכונות. ';
   if(recommended!==level){
-   box.append('כדאי לנסות רמה '+LEVELS[recommended]+'. שינוי הרמה יפתח את ההסבר מחדש.');
+   box.append('כדאי לנסות רמה '+LEVELS[recommended]+'. שינוי הרמה יפתח את ההסבר ויתחיל תרגול חדש.');
    button(box,'מעבר לרמה '+LEVELS[recommended],()=>change(recommended));
   }else box.append(rate<0.5?'כדאי לחזור לדוגמה ולנסות שוב.':'אפשר להמשיך ברמה הנוכחית.');
   if(initial)return;
@@ -285,7 +378,7 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
   }
   if(done.length===items.length){
    const summary='כיתה '+GRADE_NAMES[sel.grade-1]+' · '+subjectsFor(sel.grade)[sel.subject].name+' · '+topic+' · רמה '+LEVELS[level]+' · '+correct+'/'+done.length+' בתרגול'+(target?' · יעד '+target+'% '+(rate*100>=target?'הושג':'טרם הושג'):'');
-   if(target)box.append(document.createTextNode(summary));
+   if(target)box.append(document.createElement('br'),document.createTextNode(summary));
    button(box,'העתקת סיכום למורה',()=>copySummary(box.lastElementChild,summary));
   }
  }
@@ -294,6 +387,7 @@ function installCoach({panel,practice,questions,stage,level,target,topic,change}
  });
  const out=document.createElement('div');out.className='coach';out.setAttribute('role','status');
  practice.querySelector('.practiceCounter').after(out);
+ if(questions.some(q=>q.dataset.done))advise(out,questions,false);
  for(const q of questions)q.addEventListener('click',e=>{
   if(!e.target.closest('.opt'))return;
   q.after(out);advise(out,questions,false);
