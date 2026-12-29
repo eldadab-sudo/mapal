@@ -209,7 +209,7 @@ function methodHint(prompt,answer){
  return 'קראו את התרגיל לאט. מה בדיוק שואלים? חפשו את המספרים או המילים החשובות, פתרו צעד אחד בכל פעם, ואז בחרו את האפשרות שמתאימה למה שקיבלתם.';
 }
 function addStuckButtons(){
- document.querySelectorAll('.q:not([data-stuck])').forEach(box=>{
+ document.querySelectorAll('.q:not([data-stuck]):not(:has(.stuckBtn))').forEach(box=>{
   const title=box.querySelector('p b'),opts=[...box.querySelectorAll('.opt')];
   if(!title||!opts.length)return;
   box.dataset.stuck='1';
@@ -231,4 +231,16 @@ if(window.MutationObserver){
  const mo=new MutationObserver(()=>{try{addStuckButtons()}catch(e){}});
  const start=()=>{if(document.body)mo.observe(document.body,{childList:true,subtree:true});addStuckButtons();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+}
+
+function toggleStuck(btn){
+ const box=btn.closest('.q');if(!box)return;
+ const panel=box.querySelector('.stuckPanel');if(!panel)return;
+ panel.hidden=!panel.hidden;
+ if(!panel.hidden&&!panel.textContent){
+  const title=box.querySelector('p b');
+  const opts=[...box.querySelectorAll('.opt')];
+  const right=opts.find(o=>+o.getAttribute('data-oi')===+o.getAttribute('data-a'));
+  panel.textContent=methodHint(title?title.textContent:'',right?right.textContent:'');
+ }
 }

@@ -844,7 +844,7 @@ const learningStore=(()=>{
 .answerGuide strong{display:block;color:#00594e;font-size:1.15em}
 .answerGuide details summary{cursor:pointer;color:#006354;font-size:16px}
 </style>
-<script src="answers.js?v=5"></script>
+<script src="answers.js?v=6"></script>
 <script src="diagnostic.js?v=25"></script>
 <script src="applications.js?v=1"></script>
 <script src="teaching.js?v=4"></script>
@@ -983,7 +983,7 @@ function renderLearn(){ if(typeof sel!=="undefined"&&sel.subject!==null&&typeof 
 function questionHtml(q,prefix,qi){
   var h='<div class="q"><p><b>'+esc(q.q)+'</b></p><div class="opts">';
   q.opts.forEach(function(o,oi){ h+='<button type="button" class="opt" data-q="'+prefix+"-"+qi+'" data-a="'+q.a+'" data-oi="'+oi+'" data-why="'+esc(q.why)+'">'+esc(o)+'</button>'; });
-  return h+'</div><p class="feedback" aria-live="polite"></p></div>';
+  return h+'</div><p class="feedback" aria-live="polite"></p><button type="button" class="cta alt stuckBtn" onclick="toggleStuck(this)">אני לא יודע/ת — איך פותרים את התרגיל הזה?</button><div class="adapt stuckPanel" hidden></div></div>';
 }
 function bindQuestions(root){
   root.querySelectorAll(".opt").forEach(function(b){
