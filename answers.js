@@ -22,7 +22,7 @@ function answerGuide(q){
  const card=document.createElement('details');
  card.className='answerGuide';
  const summary=document.createElement('summary');
- summary.textContent='הסבר את התשובה';
+ summary.textContent='הסבר את התרגיל הזה, צעד אחר צעד';
  card.append(summary);
  const answer=String(q.opts[q.a]);
  const why=itemHelp(q.q,answer).why||String(q.why||'').trim();
@@ -34,7 +34,9 @@ function answerGuide(q){
  if(!why.includes('= '+answer+'⁩'))card.append(result);
  // Never hide the part that connects the reasoning to the result.
  const explanation=document.createElement('div');
- explanation.dir='auto';explanation.textContent=why;
+ explanation.dir='auto';
+ const cleanQ=String(q.q).replace(/^בנושא [^:]+:\s*/,'').replace(/^חזרה מעורבת · [^:]+:\s*/,'');
+ explanation.textContent=why?('בתרגיל הזה: '+cleanQ+' '+why):('בתרגיל הזה: '+cleanQ+' התשובה הנכונה היא '+answer+'. בודקים: מציבים את '+answer+' בתרגיל ורואים שהוא מתקיים, ואילו שאר האפשרויות אינן מקיימות אותו.');
  card.append(explanation);
  return card;
 }
@@ -85,6 +87,62 @@ function itemHelp(prompt,answer){
   const total=values.reduce((a,b)=>a+b,0);
   if(total/values.length===Number(answer))return {hint:'חברו את '+values.length+' המספרים.',why:'מחברים את כל המספרים ומחלקים במספרם. '+eq('('+values.join(' + ')+') ÷ '+values.length+' = '+answer)};
  }
+
+ // ---- general solvers: explain THIS exercise with its own numbers ----
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+ const simp=(n,d)=>{const g=gcd(n,d)||1;return [n/g,d/g]};
+ const frac=(n,d)=>{const [a,b]=simp(n,d);return b===1?String(a):a+'/'+b};
+ let m;
+ // fraction + / - with any denominators
+ m=text.match(/(\d+)\/(\d+)\s*([+\-−])\s*(\d+)\/(\d+)/);
+ if(m){
+  const [,a,b,op,c,d]=m.map((v,i)=>i===3?v:Number(v));
+  const lcm=b*d/gcd(b,d),a2=a*(lcm/b),c2=c*(lcm/d);
+  const rn=op==='+'?a2+c2:a2-c2,result=frac(rn,lcm);
+  if(result===answer||rn+'/'+lcm===answer)return{
+   hint:'קודם מביאים את שני השברים למכנה משותף '+lcm+'.',
+   why:'בתרגיל הזה המכנים הם '+b+' ו־'+d+', והמכנה המשותף הוא '+lcm+'. מרחיבים: '+eq(a+'/'+b+' = '+a2+'/'+lcm)+' וגם '+eq(c+'/'+d+' = '+c2+'/'+lcm)+'. עכשיו החלקים באותו גודל, אז '+(op==='+'?'מחברים':'מחסרים')+' רק את המונים: '+eq(a2+' '+op+' '+c2+' = '+rn)+'. מתקבל '+eq(rn+'/'+lcm)+(result!==rn+'/'+lcm?', ואחרי צמצום '+eq(result):'')+'.'};
+ }
+ // fraction x fraction, fraction / fraction
+ m=text.match(/(\d+)\/(\d+)\s*([×x*÷:])\s*(\d+)\/(\d+)/);
+ if(m){
+  const a=+m[1],b=+m[2],op=m[3],c=+m[4],d=+m[5];
+  const rn=op==='÷'||op===':'?a*d:a*c, rd=op==='÷'||op===':'?b*c:b*d, result=frac(rn,rd);
+  if(result===answer||rn+'/'+rd===answer)return{
+   hint:op==='÷'||op===':'?'בחלוקת שברים הופכים את השבר השני וכופלים.':'בכפל שברים כופלים מונה במונה ומכנה במכנה.',
+   why:'בתרגיל הזה '+(op==='÷'||op===':'?'הופכים את '+eq(c+'/'+d)+' ל־'+eq(d+'/'+c)+' וכופלים: '+eq(a+'/'+b+' × '+d+'/'+c):'כופלים מונה במונה ומכנה במכנה: '+eq(a+' × '+c+' = '+rn)+' ו־'+eq(b+' × '+d+' = '+rd))+'. מתקבל '+eq(rn+'/'+rd)+(result!==rn+'/'+rd?', ואחרי צמצום '+eq(result):'')+'.'};
+ }
+ // simplify / equivalent fraction
+ m=text.match(/(?:צמצמ|צמצם|הרחב)[^0-9]*(\d+)\/(\d+)/)||text.match(/(\d+)\/(\d+)\s*=\s*\?\/(\d+)/);
+ if(m){
+  const a=+m[1],b=+m[2];
+  if(m[3]){const d=+m[3],k=d/b;if(Number.isInteger(k)&&a*k===Number(answer))return{hint:'המכנה גדל פי '+k+'.',why:'בתרגיל הזה המכנה '+b+' הפך ל־'+d+', כלומר הוכפל ב־'+k+'. כדי שהשבר לא ישתנה, מכפילים גם את המונה ב־'+k+': '+eq(a+' × '+k+' = '+answer)+'. לכן '+eq(a+'/'+b+' = '+answer+'/'+d)+'.'};}
+  else{const g=gcd(a,b),result=frac(a,b);if(result===answer&&g>1)return{hint:'מחלקים מונה ומכנה באותו מספר.',why:'בתרגיל הזה גם '+a+' וגם '+b+' מתחלקים ב־'+g+'. מחלקים את שניהם: '+eq(a+' ÷ '+g+' = '+(a/g))+' ו־'+eq(b+' ÷ '+g+' = '+(b/g))+'. לכן '+eq(a+'/'+b+' = '+result)+', אותו שבר בדיוק, רק במספרים קטנים יותר.'};}
+ }
+ // compare fractions, any denominators
+ m=text.match(/איזה שבר גדול יותר,?\s*(\d+)\/(\d+)\s*או\s*(\d+)\/(\d+)/);
+ if(m){
+  const a=+m[1],b=+m[2],c=+m[3],d=+m[4],lcm=b*d/gcd(b,d),a2=a*(lcm/b),c2=c*(lcm/d);
+  const big=a2>c2?a+'/'+b:c+'/'+d;
+  if(big===answer)return{hint:'מביאים למכנה משותף '+lcm+' ומשווים מונים.',
+   why:'בתרגיל הזה מביאים את שני השברים למכנה '+lcm+': '+eq(a+'/'+b+' = '+a2+'/'+lcm)+' ו־'+eq(c+'/'+d+' = '+c2+'/'+lcm)+'. החלקים עכשיו באותו גודל, ו־'+Math.max(a2,c2)+' חלקים הם יותר מ־'+Math.min(a2,c2)+', לכן '+eq(big)+' גדול יותר.'};
+ }
+ // percent of a number / what percent
+ m=text.match(/כמה הם?\s*(\d+(?:\.\d+)?)%\s*מ(?:תוך|־)?\s*(\d+(?:\.\d+)?)/);
+ if(m){const pc=+m[1],total=+m[2],res=pc*total/100;
+  if(Math.abs(res-Number(answer))<1e-9)return{hint:pc+'% פירושו '+pc+' מתוך 100.',
+   why:'בתרגיל הזה מחשבים '+pc+'% מתוך '+total+': קודם מוצאים 1% שהוא '+eq(total+' ÷ 100 = '+(total/100))+', ואז מכפילים ב־'+pc+': '+eq((total/100)+' × '+pc+' = '+answer)+'.'};}
+ // simple equation ax+b=c / ax-b=c / ax=c
+ m=text.match(/(-?\d*)x\s*([+\-−])\s*(\d+)\s*=\s*(-?\d+)/);
+ if(m){const a=m[1]===''?1:m[1]==='-'?-1:+m[1],b=(m[2]==='+'?1:-1)*+m[3],c=+m[4];
+  if(a!==0&&Math.abs((c-b)/a-Number(answer))<1e-9)return{hint:'מעבירים את המספר החופשי לאגף השני.',
+   why:'בתרגיל הזה מעבירים את '+(b>=0?b:'−'+(-b))+' לאגף ימין בסימן הפוך: '+eq(a+'x = '+c+' '+(b>=0?'− '+b:'+ '+(-b))+' = '+(c-b))+'. מחלקים ב־'+a+': '+eq('x = '+(c-b)+' ÷ '+a+' = '+answer)+'. בדיקה: מציבים '+answer+' במקום x והמשוואה מתקיימת.'};}
+ // plain arithmetic a op b
+ m=text.match(/כמה זה\s*(-?\d+(?:\.\d+)?)\s*([+\-−×x*÷:])\s*(-?\d+(?:\.\d+)?)/);
+ if(m){const a=+m[1],op=m[2],b=+m[3];
+  const res=op==='+'?a+b:(op==='-'||op==='−')?a-b:(op==='÷'||op===':')?a/b:a*b;
+  if(Math.abs(res-Number(answer))<1e-9)return{hint:'מחשבים צעד אחד בכל פעם.',
+   why:'בתרגיל הזה מחשבים '+eq(a+' '+op+' '+b)+'. התוצאה היא '+eq(answer)+'. בדיקה הפוכה: '+(op==='+'?eq(answer+' − '+b+' = '+a):(op==='-'||op==='−')?eq(answer+' + '+b+' = '+a):(op==='÷'||op===':')?eq(answer+' × '+b+' = '+a):eq(answer+' ÷ '+b+' = '+a))+', אז התשובה נכונה.'};}
  const known=[
   ['רדיוס עיגול 6 ס״מ. מה הקוטר?','הקוטר הוא שני רדיוסים. ⁦2 × 6 = 12⁩ ס״מ.'],
   ['מה הנגזרת של x^2?','החזקה 2 עוברת למקדם ויורדת ל־1. ⁦2 × x¹ = 2x⁩.'],
