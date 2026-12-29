@@ -5,5 +5,5 @@ RUN --mount=type=secret,id=build_ca if [ -f /run/secrets/build_ca ]; then export
 COPY *.py ./
 COPY templates templates
 COPY billing billing
-ENV DJANGO_SETTINGS_MODULE=settings MAPAL_DB=/data/mapal.sqlite3 PYTHONDONTWRITEBYTECODE=1
-CMD ["sh","-ec","test -d /data && python -m django migrate --noinput && exec gunicorn --bind 0.0.0.0:${PORT:-8000} --threads 3 wsgi:application"]
+ENV DJANGO_SETTINGS_MODULE=settings PYTHONDONTWRITEBYTECODE=1
+CMD ["python","startup.py"]
