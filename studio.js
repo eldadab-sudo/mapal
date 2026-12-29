@@ -325,7 +325,10 @@
   pending='';subject=null;grade=registered?profile.grade:0;$('lookup').value='';draw();
  }
  document.querySelector('[data-view="learn"]').addEventListener('click',home);
- document.querySelector('.appLogo').addEventListener('click',home);
+ $('begin').onclick=()=>{
+  document.querySelector('[data-view="learn"]').click();
+  $('year').focus({preventScroll:true});
+ };
  draw();sharedLesson();
 })();
 

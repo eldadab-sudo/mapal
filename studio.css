@@ -173,3 +173,27 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 .skillRetry summary,.practiceHint summary{cursor:pointer;color:#174e66;font-weight:bold}
 .skillRetry button{display:block;width:100%;white-space:normal;margin:6px 0}
 #studio .pick{grid-template-columns:minmax(126px,1fr) minmax(0,2fr)}@media(max-width:345px){#studio .pick{grid-template-columns:1fr}}
+#landing{margin:26px auto 50px;color:#103d3d;text-align:right}
+#landing .intro{background:linear-gradient(115deg,#d3f3ec,#ecfaf4);display:grid;grid-template-columns:53% 47%;align-items:center;border-radius:30px;padding:44px 4% 40px 2%}
+#landing svg{width:100%;display:block}
+#landing strong{font-size:16px;color:#006654}
+#landing h1{font:900 clamp(32px,4.1vw,56px)/1.12 Arial;color:#103d3d;margin:16px 0;text-align:inherit;letter-spacing:-1.6px}
+#landing h1 span{display:block;color:#007365}
+#landing p{font:19px/1.6 Arial;color:#294e4e;margin:0;max-width:46ch;text-align:inherit}
+#landing #begin{display:inline-flex;align-items:center;justify-content:center;gap:20px;background:#006b59;color:white;font:bold 20px Arial;border:none;border-radius:14px;padding:14px 28px;margin:24px 0 10px;box-shadow:0 5px 0 #00483f;cursor:pointer}
+#landing #begin:hover{background:#00584b}
+#begin span{font-size:26px}
+#landing small{display:block;color:#375e57;font-size:15px;margin-top:6px}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:32px 3%}
+#landing .benefits b{font:bold 18px Arial;color:#006b59;display:inline-block;border-bottom:4px solid #ffc25e;padding-bottom:4px}
+#landing h2{font:bold 21px Arial;color:#103d3d;margin:12px 0 7px;text-align:inherit}
+#landing .benefits p{font-size:17px}
+@media(max-width:760px){
+ #landing{margin-top:14px}
+ #landing .intro{display:flex;flex-direction:column;text-align:center;border-radius:22px;padding:24px 14px 6px}
+ #landing h1{font-size:clamp(27px,8.7vw,40px);margin:12px 0;letter-spacing:-.9px}
+ #landing p{font-size:17px;line-height:1.5}
+ #landing #begin{margin-top:18px;padding:10px 24px}
+ #landing svg{max-width:310px;margin-top:8px}
+ .benefits{grid-template-columns:1fr;gap:22px;margin:24px 4%}
+}

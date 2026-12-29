@@ -5,6 +5,7 @@ with sync_playwright() as p:
     t=b.new_page(viewport={'width':375,'height':850})
     t.set_default_timeout(5000)
     t.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/')
+    t.click('#begin')
     errors=[]
     t.on('pageerror',lambda err:errors.append(str(err)))
     for grade,level in [(1,1),(7,2),(12,3)]:

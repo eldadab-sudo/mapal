@@ -4,6 +4,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  t=b.new_page(viewport={'width':375,'height':820})
  t.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/')
+ t.click('#begin')
  result=t.evaluate("""()=>{
  let count=0,bad={},names=new Set();
  for(let grade=1;grade<=12;grade++)subjectsFor(grade).forEach((s,subject)=>{

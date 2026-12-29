@@ -567,12 +567,12 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 @media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
 @media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
 </style>
-<link rel="stylesheet" href="studio.css?v=11">
+<link rel="stylesheet" href="studio.css?v=12">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
 <main id="top">
-<div class="appBar" role="navigation" aria-label="ניווט ראשי"><div class="brandRow"><a class="appLogo" href="#start">מפ״ל<small>מורה פרטי לתלמיד</small></a>
+<div class="appBar" role="navigation" aria-label="ניווט ראשי"><div class="brandRow"><a class="appLogo" href="#landing">מפ״ל<small>מורה פרטי לתלמיד</small></a>
 <div class="infoNav"><button data-view="reach">צור קשר</button><button data-view="about">מי אנחנו</button><button data-view="pricing">עלויות</button><button data-view="register">הרשמה</button></div></div>
 <div class="appBarRow"><div class="appTabs" role="tablist">
 <button type="button" data-view="learn" aria-selected="true">🎓 לומדים</button>
@@ -583,6 +583,35 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <button type="button" data-view="contact" aria-selected="false">✉️ צור קשר</button>
 </div></div></div>
 
+<div id="landing" hidden>
+ <div class="intro">
+  <div class="pitch">
+   <strong>למידה אישית לכיתות א׳–י״ב</strong>
+   <h1>ברוכים הבאים למפ״ל<span>המורה הפרטי שלך</span></h1>
+   <p>מפ״ל הוא מורה פרטי דיגיטלי שמלווה אותך מהשאלה הראשונה ועד לפתרון עצמאי. מתחילים במה שכבר ברור לך, מקבלים הסבר עם דוגמאות ומתרגלים בקצב שלך.</p>
+   <button id="begin">מתחילים ללמוד <span aria-hidden="true">←</span></button>
+   <small>אפשר להתחיל מיד, בלי הרשמה</small>
+  </div>
+  <svg viewBox="0 0 620 410" aria-hidden="true">
+   <ellipse cx="310" cy="366" rx="254" ry="23" fill="#a3d9cb"/>
+   <circle cx="311" cy="207" r="188" fill="#b8e9dc"/>
+   <path d="M38 218Q170 178 310 237Q450 178 582 218L611 346Q463 323 331 368Q311 385 289 368Q157 323 9 346Z" fill="#103d3d"/>
+   <path d="M51 202Q184 164 310 231Q436 164 569 202L597 335Q450 306 310 359Q170 306 23 335Z" fill="#f9d78c"/>
+   <path d="M56 185Q185 158 310 223Q435 158 564 185L590 322Q439 293 310 353Q181 293 30 322Z" fill="#fffdf5"/>
+   <defs><clipPath id="pages"><path d="M61 0H559L577 297Q442 266 310 332Q178 266 43 297Z"/></clipPath></defs>
+   <image href="trail.svg" x="30" y="35" width="560" height="300" preserveAspectRatio="none" clip-path="url(#pages)"/>
+   <path d="M310 333V355M42 315Q175 291 302 346M578 315Q445 291 318 346" fill="none" stroke="#e7c48a" stroke-width="3"/>
+   <path fill="#f26140" d="M455 304l8 61 18-19 21 12-13-58Z"/>
+   <path fill="#007665" d="M106 48l6 19 19 6-19 6-6 19-6-19-19-6 19-6ZM495 99l5 15 15 5-15 5-5 15-5-15-15-5 15-5Z"/>
+   <path fill="#f49832" d="M454 33l7 21 21 7-21 7-7 21-7-21-21-7 21-7Z"/>
+  </svg>
+ </div>
+ <div class="benefits">
+  <div><b>01</b><h2>מוצאים את נקודת ההתחלה</h2><p>מבדק פתיחה עוזר לזהות מה כבר למדת ובאילו מיומנויות כדאי להתמקד.</p></div>
+  <div><b>02</b><h2>מבינים איך מגיעים לתשובה</h2><p>הסבר ודוגמה פתורה מלווים אותך בדרך מהחומר בכיתה לפתרון עצמאי.</p></div>
+  <div><b>03</b><h2>לומדים גם מטעויות</h2><p>רמזים ומשוב מיידי עוזרים לנסות שוב. מעקב ההתקדמות מראה מה כדאי לתרגל בהמשך.</p></div>
+ </div>
+</div>
 <div class="hero">
 <div class="brandName">מפ״ל</div>
 <div class="brandSub">מורה פרטי לתלמיד</div><div class="brandSlogan" style="font-size:clamp(20px,5vw,30px);font-weight:900;color:#ffd54f;margin-top:8px;text-align:center">המורה המאמן שלך</div>
@@ -2042,7 +2071,7 @@ document.addEventListener("click",function(e){
 </script>
 <script id="appShellJs">
 (function(){
- var views={learn:["start"],progress:["progress"],classroom:["classroom"],plan:["plan"],about:["about"],reach:["reach"],register:["register"],pricing:["pricing"],contact:["contact"]};
+ var views={home:["landing"],learn:["start"],progress:["progress"],classroom:["classroom"],plan:["plan"],about:["about"],reach:["reach"],register:["register"],pricing:["pricing"],contact:["contact"]};
  var hero=document.querySelector(".hero");
  function show(name,focusEl){
    if(!views[name]) name="learn";
@@ -2054,7 +2083,7 @@ document.addEventListener("click",function(e){
    requestAnimationFrame(function(){
      if(focusEl){ var y=focusEl.getBoundingClientRect().top+window.scrollY-92; window.scrollTo(0,Math.max(0,y)); }
      else window.scrollTo(0,0);
-     if(target){ target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash"); }
+     if(target&&name!=="home"){ target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash"); }
    });
  }
  window.mapalShowView=show;
@@ -2069,7 +2098,7 @@ document.addEventListener("click",function(e){
    if(!view) return;
    e.preventDefault(); e.stopPropagation();
    var focus=(id==="start"||id==="top")?document.getElementById("start"):document.getElementById(id);
-   show(view,focus);
+   show(view,view==="home"?null:focus);
  },true);
  var orig=window.scrollTopOf;
  window.scrollTopOf=function(el){ if(!el) return;
@@ -2081,7 +2110,7 @@ document.addEventListener("click",function(e){
  if(sum&&window.MutationObserver) new MutationObserver(syncDots).observe(sum,{childList:true,characterData:true,subtree:true});
  syncDots();
  var h=(location.hash||"").slice(1);
- show(views[h]?h:"learn");
+ show(new URLSearchParams(location.search).has("lesson")?"learn":views[h]?h:h==="start"?"learn":"home");
 })();
 </script>
 
@@ -2313,6 +2342,6 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 </script>
 
 
-<script src="studio.js?v=12"></script>
+<script src="studio.js?v=13"></script>
 </body>
 </html>

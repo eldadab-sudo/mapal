@@ -7,6 +7,7 @@ with sync_playwright() as p:
     sender = browser.new_page(permissions=['clipboard-read','clipboard-write'])
     sender.set_default_timeout(5000)
     sender.goto(url)
+    sender.click('#begin')
     sender.select_option('#year','5')
     sender.select_option('#courses','0')
     sender.select_option('#difficulty','3')
