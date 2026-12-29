@@ -8,3 +8,8 @@ writeFileSync('www/index.html',html.replace('</head>','<style>body{margin-top:en
 for(const target of ['android','ios']){
  execFileSync('node_modules/.bin/cap',[existsSync(target)?'sync':'add',target],{stdio:'inherit'});
 }
+// Keep locally saved learner history out of Android's cloud backup.
+const manifest='android/app/src/main/AndroidManifest.xml';
+const xml=readFileSync(manifest,'utf8').replace('android:allowBackup="true"','android:allowBackup="false"');
+if(!xml.includes('android:allowBackup="false"'))throw new Error('Verify Android backup settings');
+writeFileSync(manifest,xml);
