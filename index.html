@@ -567,7 +567,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 @media(max-width:640px){.appBar{margin:0 -12px 14px;padding:8px 10px}.appLogo{font-size:22px}.appTabs button{padding:8px 14px;font-size:15px}main>section{margin:14px 0}}
 @media print{.appBar{display:none!important}.view[hidden]{display:none!important}}
 </style>
-<link rel="stylesheet" href="studio.css?v=3">
+<link rel="stylesheet" href="studio.css?v=4">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
@@ -696,7 +696,29 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <label for="regLevel">רמת התחלה</label><select id="regLevel"></select>
 <button class="publicAction" id="regSubmit">הרשמה בחינם</button></form>
 <p id="regStatus" role="status"></p><a href="#start">מעבר ללמידה</a></section>
-<section id="pricing" aria-labelledby="pricing-h"><h2 id="pricing-h">עלויות</h2><p><strong>₪0 — למידה עצמאית</strong></p><p>השיעורים, התרגול, המבחנים ושיתוף הקישורים כלולים ללא חיוב. אין מנוי מתחדש.</p><a href="#register">הרשמה בחינם</a><h3>מידע להורים</h3>
+<section id="pricing" aria-labelledby="pricing-h">
+<h2 id="pricing-h">עלויות ומנויים</h2>
+<p>במהלך ההשקה הלמידה פתוחה בחינם. המחירון מיועד למנויים בתשלום בהמשך. כרגע אין רכישה או חיוב אוטומטי.</p>
+<h3>מנוי אישי לתלמיד</h3>
+<div class="rates">
+ <div>יומי<strong>29 ₪</strong>ל־24 שעות</div>
+ <div>חודשי<strong>99 ₪</strong>לחודש אחד</div>
+ <div>שנתי<strong>699 ₪</strong>חיסכון של 489 ₪ לעומת 12 חודשים בנפרד</div>
+</div>
+<h3>מנוי שנתי לבית ספר</h3>
+<p>המחיר מחושב במדרגות. כל הנחה חלה רק על התלמידים הנוספים באותה מדרגה.</p>
+<div class="rates schoolRates">
+ <div>100 התלמידים הראשונים<strong>60 ₪</strong>לתלמיד לשנה</div>
+ <div>מהתלמיד ה־101 עד ה־500<strong>45 ₪</strong>לתלמיד לשנה</div>
+ <div>מהתלמיד ה־501 ואילך<strong>30 ₪</strong>לתלמיד לשנה</div>
+</div>
+<div class="schoolQuote">
+ <label for="pupils">מספר התלמידים בבית הספר</label>
+ <input id="pupils" type="number" min="1" step="1" required inputmode="numeric" value="300">
+ <output id="annualCost" for="pupils" aria-live="polite"></output>
+</div>
+<a href="#register">הרשמה בחינם</a>
+<h3>מידע להורים</h3>
  <p>הלמידה פתוחה כעת ללא תשלום וללא הרשמה. אין צורך בפרטי אשראי או בשם התלמיד.</p>
  <p>בחרו כיתה ונושא, נסו את האבחון וקראו יחד את ההסבר. במסך ההתקדמות אפשר לבדוק אילו נושאים כדאי לתרגל שוב.</p>
  <p>בחלק מהנושאים יש מעט שאלות והן עשויות לחזור במבחן. התוצאות נועדו לתרגול עצמי ואינן ציון רשמי.</p>
@@ -2327,6 +2349,6 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 })();
 </script>
 
-<script src="studio.js?v=3"></script>
+<script src="studio.js?v=4"></script>
 </body>
 </html>

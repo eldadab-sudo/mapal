@@ -179,3 +179,20 @@
  };
  draw();sharedLesson();
 })();
+
+(() => {
+ const count=document.getElementById('pupils');
+ const output=document.getElementById('annualCost');
+ const format=new Intl.NumberFormat('he-IL',{maximumFractionDigits:2});
+ function quote(){
+  const n=count.valueAsNumber;
+  if(!Number.isSafeInteger(n)||n<1||n>Number.MAX_SAFE_INTEGER/60){
+   output.value='הזינו מספר תלמידים שלם וחיובי בטווח תקין.';
+   return;
+  }
+  const total=60*Math.min(n,100)+45*Math.max(0,Math.min(n,500)-100)+30*Math.max(0,n-500);
+  output.value=format.format(total)+' ₪ לשנה לכל בית הספר · '+format.format(total/n)+' ₪ בממוצע לתלמיד';
+ }
+ count.addEventListener('input',quote);
+ quote();
+})();

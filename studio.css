@@ -114,3 +114,12 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #top .appLogo small{font-size:16px}
 #top .appBar{position:relative}
 }
+#pricing .rates{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px auto 26px}
+.rates>div,.schoolQuote{border:1px solid var(--line);border-radius:16px;padding:18px;background:#f6faf9}
+.rates>div{text-align:center;font-size:16px}
+.rates strong{display:block;color:var(--teal);font-size:30px;margin:6px 0}
+#pricing .rates:not(.schoolRates)>div:last-child{background:#dcf4ea;border-color:#7bc6b2}
+.schoolQuote{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+#pricing #pupils{width:120px;margin:0;font-size:18px}
+#annualCost{color:var(--teal);font-weight:bold;margin-inline-start:auto}
+@media(max-width:680px){#pricing .rates{grid-template-columns:1fr;gap:8px}.rates>div{padding:12px}.rates strong{margin:0;font-size:24px}#annualCost{width:100%}}
