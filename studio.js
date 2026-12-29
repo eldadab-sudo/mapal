@@ -128,17 +128,31 @@
    subject=courses.value===''?null:Number(courses.value);
    $('lookup').value='';
    draw();
+   if(subject!==null){const lib=document.querySelector('#studio .library');if(lib)lib.scrollIntoView({behavior:'smooth',block:'start'});}
   };
   $('course').tabIndex=-1;
   $('course').textContent=s?s.name:'חיפוש ישיר בכיתה';
   $('difficulty').hidden=!s;
   const summary=$('pathSummary');
   summary.hidden=!s;
+  // Once grade+subject are chosen, the next step must dominate the screen:
+  // greeting, auto-level card and welcome step aside for the topic list.
+  const mission=document.querySelector('#studio .mission');
+  if(mission)mission.hidden=!!s;
+  const welcome=$('welcome');if(welcome)welcome.hidden=!!s;
+  const greet=document.querySelector('#studio .landingAvatar');
+  if(greet)greet.style.display=s?'none':'';
   if(s){
    const stats=s.topics.map(t=>stat(s,t));
    const started=stats.filter(r=>r?.answered).length;
    const revisit=stats.findIndex(r=>r?.answered>=3&&r.correct/r.answered<0.8);
-   summary.innerHTML='<strong>תרגלתם '+started+' מתוך '+stats.length+' נושאים ברמה זו</strong><progress aria-label="נושאים שתורגלו" value="'+started+'" max="'+stats.length+'"></progress>';
+   const nextTopic=stats.findIndex(r=>!r?.answered);
+   const goTopic=nextTopic>=0?nextTopic:0;
+   summary.innerHTML='<strong style="font-size:1.25rem">בחרתם '+esc(s.name)+'. עכשיו מתחילים:</strong>'+
+    '<button class="cta" type="button" id="startNow" style="display:block;width:100%;margin:10px 0;font-size:1.2rem;padding:16px">מתחילים ללמוד — '+esc(s.topics[goTopic])+'</button>'+
+    '<p style="margin:4px 0">או בוחרים נושא אחר מהרשימה שלמטה.</p>'+
+    '<strong>תרגלתם '+started+' מתוך '+stats.length+' נושאים ברמה זו</strong><progress aria-label="נושאים שתורגלו" value="'+started+'" max="'+stats.length+'"></progress>';
+   const startNow=$('startNow');if(startNow)startNow.onclick=()=>openTopic(subject,goTopic);
    if(revisit>=0){
     const retry=document.createElement('button');
     retry.textContent='מומלץ לחזור על '+s.topics[revisit]+' ←';
