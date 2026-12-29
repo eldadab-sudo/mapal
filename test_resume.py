@@ -22,7 +22,7 @@ with sync_playwright() as p:
     t.click('.pager button:first-child')
     assert 'שמורה' in t.inner_text('.stagePractice .q:visible .feedback')
     t.click('#back')
-    t.click('#suggest button')
+    t.click('#continueLesson')
     assert t.locator('.stagePractice .q[data-done]').count()==1
     t.click('#back')
     t.on('dialog',lambda d:d.accept())

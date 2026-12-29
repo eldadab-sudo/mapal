@@ -9,8 +9,9 @@ with sync_playwright() as p:
     t.on('pageerror',lambda err:errors.append(str(err)))
     for grade,level in [(1,1),(7,2),(12,3)]:
         t.select_option('#year',str(grade))
+        t.click('#courses button:first-child')
         t.select_option('#difficulty',str(level))
-        t.click('#suggest button')
+        t.click('#skills button:first-child')
         t.click('#steps button:nth-child(3)')
         t.fill('.application textarea','ניסיון לבדיקה עצמית')
         t.locator('.application summary').last.click()

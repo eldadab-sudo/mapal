@@ -8,7 +8,11 @@ with sync_playwright() as p:
   t.on('pageerror',lambda e:errors.append(str(e)))
   t.set_default_timeout(8000)
   t.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/',wait_until='domcontentloaded')
-  t.click('#suggest button')
+  assert t.locator('#skills button').count()==0
+  t.click('#gradeChoices button:first-child')
+  assert not t.locator('#skills button').count()
+  t.click('#courses button:first-child')
+  t.click('#skills button:first-child')
   t.click('.diagSkip')
   t.click('#schoolPanel .action')
   t.click('#schoolPanel .action')
@@ -16,7 +20,13 @@ with sync_playwright() as p:
   t.click('.pager button:last-child')
   t.click('#goExam')
   t.click('#back')
+  t.reload()
+  assert t.is_visible("#gradeChoices") and t.is_visible("#continueLesson")
+  assert "קריאה והבנת הנקרא" not in t.inner_text("#studio")
+  assert t.locator("#courses button").count()==0
   t.select_option('#year','12')
+  assert not t.locator('#skills button').count()
+  t.click('#courses button:first-child')
   assert not errors,errors
   assert t.evaluate('document.body.scrollWidth')==w
   print(w,t.locator('#skills button').count(), t.evaluate('document.body.scrollWidth'))

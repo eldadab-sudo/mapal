@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id), start=$('start'), panel=$('schoolPanel');
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}};
  const last=read('mapal-route');
- let grade=GRADE_NAMES[last.grade-1]?last.grade:1, subject=last.subject||0, level=LEVELS[last.level]?last.level:2;
+ let grade=0, subject=null, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
  document.querySelector('.skip').textContent='דילוג למסלול הלמידה';
  document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['כניסת תלמידים','התקדמות','כניסת מורים','תוכנית אישית','עזרה ופרטיות'][i]);
@@ -22,9 +22,11 @@
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
   <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><div class="line"><h1>הלמידה שלי</h1><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select></div>
-  <div class="peak"><div id="suggest"></div></div>
+  <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>בוחרים כיתה, מקצוע ונושא.</p></div></div>
+  <div id="gradeChoices" aria-label="בחירת כיתה"></div>
+  <button id="continueLesson" hidden>חזרה לשיעור האחרון ←</button>
   <div id="inbox" hidden></div><div class="library">
-   <aside><h2>המקצועות שלי</h2><div id="courses"></div></aside>
+   <aside><h2>בחירת מקצוע</h2><div id="courses"></div></aside>
    <div class="units"><div class="line"><h2 id="course"></h2><select id="difficulty" aria-label="רמת הלימוד"><option value="1">רמה בסיסית</option><option value="2">רמה בינונית</option><option value="3">רמה מתקדמת</option></select></div>
    <input type="search" id="lookup" placeholder="חיפוש נושא בכל המקצועות…" aria-label="חיפוש נושא בכיתה">
    <div id="skills"></div></div>
@@ -74,25 +76,31 @@
  }
  function draw(){
   showInbox();
-  const subjects=subjectsFor(grade);
-  if(!subjects[subject])subject=0;
-  const s=subjects[subject], records=read('mapal-topic-mastery-v1');
+  const subjects=grade?subjectsFor(grade):[];
+  if(!subjects[subject])subject=null;
+  const s=subjects[subject],records=read('mapal-topic-mastery-v1');
   $('year').value=grade; $('difficulty').value=level;
-  const stat=(c,t)=>records[[grade,c.name,t,level].join('|')];
-  const resume=last.grade===grade&&last.subject===subject&&last.level===level&&s.topics[last.topic];
-  let i=resume?last.topic:s.topics.findIndex(t=>!stat(s,t)?.answered);
-  if(i<0)i=0;
-  $('suggest').innerHTML=`<b>${resume?'חוזרים לשיעור':'השיעור הבא'} &nbsp; · &nbsp; ${esc(s.name)}</b><h2>${esc(s.topics[i])}</h2><button class="action">${resume?'חוזרים ללמוד':'מתחילים ללמוד'} &nbsp; ←</button>`;
-  $('suggest').querySelector('button').onclick=()=>{
-   const task=resume&&inbox.find(a=>a.grade===grade&&a.subject===subject&&a.topic===i&&a.level===level&&a.goal===last.goal);
-   if(task)resumeTask(task);else openTopic(subject,i);
+  $('gradeChoices').hidden=!!grade;
+  $('welcome').hidden=!!grade;
+  $('studio').querySelector('.library').hidden=!grade;
+  $('studio').querySelector('.library').classList.toggle('choosing',!s);
+  const previous=GRADE_NAMES[last.grade-1]&&subjectsFor(last.grade)[last.subject]?.topics[last.topic];
+  $('continueLesson').hidden=!previous;
+  $('continueLesson').onclick=()=>{
+   const task=inbox.find(a=>a.grade===last.grade&&a.subject===last.subject&&a.topic===last.topic&&a.level===last.level&&a.goal===last.goal);
+   if(task)resumeTask(task);
+   else{grade=last.grade;level=last.level;openTopic(last.subject,last.topic)}
   };
+  const stat=(c,t)=>records[[grade,c.name,t,level].join('|')];
   $('courses').innerHTML=subjects.map((c,j)=>`<button aria-pressed="${j===subject}"><span>${esc(c.icon||'📘')}</span>${esc(c.name)}</button>`).join('');
-  $('courses').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{subject=j;$('lookup').value='';draw();$('courses').children[j].focus({preventScroll:true})});
-  $('course').textContent=s.name;
+  $('courses').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{subject=j;$('lookup').value='';draw();$('course').focus({preventScroll:true});$('course').scrollIntoView({block:'nearest'})});
+  $('course').tabIndex=-1;
+  $('course').textContent=s?s.name:'חיפוש ישיר בכיתה';
+  $('difficulty').hidden=!s;
+  $('skills').hidden=!s;
   $('lookup').oninput=()=>{
    const q=$('lookup').value.trim(), list=$('skills');
-   list.replaceChildren();
+   list.hidden=!s&&!q;list.replaceChildren();
    subjects.forEach((c,j)=>c.topics.forEach((t,k)=>{
     if(q?!(c.name+' '+t).includes(q):j!==subject)return;
     const r=stat(c,t), pct=r?.answered?Math.round(100*r.correct/r.answered):0;
@@ -103,7 +111,7 @@
    if(!list.children.length)list.textContent='לא נמצאו נושאים בכיתה זו. נסו מילה אחרת.';
   }; $('lookup').oninput();
  }
- $('year').onchange=e=>{grade=+e.target.value;subject=0;$('lookup').value='';draw()};
+ $('year').onchange=e=>{grade=+e.target.value;subject=null;$('lookup').value='';draw()};
  $('difficulty').onchange=e=>{level=+e.target.value;draw()};
  let target=null,assignedLevel=null;
  function openTopic(j,k,goal=null,assigned=level){
@@ -250,15 +258,15 @@
   $('studio').insertAdjacentHTML('afterbegin','<p role="alert">השיעור בקישור אינו זמין. אפשר לבחור נושא מהרשימה.</p>');
  }
  const profile=read('mapal-profile');
- const registered=GRADE_NAMES[profile.grade-1]&&LEVELS[profile.level];
+ let registered=GRADE_NAMES[profile.grade-1]&&LEVELS[profile.level];
  $('regGrade').innerHTML=$('year').innerHTML;
  $('regLevel').innerHTML=$('difficulty').innerHTML;
- $('regGrade').value=registered?profile.grade:grade;
+ $('regGrade').value=registered?profile.grade:1;
  $('regLevel').value=registered?profile.level:level;
  if(registered){
   $('regSubmit').textContent='עדכון הפרופיל';
   $('regStatus').textContent='פרופיל הלמידה שמור בדפדפן הזה.';
-  if(!last.grade){grade=profile.grade;level=profile.level}
+  grade=profile.grade;level=profile.level;
  }
  $('profile').onsubmit=e=>{
   e.preventDefault();
@@ -270,13 +278,26 @@
    $('regStatus').textContent='השמירה חסומה בדפדפן. אפשר להמשיך ללמוד ללא הרשמה.';
    return;
   }
-  grade=data.grade;level=data.level;subject=0;delete last.grade;
+  registered=true;Object.assign(profile,data);grade=data.grade;level=data.level;subject=null;delete last.grade;
   $('back').click();
   $('regStatus').textContent='הפרופיל נשמר. אפשר לעבור ללמידה.';
   $('regSubmit').textContent='עדכון הפרופיל';
  };
- draw();sharedLesson();
  setupTeacher();
+ $('year').prepend(new Option('בחירת כיתה','0'));
+ GRADE_NAMES.forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.textContent='כיתה '+name;
+  b.onclick=()=>{$('year').value=i+1;$('year').onchange({target:$('year')});$('courses').firstElementChild?.focus()};
+  $('gradeChoices').append(b);
+ });
+ function home(){
+  if(!$('controls').hidden){clearInterval(examTimer);panel.hidden=$('exam').hidden=$('controls').hidden=true;$('studio').hidden=false}
+  subject=null;grade=registered?profile.grade:0;$('lookup').value='';draw();
+ }
+ document.querySelector('[data-view="learn"]').addEventListener('click',home);
+ document.querySelector('.appLogo').addEventListener('click',home);
+ draw();sharedLesson();
 })();
 
 (() => {
