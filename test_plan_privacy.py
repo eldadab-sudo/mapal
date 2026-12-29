@@ -2,7 +2,7 @@ from datetime import date,timedelta
 import sys
 from playwright.sync_api import sync_playwright
 
-url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/').split('#')[0]
+url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/?v=privacy').split('#')[0]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':360,'height':800})
