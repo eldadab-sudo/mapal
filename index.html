@@ -578,6 +578,14 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 .pageAvatar p{margin:0;font-size:20px;font-weight:800;line-height:1.55;color:#14315e;text-align:right}
 @media(max-width:640px){.pageAvatar{gap:12px;padding:10px 12px}.pageAvatar .avatarPose{width:112px;height:112px}.pageAvatar p{font-size:17px}}
 @media print{.pageAvatar{display:none!important}}
+
+.landingAvatar{display:flex;align-items:center;gap:16px;margin:18px 0;padding:12px 16px;background:#fff;border:2px solid #dbeafe;border-radius:24px;box-shadow:0 10px 28px rgba(20,33,61,.12);max-width:620px}
+.landingAvatar .avatarPose{width:150px;height:150px;flex:0 0 auto;border-radius:50%;border:4px solid #1565c0;box-shadow:0 10px 24px rgba(20,33,61,.20)}
+.landingAvatar p{margin:0;font-size:20px;font-weight:800;line-height:1.55;color:#14315e;text-align:right}
+.heroAvatar{width:170px;height:170px;margin:16px auto 6px;border-radius:50%;border:5px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.benefitAvatar{width:120px;height:120px;margin:10px auto;border-radius:50%;border:4px solid #1565c0;box-shadow:0 10px 24px rgba(20,33,61,.18)}
+@media(max-width:640px){.landingAvatar{gap:12px;padding:10px 12px}.landingAvatar .avatarPose{width:112px;height:112px}.landingAvatar p{font-size:17px}.heroAvatar{width:140px;height:140px}}
+@media print{.landingAvatar,.heroAvatar,.benefitAvatar{display:none!important}}
 </style>
 </head>
 <body>
@@ -600,6 +608,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
   <div class="pitch">
    <strong>למידה אישית לכיתות א׳–י״ב</strong>
    <h1>ברוכים הבאים למפ״ל<span>המורה הפרטי שלך</span></h1>
+<div class="landingAvatar"><div class="avatarPose pose-welcome" role="img" aria-label="מפ״ל, המורה המלווה של מפ״ל, מקבל את פני התלמידים בברכה עם ספר פתוח"></div><p>שלום, אני מפ״ל, המורה המאמן שלך. נכנסים, בוחרים כיתה ומקצוע, ומתחילים ללמוד יחד.</p></div>
    <p>מהקריאה הראשונה ועד לבגרות, מפ״ל מלווה אותך בדרך לרגע שבו אפשר להגיד ״הצלחתי לבד!״<br>מבדק פתיחה עוזר לזהות את הרמה שלך, ובמהלך התרגול מפ״ל מציעה מתי לחזק את הבסיס ומתי לעלות רמה.</p>
    <button id="begin">מתחילים ללמוד <span aria-hidden="true">←</span></button>
    <small>אפשר להתחיל מיד, בלי הרשמה</small>
@@ -624,7 +633,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
   <p>מפ״ל היא מערכת חכמה ללמידה ולתרגול במגוון מקצועות, מכיתה א׳ ועד י״ב. השיעורים משלבים נושאים מתוכניות הלימודים של משרד החינוך, תכני העשרה ותרגילים שפיתחנו בסיוע בינה מלאכותית (AI).</p>
  </div>
  <div class="benefits">
-  <div><b>לתלמידים</b><h2>מגלים איך לפתור לבד</h2><p>בוחרים נושא, נעזרים בדוגמה ומנסים בעצמכם. נתקעתם? מקבלים רמז ומשוב מיידי, ובודקים באילו נושאים כבר התקדמתם.</p><a href="#start">למרחב התלמידים ←</a></div>
+  <div><b>לתלמידים</b><div class="avatarPose pose-guide benefitAvatar" role="img" aria-label="מפ״ל מצביע ומכוון את התלמידים"></div><h2>מגלים איך לפתור לבד</h2><p>בוחרים נושא, נעזרים בדוגמה ומנסים בעצמכם. נתקעתם? מקבלים רמז ומשוב מיידי, ובודקים באילו נושאים כבר התקדמתם.</p><a href="#start">למרחב התלמידים ←</a></div>
   <div><b>למורים</b><h2>נותנים לכל תלמיד יעד משלו</h2><p>בוחרים נושא, רמה ויעד לתרגול, שולחים קישור למשימה ונעזרים בסיכומים שהתלמידים משתפים כדי לתכנן את השיעור הבא.</p><a href="#classroom">למרחב המורים ←</a></div>
   <div><b>להורים</b><h2>יודעים איפה אפשר לעזור</h2><p>פותחים יחד את מסך ההתקדמות בדפדפן שבו ילדכם לומד, רואים מה כבר תרגל ובוחרים נושא שכדאי לחזק בבית.</p><a href="#progress">לצפייה בהתקדמות ←</a></div>
  </div>
@@ -634,6 +643,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <div class="brandSub">מורה פרטי לתלמיד</div><div class="brandSlogan" style="font-size:clamp(20px,5vw,30px);font-weight:900;color:#ffd54f;margin-top:8px;text-align:center">המורה המאמן שלך</div>
 <h1 style="text-align:center">לומדים מכל מקום,<br><span class="hl">בקלות, בכיף ובמקצועיות</span></h1>
 <p class="lead">בוחרים חטיבה, כיתה ומקצוע לפי תוכניות משרד החינוך. מקבלים הסבר ברור, תרגול עם פתרונות, ורמה שמתאימה את עצמה לתשובות.</p>
+<div class="avatarPose pose-welcome heroAvatar" role="img" aria-label="מפ״ל מקבל את פני התלמידים בברכה"></div>
 <a class="cta" href="#start">מתחילים ללמוד</a>
 <p style="text-align:center;margin:12px 0 0"><a href="#pricing" style="color:#fff;font-weight:900;text-decoration:underline">להורים: מחירים והצטרפות</a> · <a href="#classroom" style="color:#fff;font-weight:900;text-decoration:underline">כניסת תלמידים ומורים</a></p>
 <div class="shareBar" data-share><b>משתפים את מפ״ל:</b></div>
