@@ -25,13 +25,14 @@
  });
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
-  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, ואני מוביל אתכם לשיעור שמתאים לכם.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
+  <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, ואני מוביל אתכם לשיעור שמתאים לכם.</p></div>
+  <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>אפשר להתחיל בכיתה או במקצוע.</p></div></div>
+  <div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>
   <p id="gradeNotice" role="status" hidden></p>
   <div class="mission">
    <label><input type="checkbox" id="adaptiveMode" aria-describedby="modeInfo" style="width:22px;height:22px;margin:0 0 0 8px;vertical-align:middle;accent-color:#007566"> התאמת רמה אוטומטית</label>
    <div id="modeInfo" role="status"></div>
   </div>
-  <div class="peak" id="welcome"><div id="suggest"><h2>מה נלמד היום?</h2><p>אפשר להתחיל בכיתה או במקצוע.</p></div></div>
   <button id="continueLesson" hidden>חזרה לשיעור האחרון ←</button>
   <div id="inbox" hidden></div><div class="library">
 

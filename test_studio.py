@@ -9,6 +9,9 @@ with sync_playwright() as p:
   t.set_default_timeout(8000)
   t.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/',wait_until='domcontentloaded')
   t.click('#begin')
+  banner=t.locator('#welcome').bounding_box()
+  for field in ['#year', '#courses']:
+   assert banner['y']+banner['height'] <= t.locator(field).bounding_box()['y']
   assert t.locator('#skills button').count()==0
   assert not t.locator('#gradeChoices').count()
   for grade in range(1,13):
