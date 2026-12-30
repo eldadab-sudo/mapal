@@ -22,6 +22,7 @@ with sync_playwright() as p:
     student=page(390)
     student.add_init_script("localStorage.setItem('mapal-auto-level','true')")
     student.goto(url)
+    student.click("#taskPersonal")
     assert '80%' in student.inner_text('.taskGoal')
     student.evaluate("""() => document.querySelectorAll('.diagQ').forEach(q=>{
       const options=q.querySelectorAll('.opt');
@@ -44,6 +45,7 @@ with sync_playwright() as p:
     student.click('#back')
     assert student.locator('#inbox>div').count()==1
     student.goto(url)
+    student.click("#taskPersonal")
     assert 'בסיסית' in student.inner_text('.taskGoal')
     assert student.locator('.stagePractice .q[data-done]').count()==5
     print('Teacher assignment, level adjustment and student summary OK')

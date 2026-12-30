@@ -9,6 +9,7 @@ with sync_playwright() as p:
     t.on('pageerror',lambda e:errors.append(str(e)))
     url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/'
     t.goto(url+('&' if '?' in url else '?')+'lesson=1-1-1-2&goal=80')
+    t.click("#taskPersonal")
     t.click('#steps button:nth-child(4)')
     t.click('.stagePractice .q:visible .opt')
     t.click('.pager button:last-child')

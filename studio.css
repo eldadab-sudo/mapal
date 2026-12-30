@@ -255,3 +255,14 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #growthBody div:nth-child(3){background:#fff5df}
 #growth .publicAction,#growth button{display:inline-block;margin:4px 0;white-space:normal}
 #growth small{display:block;color:#465f59;line-height:1.5}
+#taskEntry{box-sizing:border-box;width:min(440px,94vw);padding:clamp(16px,5vw,30px);margin:auto;color:#173f39;background:white;border:1px solid #cce4de;border-radius:22px;box-shadow:0 16px 42px #14544818;text-align:right;line-height:1.55;overflow-wrap:anywhere}
+#taskEntry::backdrop{background:#eaf6f4}
+#taskEntry strong{color:#006759}
+#taskEntry h2{font:700 25px/1.3 Arial;margin:8px 0}
+#taskEntry p{margin:10px 0;font:17px/1.5 Arial}
+#taskEntry button{width:100%;cursor:pointer;min-height:48px;border-radius:14px;padding:12px;margin:6px 0;border:1px solid #007465;background:white;color:#00594e;font:bold 17px Arial}
+#taskEntry #taskGuest{background:#006b5e;color:white}
+#taskEntry button:focus-visible{outline:3px solid #ac6200;outline-offset:2px}
+#taskEntry small{display:block;margin:6px auto;color:#3d5551;font-size:15px}
+#taskEntry #taskCancel{border:none;text-decoration:underline}
+#taskEntry #taskMessage:empty{display:none}

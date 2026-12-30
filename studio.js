@@ -385,16 +385,67 @@
  function sharedLesson(){
   const params=new URLSearchParams(location.search),value=params.get('lesson'),goal=Number(params.get('goal'));
   if(!value)return;
-  history.replaceState(null,'',location.pathname+(guestMode?'?guest=1':'')+location.hash);
+  const clearLink=()=>history.replaceState(null,'',location.pathname+(guestMode?'?guest=1':'')+'#learn');
   if(location.hash!=='#learn')return;
-  if(/^\d{1,2}-\d{1,3}-\d{1,3}-[123]$/.test(value)){
+  const task=params.has('goal');
+  if(/^\d{1,2}-\d{1,3}-\d{1,3}-[123]$/.test(value)&&
+     (!task||params.getAll('goal').length===1&&[60,80,100].includes(goal))){
    const [g,j,k,l]=value.split('-').map(Number);
-   if(g>=1&&g<=12&&subjectsFor(g)[j]?.topics[k]){
-    const existing=inbox.find(a=>a.grade===g&&a.subject===j&&a.topic===k&&(a.assignedLevel||a.level)===l&&a.goal===goal);
-    if(existing){resumeTask(existing);return}
-    grade=g;level=l;subject=j;draw();openTopic(j,k,[60,80,100].includes(goal)?goal:null);return;
+   const course=g>=1&&g<=12&&subjectsFor(g)[j];
+   if(course?.topics[k]){
+    function enter(){
+     clearLink();
+     const existing=inbox.find(a=>a.grade===g&&a.subject===j&&a.topic===k&&(a.assignedLevel||a.level)===l&&a.goal===goal);
+     if(existing){resumeTask(existing);return}
+     grade=g;level=l;subject=j;draw();openTopic(j,k,task?goal:null);
+    }
+    if(!task||guestMode){enter();return}
+    // Do not mount a lesson or reveal an earlier attempt until the learner chooses.
+    const gate=document.createElement('dialog');
+    gate.id='taskEntry';
+    gate.setAttribute('aria-labelledby','taskTitle');
+    gate.setAttribute('aria-describedby','taskInfo taskPrivacy');
+    gate.innerHTML=`
+     <strong>משימה מהמורה</strong>
+     <h2 id="taskTitle">${esc(course.topics[k])}</h2>
+     <p id="taskInfo">${esc(course.name)} · כיתה ${GRADE_NAMES[g-1]} · רמה ${LEVELS[l]} · יעד ${goal}%</p>
+     <p id="taskPrivacy">במחשב משותף כדאי להיכנס כאורח. התשובות יימחקו ברענון או בסיום.</p>
+     <button id="taskGuest" autofocus>כניסה כאורח</button>
+     <button id="taskPersonal">כניסה ושמירה בדפדפן הזה</button>
+     <small>במצב שמירה, מי שמשתמש בדפדפן הזה יוכל לראות את ההתקדמות.</small>
+     <p role="status" id="taskMessage"></p>
+     <button id="taskCancel">חזרה לדף הבית</button>`;
+    document.body.append(gate);
+    $('taskGuest').onclick=()=>{
+     const url=new URL(location.pathname,location.origin);
+     url.search=new URLSearchParams({guest:'1',lesson:value,goal}).toString();
+     url.hash='learn';
+     location.replace(url.href);
+    };
+    $('taskPersonal').onclick=()=>{
+     try{
+      const probe='mapal-check-'+Date.now();
+      learningStore.setItem(probe,'1');
+      learningStore.removeItem(probe);
+     }catch{
+      $('taskMessage').textContent='השמירה חסומה. אפשר לפתוח את המשימה כאורח.';
+      $('taskGuest').focus();
+      return;
+     }
+     gate.close();gate.remove();enter();
+    };
+    function cancel(){
+     clearLink();gate.close();gate.remove();
+     window.mapalShowView('home');
+     $('begin').focus({preventScroll:true});
+    }
+    gate.oncancel=e=>{e.preventDefault();cancel()};
+    $('taskCancel').onclick=cancel;
+    gate.showModal();
+    return;
    }
   }
+  clearLink();
   $('studio').insertAdjacentHTML('afterbegin','<p role="alert">השיעור בקישור אינו זמין. אפשר לבחור נושא מהרשימה.</p>');
  }
  const profile=read('mapal-profile');
