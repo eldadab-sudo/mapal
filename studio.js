@@ -4,7 +4,6 @@
  const last=read('mapal-route');
  let grade=0, subject=null, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
- document.querySelector('.skip').textContent='דילוג למסלול הלמידה';
  const more=$('more'), menu=$('navPanel');
  function toggleMenu(open){
   menu.hidden=!open;

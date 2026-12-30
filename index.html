@@ -17,7 +17,7 @@
 body{margin:0;font-family:Assistant,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.6}
 a{color:var(--brand)}button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
-.skip{position:absolute;right:-999px;background:#fff;padding:10px;z-index:9}.skip:focus{right:10px;top:10px}
+.skip{position:fixed;right:-999px;background:#fff;padding:10px;z-index:1000}.skip:focus{right:10px;top:10px}
 header{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--line);z-index:50;box-shadow:0 6px 22px rgba(20,33,61,.10)}
 .nav{max-width:1180px;margin:auto;display:flex;gap:18px;align-items:center;padding:12px 18px;flex-wrap:wrap}
 .logo{font-size:30px;font-weight:900;color:var(--brand);text-decoration:none}.logo small{display:block;font-size:13px;color:var(--muted);font-weight:700}
@@ -589,7 +589,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 </style>
 </head>
 <body>
-<a class="skip" href="#start">דילוג לבחירת חטיבה וכיתה</a>
+<a class="skip" href="#landing">דילוג לתוכן הראשי</a>
 <main id="top">
 <div id="guestNotice" hidden>מצב אורח · רענון או סיום יאפסו את הלמידה הזמנית <button id="endGuest">סיום ויציאה</button></div>
 <nav class="appBar" aria-label="ניווט ראשי">
@@ -2213,6 +2213,7 @@ document.addEventListener("click",function(e){
  function show(name,focusEl){
    if(!views[name]) name="learn";
    Object.keys(views).forEach(function(k){ views[k].forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden=(k!==name); }); });
+   document.querySelector(".skip").href="#"+views[name][0];
    if(hero) hero.hidden=(name!=="learn");
    document.querySelectorAll("[data-view]").forEach(function(b){ b.setAttribute("aria-current", b.dataset.view===name?"page":"false"); });
    try{ history.replaceState(null,"","#"+name); }catch(e){}
@@ -2228,6 +2229,15 @@ document.addEventListener("click",function(e){
  document.addEventListener("click",function(e){
    var a=e.target.closest?e.target.closest("a[href^='#']"):null; if(!a||a.classList.contains("shareBtn")) return;
    var id=a.getAttribute("href").slice(1); if(!id) return;
+   if(a.classList.contains("skip")){
+     e.preventDefault();
+     e.stopPropagation();
+     var content=document.getElementById(id);
+     content.tabIndex=-1;
+     content.focus({preventScroll:true});
+     window.scrollTo({top:0,behavior:"instant"});
+     return;
+   }
    var view=null;
    Object.keys(views).forEach(function(k){ if(views[k].indexOf(id)>=0) view=k; });
    if(id==="top"||id==="start") view="learn";
@@ -2480,7 +2490,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 
 
 <script src="practice.js?v=7"></script>
-<script src="studio.js?v=32"></script>
+<script src="studio.js?v=33"></script>
 <script src="progress.js?v=1"></script>
 
 
