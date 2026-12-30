@@ -364,11 +364,11 @@
  }
  $('erase').onclick=()=>{
   if(guestMode)return;
-  if(!confirm('למחוק לצמיתות את ההתקדמות, הסימונים בתוכנית האישית, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו?'))return;
+  if(!confirm('למחוק לצמיתות את ההתקדמות, הסימונים בתוכנית האישית, השיעור האחרון ונתוני החשבונות והכיתות מגרסאות קודמות בדפדפן הזה לכל המשתמשים בו? גם שיעורים פתוחים בלשוניות רגילות ייסגרו.'))return;
   try{
    learningStore.clearPlans();
    for(const key of ['inbox','tasks','profile','route','progress','adaptive-v1','auto-level','practice-rounds-v1','recent-prompts','topic-mastery-v1','accounts-v1','classroom-v1','session-v1','student-progress-v1'])learningStore.removeItem('mapal-'+key);
-   history.replaceState(null,'',location.pathname+'#learn');location.reload();
+   learningStore.finishReset();
   }catch{$('eraseStatus').textContent='לא הצלחנו להשלים את המחיקה. בדקו את הגדרות האחסון של הדפדפן.'}
  };
  function lessonURL(){

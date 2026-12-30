@@ -825,7 +825,7 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <div class="pageAvatar"><div class="avatarPose pose-think" role="img" aria-label="מפ״ל חושב ועוזר למצוא תשובה"></div><p>יש שאלה? כאן מוצאים תשובות ברורות על עזרה, פרטיות והשימוש באתר.</p></div>
  <h3>איך חוזרים לשיעור?</h3><p>בלוח הלמידה בוחרים ״חזרה לשיעור האחרון״. שיעור עצמאי נפתח מהתחלה. במשימות שקיבלתם מהמורה נשמרים שלב הלמידה ותשובות התרגול. האבחון והמבחן אינם נשמרים להמשך.</p>
  <h3>למידה במכשיר משותף</h3><p>במצב אורח מפ״ל לא קוראת את נתוני הלמידה השמורים ולא מעדכנת אותם. התרגול זמין רק עד לרענון הדף או לסיום. לחצו על ״סיום ויציאה״ לפני העברת המכשיר. מצב אורח אינו נועל את הגישה למצב הרגיל ואינו מוחק היסטוריית גלישה.</p>
- <h3>מה נשמר במצב רגיל?</h3><p>מפ״ל שומרת את המשימות שיצרתם וקיבלתם, את תשובות התרגול במשימות, את השיעור האחרון, את הסימונים בתוכנית האישית, נקודות, שש תוצאות אחרונות לכל נושא ורמה ואת תוצאות התרגול בדפדפן זה. כל מי שמשתמש באותו פרופיל דפדפן עשוי לראות את ההתקדמות. מחיקת נתוני הדפדפן עלולה לאפס אותה. האתר מתארח ב־<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>, שמתעד כתובות IP לצורכי אבטחה.</p>
+ <h3>מה נשמר במצב רגיל?</h3><p>מפ״ל שומרת את המשימות שיצרתם וקיבלתם, את תשובות התרגול במשימות, את השיעור האחרון, את הסימונים בתוכנית האישית, נקודות, שש תוצאות אחרונות לכל נושא ורמה ואת תוצאות התרגול בדפדפן זה. כל מי שמשתמש באותו פרופיל דפדפן עשוי לראות את ההתקדמות. מחיקת נתוני מפ״ל מאפסת גם שיעורים פתוחים בלשוניות רגילות באותו דפדפן. קבצים שהורדתם נשארים במכשיר. האתר מתארח ב־<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a>, שמתעד כתובות IP לצורכי אבטחה.</p>
  <button type="button" class="btn" id="erase">מחיקת נתוני מפ״ל במכשיר הזה</button><p role="status" id="eraseStatus"></p></section>
 </main>
 <footer>מפ״ל — מורה פרטי לתלמיד · מכיתה א׳ ועד י״ב
@@ -836,16 +836,49 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 const guestMode=new URLSearchParams(location.search).get("guest")==="1";
 const planPrefix="mapalPlanDone|";
 const learningStore=(()=>{
- if(!guestMode)return {
-  getItem:key=>localStorage.getItem(key),
-  setItem:(key,value)=>localStorage.setItem(key,value),
-  removeItem:key=>localStorage.removeItem(key),
-  clearPlans(){
-   for(const key of Object.keys(localStorage)){
-    if(key.startsWith(planPrefix))localStorage.removeItem(key);
-   }
+ if(!guestMode){
+  // An inactive tab may resume before its queued storage event is delivered.
+  const resetKey='mapal-reset-count';
+  let version=null,closing=false;
+  try{version=localStorage.getItem(resetKey)}catch{}
+  function returnToStart(){
+   if(closing)return;
+   closing=true;
+   document.documentElement.hidden=true;
+   history.replaceState(null,'',location.pathname+'#learn');
+   location.reload();
   }
- };
+  function current(){
+   if(!closing&&localStorage.getItem(resetKey)===version)return true;
+   returnToStart();
+   return false;
+  }
+  function recheck(){try{current()}catch{}}
+  window.addEventListener('storage',event=>{
+   if(event.storageArea!==localStorage)return;
+   if(event.key===null)returnToStart();
+   else if(event.key===resetKey)recheck();
+  });
+  window.addEventListener('pageshow',recheck);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
+  return {
+   getItem:key=>localStorage.getItem(key),
+   setItem(key,value){if(current())localStorage.setItem(key,value)},
+   removeItem(key){if(current())localStorage.removeItem(key)},
+   clearPlans(){
+    if(!current())return;
+    for(const key of Object.keys(localStorage)){
+     if(key.startsWith(planPrefix))localStorage.removeItem(key);
+    }
+   },
+   finishReset(){
+    if(!current())return;
+    // Only a counter remains, with no identity, time or study data.
+    localStorage.setItem(resetKey,String((Number(version)||0)+1));
+    returnToStart();
+   }
+  };
+ }
  const memory=new Map();
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
  return {
@@ -2429,7 +2462,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 
 
 <script src="practice.js?v=7"></script>
-<script src="studio.js?v=25"></script>
+<script src="studio.js?v=26"></script>
 <script src="progress.js?v=1"></script>
 
 
