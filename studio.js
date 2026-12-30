@@ -5,20 +5,24 @@
  let grade=0, subject=null, level=LEVELS[last.level]?last.level:2;
  start.setAttribute('aria-label','מסלול הלמידה');
  document.querySelector('.skip').textContent='דילוג למסלול הלמידה';
- document.querySelectorAll('.appTabs button').forEach((b,i)=>b.textContent=['כניסת תלמידים','התקדמות','כניסת מורים','תוכנית אישית','עזרה ופרטיות'][i]);
- const tabs=document.querySelector('.appTabs');
- tabs.children[0].after(tabs.children[2]);
- const more=document.createElement('button');
- more.id='more';more.textContent='עוד ▾';more.setAttribute('aria-expanded','false');
- tabs.after(more);
+ const more=$('more'), menu=$('navPanel');
  function toggleMenu(open){
-  tabs.classList.toggle('expanded',open);
-  more.setAttribute('aria-expanded',open);
-  more.textContent=open?'סגירה':'עוד ▾';
+  menu.hidden=!open;
+  more.setAttribute('aria-expanded',String(open));
  }
- more.onclick=()=>toggleMenu(!tabs.classList.contains('expanded'));
- document.addEventListener('click',e=>{if(e.target!==more)toggleMenu(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+ more.onclick=()=>toggleMenu(menu.hidden);
+ document.addEventListener('click',e=>{
+  if(menu.hidden||more.contains(e.target))return;
+  if(menu.contains(e.target)&&!e.target.closest('button'))return;
+  if(menu.contains(e.target))more.focus({preventScroll:true});
+  toggleMenu(false);
+ });
+ document.addEventListener('focusin',e=>{
+  if(!menu.hidden&&!menu.contains(e.target)&&e.target!==more)toggleMenu(false);
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!menu.hidden){toggleMenu(false);more.focus()}
+ });
  start.insertAdjacentHTML('afterbegin',`
  <div id="studio">
   <p class="access">למידה פתוחה ללא הרשמה · ההתקדמות נשמרת בדפדפן הזה · <a href="#contact">פרטיות</a></p><h1>הלמידה שלי</h1><div class="landingAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע עליך ומכוון אותך בלמידה"></div><p>שלום, אני מפ״ל. בוחרים כיתה ומקצוע, ואני מוביל אתכם לשיעור שמתאים לכם.</p></div><div class="pick"><select id="year" aria-label="כיתה">${GRADE_NAMES.map((n,i)=>'<option value="'+(i+1)+'">כיתה '+esc(n)+'</option>').join('')}</select><select id="courses" aria-label="בחירת מקצוע"></select></div>

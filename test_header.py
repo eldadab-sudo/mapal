@@ -9,7 +9,14 @@ with sync_playwright() as p:
         t.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8192/')
         assert t.locator('.appLogo small').is_visible()
         assert t.evaluate('document.body.scrollWidth') == width
+        t.focus("#more")
+        t.keyboard.press("Enter")
+        t.keyboard.press("Tab")
+        assert t.evaluate("document.activeElement.dataset.view")=="progress"
+        t.keyboard.press("Escape")
+        assert t.evaluate("document.activeElement.id")=="more" and not t.is_visible("#navPanel")
         for view in ['reach','about','pricing','register']:
+            if view != "register": t.click("#more")
             t.click(f'.infoNav [data-view={view}]')
             assert t.locator('#'+view).is_visible()
         t.select_option('#regGrade','6')

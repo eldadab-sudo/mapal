@@ -13,7 +13,7 @@ with sync_playwright() as p:
   t.click('.appLogo')
   assert t.is_visible('#begin')
   for view in ["landing","about"]:
-   if view=="about": t.click(".infoNav [data-view=about]")
+   if view=="about": t.click("#more"); t.click(".infoNav [data-view=about]")
    content=t.inner_text("#"+view)
    assert all(word in content for word in ["AI","משרד החינוך","העשרה","תלמידים","מורים","הורים","מבדק"])
    assert t.evaluate("document.body.scrollWidth")==w

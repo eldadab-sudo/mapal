@@ -266,3 +266,31 @@ body{background:#f6f9f8!important;color:var(--forest);padding:0!important;font-f
 #taskEntry small{display:block;margin:6px auto;color:#3d5551;font-size:15px}
 #taskEntry #taskCancel{border:none;text-decoration:underline}
 #taskEntry #taskMessage:empty{display:none}
+
+/* Main navigation */
+#top .appBar{display:flex;align-items:center;gap:28px;padding-block:16px;clip-path:none;box-shadow:0 1px 0 var(--line),0 6px 22px #103d3d06;border:0;border-radius:0 0 20px 20px}
+#top .appLogo{display:grid;gap:1px;line-height:1.05;letter-spacing:-1px;margin-inline-end:auto}
+#top .appLogo small{border:0;padding:0;font:normal 14px/1.35 Arial;letter-spacing:0;color:#456360}
+#top .roleLinks,#top .infoNav{display:flex;align-items:center;width:auto;gap:10px}
+#top .appBar button{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;min-height:44px;border:0;border-radius:12px;background:transparent;font:bold 16px Arial;color:var(--forest);cursor:pointer;white-space:nowrap}
+.appBar svg{width:21px;height:21px;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#top .appBar button:is(:hover,[aria-current=page],[aria-expanded=true]){background:#e1f5ef;color:#005347}
+#top .appBar [data-view=register]{background:var(--teal);color:white;padding-inline:24px}
+#top .appBar [data-view=register]:hover{background:#004f45}
+#top .appBar #more{width:44px;padding:0;border:1px solid #d0e1dc}
+#top .appBar :focus-visible{outline:3px solid #1765b3;outline-offset:2px}
+#navPanel{position:absolute;inset-inline-end:16px;top:calc(100% + 6px);padding:12px;width:min(280px,90vw);box-sizing:border-box;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px #103d3d22;max-height:calc(100dvh - 150px);overflow:auto}
+#navPanel strong{display:block;padding:6px 14px;color:#526d69;font-size:14px}
+#navPanel strong:not(:first-child){border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+#top #navPanel button{justify-content:start;width:100%}
+@media(max-width:760px){
+ #top .appBar{position:relative;flex-wrap:wrap;gap:10px;padding-block:12px}
+ #top .roleLinks{order:3;width:100%;background:#f1f7f5;border-radius:13px;gap:0}
+ #top .roleLinks button{flex:1;padding:0 2px;gap:5px;font-size:15px}
+ #top .appLogo{font-size:26px}
+ #top .appLogo small{font-size:13px}
+ #top .appBar [data-view=register]{padding-inline:16px}
+ #top .roleLinks svg{width:18px}
+}
+@media(max-width:355px){#top .roleLinks svg{display:none}}
+@media(min-width:761px){#top .roleLinks{margin-inline-end:auto}}
