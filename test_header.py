@@ -15,9 +15,12 @@ with sync_playwright() as p:
         assert t.evaluate("document.activeElement.dataset.view")=="progress"
         t.keyboard.press("Escape")
         assert t.evaluate("document.activeElement.id")=="more" and not t.is_visible("#navPanel")
-        for view in ['reach','about','pricing','register']:
+        for view in ['progress','plan','reach','about','contact','pricing','register']:
             if view != "register": t.click("#more")
-            t.click(f'.infoNav [data-view={view}]')
+            t.focus(f'.infoNav [data-view={view}]')
+            t.keyboard.press('Enter')
+            assert not t.is_visible('#navPanel')
+            assert t.locator(f'#{view} h2:focus').count()==1, (view,t.evaluate('document.activeElement.id'))
             assert t.locator('#'+view).is_visible()
         t.select_option('#regGrade','6')
         t.select_option('#regLevel','3')

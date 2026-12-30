@@ -12,10 +12,18 @@
  }
  more.onclick=()=>toggleMenu(menu.hidden);
  document.addEventListener('click',e=>{
-  if(menu.hidden||more.contains(e.target))return;
-  if(menu.contains(e.target)&&!e.target.closest('button'))return;
-  if(menu.contains(e.target))more.focus({preventScroll:true});
+  if(more.contains(e.target))return;
+  const entry=e.target.closest('.infoNav button[data-view]');
+  if(menu.contains(e.target)&&!entry)return;
   toggleMenu(false);
+  if(entry){
+   const section=$(entry.dataset.view);
+   const heading=section && $(section.getAttribute('aria-labelledby'));
+   if(heading && !section.hidden){
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+   }
+  }
  });
  document.addEventListener('focusin',e=>{
   if(!menu.hidden&&!menu.contains(e.target)&&e.target!==more)toggleMenu(false);
