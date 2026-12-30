@@ -460,6 +460,13 @@
   $('regStatus').textContent=guestMode?'הבחירה זמנית עד לרענון או לסיום.':'פרופיל הלמידה שמור בדפדפן הזה.';
   grade=profile.grade;level=profile.level;
  }
+ const profileContinue=$('profileContinue');
+ profileContinue.hidden=!registered;
+ function invalidateChoice(){
+  profileContinue.hidden=true;
+  $('regStatus').textContent=guestMode?'לחצו על ״בחירה זמנית״ כדי להשתמש בבחירה החדשה.':'הבחירה החדשה עדיין לא נשמרה.';
+ }
+ $('profile').addEventListener('change',invalidateChoice);
  const temporaryStudy=$('temporaryStudy');
  temporaryStudy.hidden=guestMode;
  temporaryStudy.onclick=()=>{
@@ -472,9 +479,11 @@
    learningStore.setItem('mapal-profile',JSON.stringify(data));
    learningStore.removeItem('mapal-route');
   }catch{
+   profileContinue.hidden=true;
    $('regStatus').textContent='השמירה חסומה. לחצו על ״להתחיל בלי לשמור״ כדי ללמוד בכיתה וברמה שבחרתם עד לרענון הדף.';
    return;
   }
+  profileContinue.hidden=false;
   registered=true;Object.assign(profile,data);grade=data.grade;level=data.level;subject=null;delete last.grade;
   $('back').click();
   $('regStatus').textContent=guestMode?'הבחירה זמנית עד לרענון או לסיום.':'הפרופיל נשמר. אפשר לעבור ללמידה.';

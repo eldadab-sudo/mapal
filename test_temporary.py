@@ -13,10 +13,14 @@ with sync_playwright() as p:
             page.add_init_script("Storage.prototype.setItem=()=>{throw new DOMException('Blocked','SecurityError')}")
         page.reload()
         page.click('.infoNav [data-view=register]')
+        assert page.is_visible('#profileContinue')
         page.select_option('#regGrade','12')
         page.select_option('#regLevel','3')
+        assert not page.is_visible('#profileContinue')
+        assert 'עדיין לא נשמרה' in page.inner_text('#regStatus')
         if blocked:
             page.click('#regSubmit')
+            assert not page.is_visible('#profileContinue')
             assert 'חסומה' in page.inner_text('#regStatus')
         assert page.evaluate('document.documentElement.scrollWidth') <= width
         page.click('#temporaryStudy')

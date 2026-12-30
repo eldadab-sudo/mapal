@@ -786,15 +786,15 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <p><a href="#contact">לעזרה ולמידע על פרטיות</a></p></section>
 <section id="register" aria-labelledby="regTitle">
 <h2 id="regTitle">הרשמה</h2>
-<div class="pageAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע ומכוון להרשמה"></div><p>עוד צעד קטן ומתחילים: ממלאים פרטים, והלמידה נשמרת ומתקדמת איתך.</p></div>
-<p>בחרו כיתה ורמת התחלה לפרופיל הלמידה במכשיר הזה. אפשר לשנות אותן בכל עת.</p>
-<p>ההרשמה חינם ורשות. הפרופיל נשמר בדפדפן הזה בלבד, ללא שם או סיסמה. ההתקדמות משותפת לכל מי שמשתמש בדפדפן.</p>
+<div class="pageAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע ומכוון להרשמה"></div><p>בחרו כיתה ורמה כדי להתחיל ללמוד בחינם.</p></div>
+<p>במכשיר משותף כדאי לבחור ״להתחיל בלי לשמור״. ההתקדמות תימחק ברענון הדף או בסיום מצב האורח.</p>
+<p>אם תשמרו כאן, כל מי שמשתמש בדפדפן הזה יוכל לראות את ההתקדמות ולעדכן אותה. השמירה היא במכשיר הזה בלבד, בלי חשבון או סיסמה.</p>
 <form id="profile"><label for="regGrade">כיתה</label><select id="regGrade"></select>
 <label for="regLevel">רמת התחלה</label><select id="regLevel"></select>
-<button class="publicAction" id="regSubmit">הרשמה בחינם</button></form>
+<button class="publicAction" id="regSubmit">שמירה בדפדפן הזה</button></form>
 <p id="regStatus" role="status"></p>
 <button id="temporaryStudy" class="publicAction" hidden>להתחיל בלי לשמור</button>
-<a href="#start">מעבר ללמידה</a></section>
+<a id="profileContinue" hidden href="#start">מעבר ללמידה</a></section>
 <section id="pricing" aria-labelledby="pricing-h">
 <h2 id="pricing-h">עלויות ומנויים</h2>
 <div class="pageAvatar"><div class="avatarPose pose-value" role="img" aria-label="מפ״ל מציג להורים את המסלולים"></div><p>להורים: בוחרים מסלול שמתאים למשפחה, ומתחילים ללמוד מיד.</p></div>
@@ -2470,7 +2470,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 
 
 <script src="practice.js?v=7"></script>
-<script src="studio.js?v=28"></script>
+<script src="studio.js?v=29"></script>
 <script src="progress.js?v=1"></script>
 
 
