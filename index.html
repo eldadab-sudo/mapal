@@ -792,7 +792,9 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <form id="profile"><label for="regGrade">כיתה</label><select id="regGrade"></select>
 <label for="regLevel">רמת התחלה</label><select id="regLevel"></select>
 <button class="publicAction" id="regSubmit">הרשמה בחינם</button></form>
-<p id="regStatus" role="status"></p><a href="#start">מעבר ללמידה</a></section>
+<p id="regStatus" role="status"></p>
+<button id="temporaryStudy" class="publicAction" hidden>להתחיל בלי לשמור</button>
+<a href="#start">מעבר ללמידה</a></section>
 <section id="pricing" aria-labelledby="pricing-h">
 <h2 id="pricing-h">עלויות ומנויים</h2>
 <div class="pageAvatar"><div class="avatarPose pose-value" role="img" aria-label="מפ״ל מציג להורים את המסלולים"></div><p>להורים: בוחרים מסלול שמתאים למשפחה, ומתחילים ללמוד מיד.</p></div>
@@ -880,6 +882,12 @@ const learningStore=(()=>{
   };
  }
  const memory=new Map();
+ // Transfer only the two choices in a fragment, then forget them on reload.
+ const temporary=/^#temporary-([1-9]|1[0-2])-([1-3])$/.exec(location.hash);
+ if(temporary){
+  memory.set('mapal-profile',JSON.stringify({grade:+temporary[1],level:+temporary[2]}));
+  history.replaceState(null,'',location.pathname+'?guest=1#learn');
+ }
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
  return {
   getItem:key=>memory.get(key)??null,
@@ -2462,7 +2470,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 
 
 <script src="practice.js?v=7"></script>
-<script src="studio.js?v=27"></script>
+<script src="studio.js?v=28"></script>
 <script src="progress.js?v=1"></script>
 
 

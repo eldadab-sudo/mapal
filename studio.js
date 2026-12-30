@@ -360,6 +360,7 @@
   $('endGuest').onclick=()=>location.replace(location.pathname+'#home');
   $('register').querySelector('p').textContent='במצב אורח אפשר לבחור כיתה ורמת התחלה ללמידה הנוכחית בלבד.';
   $('register').querySelectorAll('p')[1].textContent='לשמירת פרופיל קבוע יש לסיים את מצב האורח.';
+  $('register').querySelectorAll('p')[2].hidden=true;
   $('regSubmit').textContent='בחירה זמנית';
  }
  $('erase').onclick=()=>{
@@ -455,10 +456,15 @@
  $('regGrade').value=registered?profile.grade:1;
  $('regLevel').value=registered?profile.level:level;
  if(registered){
-  $('regSubmit').textContent='עדכון הפרופיל';
-  $('regStatus').textContent='פרופיל הלמידה שמור בדפדפן הזה.';
+  $('regSubmit').textContent=guestMode?'בחירה זמנית':'עדכון הפרופיל';
+  $('regStatus').textContent=guestMode?'הבחירה זמנית עד לרענון או לסיום.':'פרופיל הלמידה שמור בדפדפן הזה.';
   grade=profile.grade;level=profile.level;
  }
+ const temporaryStudy=$('temporaryStudy');
+ temporaryStudy.hidden=guestMode;
+ temporaryStudy.onclick=()=>{
+  location.replace(location.pathname+'?guest=1#temporary-'+$('regGrade').value+'-'+$('regLevel').value);
+ };
  $('profile').onsubmit=e=>{
   e.preventDefault();
   const data={grade:+$('regGrade').value,level:+$('regLevel').value};
@@ -466,13 +472,13 @@
    learningStore.setItem('mapal-profile',JSON.stringify(data));
    learningStore.removeItem('mapal-route');
   }catch{
-   $('regStatus').textContent='השמירה חסומה בדפדפן. אפשר להמשיך ללמוד ללא הרשמה.';
+   $('regStatus').textContent='השמירה חסומה. לחצו על ״להתחיל בלי לשמור״ כדי ללמוד בכיתה וברמה שבחרתם עד לרענון הדף.';
    return;
   }
   registered=true;Object.assign(profile,data);grade=data.grade;level=data.level;subject=null;delete last.grade;
   $('back').click();
   $('regStatus').textContent=guestMode?'הבחירה זמנית עד לרענון או לסיום.':'הפרופיל נשמר. אפשר לעבור ללמידה.';
-  $('regSubmit').textContent='עדכון הפרופיל';
+  $('regSubmit').textContent=guestMode?'בחירה זמנית':'עדכון הפרופיל';
  };
  setupTeacher();
  $('year').prepend(new Option('בחירת כיתה','0'));
