@@ -54,6 +54,18 @@ def account(request):
         "trial":status, "live":settings.LIVE, "terms":settings.TERMS_URL,
     })
 
+def learning_scope(user):
+    return salted_hmac("mapal.learning", f"{user.pk}:{user.date_joined}",
+                       algorithm="sha256").hexdigest() + ":"
+
+
+@never_cache
+def lesson_session(request):
+    if not request.user.is_authenticated or not membership(request.user, live=settings.LIVE)["active"]:
+        return HttpResponse(status=403)
+    return HttpResponse(learning_scope(request.user), content_type="text/plain")
+
+
 @never_cache
 @login_required
 def learn(request, asset="index.html"):
@@ -65,9 +77,8 @@ def learn(request, asset="index.html"):
     if asset == "index.html":
         html = source.read_text(encoding="utf-8")
         # Keep browser progress separate without embedding a name or account ID.
-        scope = salted_hmac("mapal.learning", f"{request.user.pk}:{request.user.date_joined}",
-                            algorithm="sha256").hexdigest()
-        html = html.replace("<html ", f'<html data-store-scope="{scope}:" ', 1)
+        scope = learning_scope(request.user)
+        html = html.replace("<html ", f'<html data-store-scope="{scope}" ', 1)
         marker = '<strong>מידע ועזרה</strong>'
         return HttpResponse(html.replace(marker,
             '<a href="/" style="display:block;padding:12px">המנוי שלי ויציאה</a>' + marker, 1))
@@ -75,6 +86,7 @@ def learn(request, asset="index.html"):
 
 
 urlpatterns = [
+    path("lesson-session/", lesson_session),
     path("recovery-code/", recovery.issue), path("recover/", recovery.recover),
     path("learn/",learn), path("learn/<str:asset>",learn),
     path("checkout/",billing.create),path("confirm/",billing.confirm),

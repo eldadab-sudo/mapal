@@ -1,5 +1,14 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{% if form and not signup %}
+<script>
+if ('BroadcastChannel' in window) {
+ const channel=new BroadcastChannel('mapal-session');
+ channel.postMessage('check');
+ channel.close();
+}
+</script>
+{% endif %}
 <title>מפ״ל | חשבון מבוגר</title>
 <style>
 body{background:#edf8f5;font:17px/1.55 Arial;color:#103d3d;margin:16px}

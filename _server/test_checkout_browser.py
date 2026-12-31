@@ -27,7 +27,7 @@ class CheckoutBrowser(LiveServerTestCase):
                                   capture="second",paid_at=timezone.now())
         with sync_playwright() as p:
             browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-            page=browser.new_page(viewport={"width":360,"height":800})
+            page=browser.new_context(viewport={"width":360,"height":800}).new_page()
             page.set_default_timeout(15000)
             page.goto(self.live_server_url+'/login/')
             self.assertIn("id_username",page.content(),page.inner_text("body")[:140])
@@ -54,8 +54,14 @@ class CheckoutBrowser(LiveServerTestCase):
             page.wait_for_selector("#enterLessons")
             page.goto(self.live_server_url+'/learn/')
             page.evaluate("learningStore.setItem('mapalPlanDone|demo','first')")
+            lesson=page
+            page=lesson.context.new_page()
             page.goto(self.live_server_url+'/')
             page.click('[action="/logout/"] button')
+            lesson.wait_for_url("**/login/**",timeout=6000)
+            self.assertEqual(lesson.locator("#year").count(),0)
+            self.assertEqual(page.request.get(self.live_server_url+'/lesson-session/').status,403)
+            lesson.close()
             for name in ("second","buyer"):
                 page.fill('#id_username',name)
                 page.fill('#id_password',password)
