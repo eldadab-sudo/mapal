@@ -1,3 +1,4 @@
+import recovery
 from billing.access import membership
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse
@@ -69,6 +70,7 @@ def learn(request, asset="index.html"):
 
 
 urlpatterns = [
+    path("recovery-code/", recovery.issue), path("recover/", recovery.recover),
     path("learn/",learn), path("learn/<str:asset>",learn),
     path("checkout/",billing.create),path("confirm/",billing.confirm),
     path("",account),

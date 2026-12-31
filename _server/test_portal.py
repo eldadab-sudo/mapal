@@ -173,3 +173,31 @@ class LiveIsolation(TestCase):
         self.assertEqual(lookup.call_count,3)
         self.assertRedirects(self.client.get("/learn/"),"/")
         self.assertContains(self.client.get("/confirm/?token=PAY1"),"החזר מלא")
+
+
+class RecoveryTests(TestCase):
+    def test_rotation_reset_and_replay(self):
+        from billing.models import RecoveryCode
+        password = secrets.token_urlsafe(24)
+        user = get_user_model().objects.create_user("demo", password=password)
+        self.client.force_login(user)
+        def issue():
+            response = self.client.post("/recovery-code/", {"password":password})
+            self.assertIn("no-store", response["Cache-Control"])
+            return response.context["code"]
+        self.client.post("/recovery-code/", {"password":"wrong"})
+        self.assertFalse(RecoveryCode.objects.exists())
+        old, current = issue(), issue()
+        self.assertNotEqual(current, RecoveryCode.objects.get().digest)
+        guest = Client()
+        def reset(code, value):
+            return guest.post("/recover/", {"code":code, "new_password1":value,
+                                            "new_password2":value})
+        new = secrets.token_urlsafe(24)
+        self.assertEqual(reset(old,new).status_code,200)
+        self.assertEqual(reset(current,"123").status_code,200)
+        self.assertEqual(reset(current,new).status_code,302)
+        self.assertEqual(reset(current,password).status_code,200)
+        self.assertEqual(self.client.get("/").status_code,302)
+        self.assertFalse(RecoveryCode.objects.exists())
+        self.assertRedirects(guest.post("/login/",dict(username="demo",password=new)),"/")

@@ -40,6 +40,7 @@ class CheckoutBrowser(LiveServerTestCase):
             page.get_by_text('מנוי בדיקה פעיל',exact=True).wait_for()
             self.assertEqual(provider.call_count,2)
             page.click("#enterLessons")
+            page.wait_for_selector("#year", state="attached")
             page.click("#begin")
             page.wait_for_selector("#year")
             self.assertEqual(page.evaluate("document.documentElement.scrollWidth"),360)

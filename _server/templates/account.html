@@ -8,7 +8,19 @@ h1{font-size:26px}input:not([type=checkbox]),button{display:block;width:100%;pad
 button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16px 0}a{color:#00594e}.errorlist{color:#922018}.helptext{font-size:15px}
 </style>
 <main><b>מפ״ל · חשבון מבוגר</b>
-{% if alias %}
+{% if code %}
+<h1>קוד השחזור שלך</h1>
+<p>הקוד מוצג פעם אחת. שמרו אותו במנהל סיסמאות פרטי. מי שמחזיק בו יכול להחליף את הסיסמה.</p>
+<code dir="ltr" id="recoveryCode">{{ code }}</code>
+<p><a href="/">שמרתי את הקוד, חזרה לחשבון</a></p>
+{% elif issue or recover %}
+<h1>{% if issue %}יצירת קוד שחזור{% else %}בחירת סיסמה חדשה{% endif %}</h1>
+{% if issue %}<p>קוד חדש מבטל את הקוד הקודם. כדי ליצור קוד חד־פעמי הזינו את הסיסמה הנוכחית.</p>
+{% else %}<p>הזינו את הקוד ששמרתם בחשבון. לאחר השימוש צרו קוד חדש. בלי קוד שמור אין אפשרות לאפס סיסמה כאן.</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button>{% if issue %}יצירת קוד{% else %}שמירת סיסמה חדשה{% endif %}</button></form>
+<a href="/">חזרה</a>
+{% elif alias %}
 <h1>שלום, {{ alias }}</h1><section aria-label="מצב המנוי" style="background:#edf8f5;border-radius:16px;padding:16px">
 {% if trial.expires %}
 <strong>{% if live %}{% if trial.active %}מנוי פעיל{% else %}המנוי הסתיים{% endif %}{% elif trial.active %}מנוי בדיקה פעיל{% else %}מנוי הבדיקה הסתיים{% endif %}</strong>
@@ -21,11 +33,12 @@ button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16p
 <p>המנוי מאפשר כניסה לשיעורים דרך החשבון. התכנים זמינים גם <a href="https://eldadab-sudo.github.io/mapal/">באתר החינמי</a>. ההתקדמות נשמרת במכשיר בלבד.</p>
 <label><input type="checkbox" name="terms" value="accepted" required> קראתי ואישרתי את <a href="{{ terms }}" target="_blank" rel="noopener noreferrer">תנאי הרכישה והביטול</a></label>
 <button>המשך ל־PayPal</button>{% else %}<button>מעבר לסביבת בדיקה</button>{% endif %}</form>{% endif %}
+<p><a href="/recovery-code/">יצירת קוד שחזור למקרה ששכחתם סיסמה</a></p>
 <form action="/logout/" method="post">{% csrf_token %}<button>יציאה מהחשבון</button></form>
 {% else %}
 <h1>{% if signup %}יצירת חשבון למבוגרים{% else %}כניסה לחשבון{% endif %}</h1>
-<p>השתמשו בכינוי בלבד, בלי שם אמיתי, טלפון, תעודת זהות או פרטים של ילדים. אין עדיין אפשרות לשחזר סיסמה.</p>
+<p>השתמשו בכינוי בלבד, בלי שם אמיתי, טלפון, תעודת זהות או פרטים של ילדים. אחרי הכניסה צרו קוד שחזור ושמרו אותו במקום פרטי.</p>
 <form method="post">{% csrf_token %}{{ form.as_p }}
 <button>{% if signup %}יצירת חשבון{% else %}כניסה{% endif %}</button></form>
-{% if signup %}<a href="/login/">כבר יש לי חשבון</a>{% else %}<a href="/signup/">יצירת חשבון למבוגרים</a>{% endif %}
+{% if signup %}<a href="/login/">כבר יש לי חשבון</a>{% else %}<p><a href="/recover/">שכחתם סיסמה?</a></p><a href="/signup/">יצירת חשבון למבוגרים</a>{% endif %}
 {% endif %}</main></html>

@@ -10,3 +10,8 @@ class TrialOrder(models.Model):
     capture=models.CharField(max_length=64,unique=True,null=True)
     paid_at=models.DateTimeField(null=True)
     refund_verified_at=models.DateTimeField(null=True)
+
+
+class RecoveryCode(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64, unique=True)
