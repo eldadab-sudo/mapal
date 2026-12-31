@@ -27,6 +27,25 @@ with sync_playwright() as p:
     t.click('#steps button:nth-child(4)')
     t.locator('.stagePractice .q:visible .opt').first.click()
     assert t.evaluate('state.answered')==1
+    t.click('#more')
+    t.click('[data-view=progress]')
+    dialogs, downloads = [], []
+    t.on('download',lambda file: downloads.append(file))
+    def decide(dialog):
+        dialogs.append(dialog.message)
+        if len(dialogs)==1:
+            dialog.dismiss()
+        else:
+            dialog.accept()
+    t.on('dialog',decide)
+    t.click('#growthDownload')
+    assert len(dialogs)==1 and 'יישאר' in dialogs[0] and not downloads
+    with t.expect_download() as report:
+        t.click('#growthDownload')
+    assert len(dialogs)==2 and len(downloads)==1
+    assert report.value.suggested_filename=='mapal-progress.txt'
+    report.value.delete()
+    t.remove_listener('dialog',decide)
     assert snapshot()==original
     t.reload()
     assert not t.is_checked('#adaptiveMode')

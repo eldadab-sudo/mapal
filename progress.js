@@ -98,6 +98,7 @@
  $('growthDownload').onclick=()=>{
   const r=rows[+list.value];
   if(!r)return;
+  if(guestMode && !window.confirm('הדוח יישאר במכשיר גם אחרי היציאה ממצב אורח. מי שמשתמש במכשיר יוכל לראות את הציון והמשוב. להוריד את הדוח?'))return;
   const text=['מפ״ל · דוח למידה · '+new Date().toLocaleDateString('he-IL'),label(r),$('growthScore').textContent,
    ...feedback(r).map(pair=>pair.join(' — '))].join('\n');
   const file=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));
