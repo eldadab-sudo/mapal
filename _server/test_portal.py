@@ -141,3 +141,35 @@ class LiveIsolation(TestCase):
         self.assertEqual(self.client.get('/learn/settings.py').status_code,404)
         TrialOrder.objects.filter(live=True).update(paid_at=clock.now()-timedelta(days=2))
         self.assertRedirects(self.client.get('/learn/'),'/')
+
+    @patch("billing.management.commands.check_refund.access_token", return_value="dummy")
+    @patch("billing.management.commands.check_refund.requests.get")
+    def test_refund(self, lookup, token):
+        from django.core.management import call_command, CommandError
+        from django.utils import timezone as clock
+        owner=get_user_model().objects.create_user("refundtest")
+        self.client.force_login(owner)
+        order=TrialOrder.objects.create(live=True,user=owner,order="PAY1",capture="CAP1",
+            price="29.00",plan="day",paid_at=clock.now())
+        def verify():
+            call_command("check_refund",order.order)
+        with override_settings(LIVE=False), self.assertRaises(CommandError):
+            verify()
+        lookup.assert_not_called()
+        capture={"id":"CAP1","status":"PARTIALLY_REFUNDED",
+                 "amount":{"currency_code":"ILS","value":"29.00"}}
+        unit={"payee":{"merchant_id":"SELLER"},"payments":{"captures":[capture]}}
+        lookup.return_value.status_code=200
+        lookup.return_value.json.return_value={"id":"PAY1","purchase_units":[unit]}
+        verify()
+        capture["status"]="REFUNDED"
+        unit["payee"]["merchant_id"]="WRONG"
+        with self.assertRaises(CommandError):
+            verify()
+        self.assertContains(self.client.get("/"),"כניסה ללמידה")
+        unit["payee"]["merchant_id"]="SELLER"
+        verify()
+        verify()
+        self.assertEqual(lookup.call_count,3)
+        self.assertRedirects(self.client.get("/learn/"),"/")
+        self.assertContains(self.client.get("/confirm/?token=PAY1"),"החזר מלא")

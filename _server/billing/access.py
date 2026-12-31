@@ -17,7 +17,7 @@ def extend(start, plan):
 def membership(user, now=None, *, live):
     now = now or timezone.now()
     paid = TrialOrder.objects.filter(
-        live=live, user=user, paid_at__lte=now, capture__isnull=False,
+        live=live, user=user, refund_verified_at__isnull=True, paid_at__lte=now, capture__isnull=False,
         plan__in=['day','month','year']
     ).exclude(capture='').order_by('paid_at','pk')
     end = None

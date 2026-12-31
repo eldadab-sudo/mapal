@@ -1,6 +1,6 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מפ״ל · אישור הזמנה</title><h1>{% if live %}תשלום חד־פעמי{% else %}בדיקה בלבד{% endif %} · {{ order.price }} ₪</h1>
-{% if order.capture %}<p>{% if live %}התשלום אומת והמנוי עודכן.{% else %}התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.{% endif %}</p>
+{% if order.refund_verified_at %}<p>התקבל אישור להחזר מלא. הזמנה זו אינה מקנה גישה.</p>{% elif order.capture %}<p>{% if live %}התשלום אומת והמנוי עודכן.{% else %}התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.{% endif %}</p>
 {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ order.order }}">
 <p>מנוי {% if order.plan == "day" %}יומי{% elif order.plan == "month" %}חודשי{% else %}שנתי{% endif %} ללא חידוש אוטומטי</p>
 <button>{% if live %}אישור חיוב בסך {{ order.price }} ₪{% else %}אישור תשלום מדומה{% endif %}</button></form>{% endif %}

@@ -21,11 +21,14 @@ def enabled():
         return False
     return all((settings.PAYPAL_ID,settings.PAYPAL_SECRET,settings.PAYPAL_SELLER))
 
-def call(path,body,key):
+def access_token():
     auth=requests.post(api()+'/v1/oauth2/token',auth=(settings.PAYPAL_ID,settings.PAYPAL_SECRET),
                        data={'grant_type':'client_credentials'},timeout=8,allow_redirects=False)
     auth.raise_for_status()
-    headers={'Authorization':'Bearer '+auth.json()['access_token'],'PayPal-Request-Id':key,
+    return auth.json()["access_token"]
+
+def call(path,body,key):
+    headers={"Authorization":"Bearer "+access_token(),'PayPal-Request-Id':key,
              'Prefer':'return=representation'}
     result=requests.post(api()+'/v2/checkout/orders'+path,json=body,headers=headers,
                          timeout=12,allow_redirects=False)
