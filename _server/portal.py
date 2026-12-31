@@ -1,3 +1,4 @@
+from django.utils.crypto import salted_hmac
 import recovery
 from billing.access import membership
 from django.conf import settings
@@ -63,6 +64,10 @@ def learn(request, asset="index.html"):
     source = settings.LESSONS / asset
     if asset == "index.html":
         html = source.read_text(encoding="utf-8")
+        # Keep browser progress separate without embedding a name or account ID.
+        scope = salted_hmac("mapal.learning", f"{request.user.pk}:{request.user.date_joined}",
+                            algorithm="sha256").hexdigest()
+        html = html.replace("<html ", f'<html data-store-scope="{scope}:" ', 1)
         marker = '<strong>מידע ועזרה</strong>'
         return HttpResponse(html.replace(marker,
             '<a href="/" style="display:block;padding:12px">המנוי שלי ויציאה</a>' + marker, 1))

@@ -850,7 +850,8 @@ const planPrefix="mapalPlanDone|";
 const learningStore=(()=>{
  if(!guestMode){
   // An inactive tab may resume before its queued storage event is delivered.
-  const resetKey='mapal-reset-count';
+  const scope=document.documentElement.dataset.storeScope || '';
+  const resetKey=scope+'mapal-reset-count';
   let version=null,closing=false;
   try{version=localStorage.getItem(resetKey)}catch{}
   function returnToStart(){
@@ -874,13 +875,13 @@ const learningStore=(()=>{
   window.addEventListener('pageshow',recheck);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
   return {
-   getItem:key=>localStorage.getItem(key),
-   setItem(key,value){if(current())localStorage.setItem(key,value)},
-   removeItem(key){if(current())localStorage.removeItem(key)},
+   getItem:key=>localStorage.getItem(scope+key),
+   setItem(key,value){if(current())localStorage.setItem(scope+key,value)},
+   removeItem(key){if(current())localStorage.removeItem(scope+key)},
    clearPlans(){
     if(!current())return;
     for(const key of Object.keys(localStorage)){
-     if(key.startsWith(planPrefix))localStorage.removeItem(key);
+     if(key.startsWith(scope+planPrefix))localStorage.removeItem(key);
     }
    },
    finishReset(){

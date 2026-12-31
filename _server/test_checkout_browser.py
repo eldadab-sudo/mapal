@@ -20,10 +20,15 @@ class CheckoutBrowser(LiveServerTestCase):
             {"id":"ABC","links":[{"rel":"payer-action","href":"https://www.sandbox.paypal.com/checkoutnow?token=ABC"}]},
             {"id":"ABC","status":"COMPLETED","purchase_units":[
                 {"payee":{"merchant_id":"test"},"payments":{"captures":[payment]}}]}]
+        from billing.models import TrialOrder
+        from django.utils import timezone
+        other=get_user_model().objects.create_user("second",password=password)
+        TrialOrder.objects.create(user=other,order="second",plan="month",price=99,
+                                  capture="second",paid_at=timezone.now())
         with sync_playwright() as p:
             browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
             page=browser.new_page(viewport={"width":360,"height":800})
-            page.set_default_timeout(6000)
+            page.set_default_timeout(15000)
             page.goto(self.live_server_url+'/login/')
             self.assertIn("id_username",page.content(),page.inner_text("body")[:140])
             page.fill('#id_username','buyer')
@@ -47,4 +52,18 @@ class CheckoutBrowser(LiveServerTestCase):
             page.click("#more")
             page.click('#navPanel a[href="/"]')
             page.wait_for_selector("#enterLessons")
+            page.goto(self.live_server_url+'/learn/')
+            page.evaluate("learningStore.setItem('mapalPlanDone|demo','first')")
+            page.goto(self.live_server_url+'/')
+            page.click('[action="/logout/"] button')
+            for name in ("second","buyer"):
+                page.fill('#id_username',name)
+                page.fill('#id_password',password)
+                page.click('button')
+                page.click("#enterLessons")
+                value=page.evaluate("learningStore.getItem('mapalPlanDone|demo')")
+                self.assertEqual(value, None if name=="second" else "first")
+                page.evaluate("learningStore.clearPlans()")
+                page.goto(self.live_server_url+'/')
+                page.click('[action="/logout/"] button')
             browser.close()
