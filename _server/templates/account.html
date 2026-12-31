@@ -20,7 +20,7 @@ button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16p
 <form action="/logout/" method="post">{% csrf_token %}<button>יציאה מהחשבון</button></form>
 {% else %}
 <h1>{% if signup %}יצירת חשבון למבוגרים{% else %}כניסה לחשבון{% endif %}</h1>
-<p>השתמשו בכינוי בלבד, בלי שם אמיתי או פרטים של ילדים. אין עדיין אפשרות לשחזר סיסמה.</p>
+<p>השתמשו בכינוי בלבד, בלי שם אמיתי, טלפון, תעודת זהות או פרטים של ילדים. אין עדיין אפשרות לשחזר סיסמה.</p>
 <form method="post">{% csrf_token %}{{ form.as_p }}
 <button>{% if signup %}יצירת חשבון{% else %}כניסה{% endif %}</button></form>
 {% if signup %}<a href="/login/">כבר יש לי חשבון</a>{% else %}<a href="/signup/">יצירת חשבון למבוגרים</a>{% endif %}

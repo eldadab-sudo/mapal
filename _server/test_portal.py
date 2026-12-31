@@ -2,6 +2,20 @@ import secrets
 from django.test import TestCase, Client
 
 class PortalTests(TestCase):
+    def test_private_signup(self):
+        from django.views.debug import SafeExceptionReporterFilter
+        password = secrets.token_urlsafe(22)
+        for alias in ("050-000-0000", "id_123456789", "alias１２３４５６７８９", "demo@example.invalid"):
+            with self.subTest(alias=alias):
+                response = self.client.post("/signup/", dict(
+                    username=alias, password1=password, password2=password, adult="on"))
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("username", response.context["form"].errors)
+                self.assertFalse(get_user_model().objects.exists())
+                fields = SafeExceptionReporterFilter().get_post_parameters(response.wsgi_request)
+                for key in ("username", "password1", "password2"):
+                    self.assertEqual(fields[key], SafeExceptionReporterFilter.cleansed_substitute)
+
     def test_signup(self):
         password = secrets.token_urlsafe(22)
         data = dict(username="demo", password1=password,password2=password)

@@ -8,6 +8,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import path
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -17,8 +18,12 @@ class AdultSignup(UserCreationForm):
         name = super().clean_username()
         if name and "@" in name:
             raise forms.ValidationError("יש לבחור כינוי ללא כתובת דוא״ל.")
+        # Count digits across separators, including international phone prefixes.
+        if name and sum(c.isdecimal() for c in name) >= 9:
+            raise forms.ValidationError("בחרו כינוי עם עד 8 ספרות, בלי מספר טלפון או תעודת זהות.")
         return name
 
+@sensitive_post_parameters()
 @never_cache
 @require_http_methods(["GET","POST"])
 def signup(request):
