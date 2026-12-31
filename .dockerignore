@@ -1,0 +1,13 @@
+**
+!_server/
+!_server/*.py
+!_server/requirements.txt
+!_server/templates/**
+!_server/billing/**
+!index.html
+!studio.css
+!trail.svg
+!*.js
+**/__pycache__
+**/*.sqlite3*
+**/.env

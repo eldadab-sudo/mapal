@@ -1,4 +1,6 @@
-from billing.access import sandbox_status
+from billing.access import membership
+from django.conf import settings
+from django.http import FileResponse, Http404, HttpResponse
 from billing import views as billing
 from django import forms
 from django.contrib.auth import login
@@ -44,9 +46,30 @@ def signup(request):
 @never_cache
 @login_required
 def account(request):
-    return render(request,"account.html",{"alias":request.user.username,"checkout":billing.enabled(),"trial":sandbox_status(request.user)})
+    status = membership(request.user, live=settings.LIVE)
+    return render(request,"account.html",{
+        "alias":request.user.username, "checkout":billing.enabled(),
+        "trial":status, "live":settings.LIVE, "terms":settings.TERMS_URL,
+    })
+
+@never_cache
+@login_required
+def learn(request, asset="index.html"):
+    if asset not in settings.ASSETS:
+        raise Http404
+    if not membership(request.user, live=settings.LIVE)["active"]:
+        return redirect("/")
+    source = settings.LESSONS / asset
+    if asset == "index.html":
+        html = source.read_text(encoding="utf-8")
+        marker = '<strong>מידע ועזרה</strong>'
+        return HttpResponse(html.replace(marker,
+            '<a href="/" style="display:block;padding:12px">המנוי שלי ויציאה</a>' + marker, 1))
+    return FileResponse(source.open("rb"))
+
 
 urlpatterns = [
+    path("learn/",learn), path("learn/<str:asset>",learn),
     path("checkout/",billing.create),path("confirm/",billing.confirm),
     path("",account),
     path("signup/",signup),

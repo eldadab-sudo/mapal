@@ -45,7 +45,16 @@ INSTALLED_APPS.append("billing")
 DEFAULT_AUTO_FIELD="django.db.models.BigAutoField"
 if not LOCAL and os.environ.get("RAILWAY_PUBLIC_DOMAIN")==ALLOWED_HOSTS[0]:
     SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO","https")
-PAYPAL_ID=os.getenv("PAYPAL_SANDBOX_ID")
-PAYPAL_SECRET=os.getenv("PAYPAL_SANDBOX_SECRET")
-PAYPAL_SELLER=os.getenv("PAYPAL_SANDBOX_SELLER")
 TIME_ZONE = "Asia/Jerusalem"
+LIVE = os.getenv("MAPAL_PAYMENTS") == "live"
+if LIVE and LOCAL:
+    raise RuntimeError("Live checkout requires HTTPS")
+PREFIX = "PAYPAL_LIVE_" if LIVE else "PAYPAL_SANDBOX_"
+PAYPAL_ID = os.getenv(PREFIX+"ID")
+PAYPAL_SECRET = os.getenv(PREFIX+"SECRET")
+PAYPAL_SELLER = os.getenv(PREFIX+"SELLER")
+TERMS_URL = os.getenv("MAPAL_TERMS_URL", "")
+LESSONS = BASE.parent / "lessons" if (BASE.parent / "lessons").is_dir() else BASE.parent
+ASSETS = {"index.html","studio.css","trail.svg","answers.js","applications.js",
+          "diagnostic.js","practice.js","progress.js","studio.js","teaching.js"}
+SECURE_REFERRER_POLICY = "same-origin"

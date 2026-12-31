@@ -1,6 +1,5 @@
-"""Sandbox only. No production endpoints or access grants."""
 from uuid import uuid4
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 import requests
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -11,25 +10,30 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST,require_http_methods
 from .models import TrialOrder
 
-API='https://api-m.sandbox.paypal.com'
+def api():
+    return 'https://api-m.paypal.com' if settings.LIVE else 'https://api-m.sandbox.paypal.com'
+
 PLANS={'day':'29.00','month':'99.00','year':'699.00'}
 
 def enabled():
+    if settings.LIVE and not (settings.TERMS_URL.startswith("https://") and
+            all((settings.LESSONS / file).is_file() for file in settings.ASSETS)):
+        return False
     return all((settings.PAYPAL_ID,settings.PAYPAL_SECRET,settings.PAYPAL_SELLER))
 
 def call(path,body,key):
-    auth=requests.post(API+'/v1/oauth2/token',auth=(settings.PAYPAL_ID,settings.PAYPAL_SECRET),
+    auth=requests.post(api()+'/v1/oauth2/token',auth=(settings.PAYPAL_ID,settings.PAYPAL_SECRET),
                        data={'grant_type':'client_credentials'},timeout=8,allow_redirects=False)
     auth.raise_for_status()
     headers={'Authorization':'Bearer '+auth.json()['access_token'],'PayPal-Request-Id':key,
              'Prefer':'return=representation'}
-    result=requests.post(API+'/v2/checkout/orders'+path,json=body,headers=headers,
+    result=requests.post(api()+'/v2/checkout/orders'+path,json=body,headers=headers,
                          timeout=12,allow_redirects=False)
     result.raise_for_status()
     return result.json()
 
 def unavailable():
-    return HttpResponse('לא התקבל אישור לתשלום הבדיקה. אין הפעלת מנוי.',status=503)
+    return HttpResponse('התשלום לא אומת. לפני ניסיון נוסף בדקו את מצב העסקה ב־PayPal.',status=503)
 
 @never_cache
 @login_required
@@ -38,6 +42,8 @@ def create(request):
     plan=request.POST.get('plan')
     if not enabled() or plan not in PLANS:
         raise Http404
+    if settings.LIVE and request.POST.get('terms')!='accepted':
+        return HttpResponse('נדרש אישור תנאי הרכישה',status=400)
     unit={'amount':{'currency_code':'ILS','value':PLANS[plan]},
           'payee':{'merchant_id':settings.PAYPAL_SELLER}}
     context={'return_url':request.build_absolute_uri('/confirm/'),
@@ -46,11 +52,14 @@ def create(request):
         data=call('',{'intent':'CAPTURE','purchase_units':[unit],
                       'payment_source':{'paypal':{'experience_context':context}}},str(uuid4()))
         link=next(x['href'] for x in data['links'] if x['rel'] in ('payer-action','approve'))
-        if urlsplit(link).netloc!='www.sandbox.paypal.com' or urlsplit(link).scheme!='https':
+        dest=urlsplit(link)
+        host='www.paypal.com' if settings.LIVE else 'www.sandbox.paypal.com'
+        if (dest.netloc!=host or dest.scheme!='https' or dest.path!='/checkoutnow'
+                or parse_qs(dest.query).get('token')!=[data['id']]):
             return unavailable()
-        if not data['id'].isalnum():
+        if not isinstance(data['id'],str) or not data['id'].isalnum() or len(data['id'])>64:
             return unavailable()
-        TrialOrder.objects.create(user=request.user,order=data['id'],plan=plan,price=PLANS[plan])
+        TrialOrder.objects.create(live=settings.LIVE,user=request.user,order=data['id'],plan=plan,price=PLANS[plan])
         return redirect(link)
     except (requests.RequestException,KeyError,TypeError,ValueError,StopIteration):
         return unavailable()
@@ -61,8 +70,10 @@ def create(request):
 def confirm(request):
     if not enabled():
         raise Http404
-    order=get_object_or_404(TrialOrder,user=request.user,order=request.GET.get('token'))
+    order=get_object_or_404(TrialOrder,live=settings.LIVE,user=request.user,order=request.GET.get('token'))
     if request.method=='POST' and not order.capture:
+        if settings.LIVE and request.POST.get('order') != order.order:
+            return HttpResponse('יש לאשר את ההזמנה המוצגת',status=400)
         try:
             data=call('/'+order.order+'/capture',{},'capture-'+order.order)
             unit,=data['purchase_units']
@@ -77,4 +88,4 @@ def confirm(request):
             order.refresh_from_db()
         except (requests.RequestException,KeyError,TypeError,ValueError):
             return unavailable()
-    return render(request,'confirm.html',{'order':order})
+    return render(request,'confirm.html',{'order':order,'live':settings.LIVE})

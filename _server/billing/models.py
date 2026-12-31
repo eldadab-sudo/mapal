@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 
 class TrialOrder(models.Model):
+    live=models.BooleanField(default=False)
     user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
     order=models.CharField(max_length=64,unique=True)
     plan=models.CharField(max_length=12)

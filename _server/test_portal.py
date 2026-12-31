@@ -1,3 +1,4 @@
+from contextlib import closing
 import secrets
 from django.test import TestCase, Client
 
@@ -99,3 +100,44 @@ class PeriodTests(TestCase):
         self.assertTrue(status(47)['active'])
         self.assertFalse(status(48)['active'])
         self.assertEqual(status(56)['expires'],start+timedelta(hours=79))
+
+@override_settings(LIVE=True, PAYPAL_ID="test", PAYPAL_SECRET="test",
+                   PAYPAL_SELLER="SELLER", TERMS_URL="https://example.org/terms")
+class LiveIsolation(TestCase):
+    @patch('billing.views.call')
+    def test_live(self, provider):
+        from django.utils import timezone as clock
+        from billing.views import api
+        self.assertEqual(api(), "https://api-m.paypal.com")
+        owner=get_user_model().objects.create_user('parent')
+        self.client.force_login(owner)
+        TrialOrder.objects.create(order="OLD",capture="TRIAL",price="29.00",
+            paid_at=clock.now(),user=owner,plan='day')
+        self.assertRedirects(self.client.get('/learn/'),'/')
+        self.assertEqual(self.client.get('/confirm/?token=OLD').status_code,404)
+        data={'plan':'day','terms':'accepted'}
+        with override_settings(TERMS_URL=""):
+            self.assertEqual(self.client.post('/checkout/',data).status_code,404)
+        self.assertEqual(self.client.post('/checkout/',{'plan':'day'}).status_code,400)
+        provider.assert_not_called()
+        link='https://www.paypal.com/checkoutnow?token=NEW'
+        provider.return_value={'id':'NEW','links':[{'rel':'payer-action','href':link}]}
+        self.assertEqual(self.client.post('/checkout/',data).url,link)
+        url='/confirm/?token=NEW'
+        self.assertContains(self.client.get(url),'אישור חיוב')
+        self.assertEqual(self.client.post(url,{'order':'OLD'}).status_code,400)
+        payment={'status':'COMPLETED','id':'PAY','amount':{'currency_code':'ILS','value':'29.00'}}
+        unit={'payee':{'merchant_id':'SELLER'},'payments':{'captures':[payment]}}
+        provider.return_value={'status':'COMPLETED','id':'NEW','purchase_units':[unit]}
+        for _ in range(2):
+            self.assertContains(self.client.post(url,{'order':'NEW'}),'המנוי עודכן')
+        self.assertEqual(provider.call_count,2)
+        self.assertContains(self.client.get('/'),'כניסה ללמידה')
+        for path in ['/learn/','/learn/studio.js']:
+            response = self.client.get(path)
+            with closing(response):
+                self.assertEqual(response.status_code,200)
+                self.assertIn('no-store',response['Cache-Control'])
+        self.assertEqual(self.client.get('/learn/settings.py').status_code,404)
+        TrialOrder.objects.filter(live=True).update(paid_at=clock.now()-timedelta(days=2))
+        self.assertRedirects(self.client.get('/learn/'),'/')

@@ -1,4 +1,4 @@
-"""Compute sandbox periods from verified captures only. No production grants."""
+"""Compute periods from verified captures in one payment environment."""
 from calendar import monthrange
 from datetime import timedelta, timezone as tz
 from django.utils import timezone
@@ -14,10 +14,10 @@ def extend(start, plan):
     return start.replace(year=year, month=month,
                          day=min(start.day, monthrange(year, month)[1]))
 
-def sandbox_status(user, now=None):
+def membership(user, now=None, *, live):
     now = now or timezone.now()
     paid = TrialOrder.objects.filter(
-        user=user, paid_at__lte=now, capture__isnull=False,
+        live=live, user=user, paid_at__lte=now, capture__isnull=False,
         plan__in=['day','month','year']
     ).exclude(capture='').order_by('paid_at','pk')
     end = None
@@ -25,3 +25,6 @@ def sandbox_status(user, now=None):
         start = max(end, paid_at) if end else paid_at
         end = extend(start, plan)
     return {'expires': end, 'active': bool(end and end > now)}
+
+def sandbox_status(user, now=None):
+    return membership(user, now, live=False)
