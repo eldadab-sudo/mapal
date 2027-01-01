@@ -6,7 +6,9 @@ button{border:2px solid #006b59;border-radius:12px;background:white;cursor:point
 button[value=capture]{background:#006b59;color:white}
 </style>
 <title>מפ״ל · אישור הזמנה</title><h1>{% if live %}תשלום חד־פעמי{% else %}בדיקה בלבד{% endif %} · {{ order.price }} ₪</h1>
-{% if order.refund_verified_at %}<p>התקבל אישור להחזר מלא. הזמנה זו אינה מקנה גישה.</p>{% elif order.capture %}<p>{% if live %}התשלום אומת והמנוי עודכן.{% else %}התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.{% endif %}</p>
+{% if order.void_verified_at %}
+<p role="status">ההזמנה בוטלה לפי אישור PayPal. המנוי לא השתנה.</p>
+{% elif order.refund_verified_at %}<p>התקבל אישור להחזר מלא. הזמנה זו אינה מקנה גישה.</p>{% elif order.capture %}<p>{% if live %}התשלום אומת והמנוי עודכן.{% else %}התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.{% endif %}</p>
 {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ order.order }}">
 <p>מנוי {% if order.plan == "day" %}יומי{% elif order.plan == "month" %}חודשי{% else %}שנתי{% endif %} ללא חידוש אוטומטי</p>
 {% if uncertain %}

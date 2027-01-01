@@ -42,6 +42,36 @@ from billing.models import TrialOrder
 class CheckoutTests(TestCase):
     @patch('billing.views.call')
     @patch('billing.views.lookup_order')
+    def test_verified_void_only(self, lookup, charge):
+        from django.utils import timezone
+        owner=get_user_model().objects.create_user('voidbuyer')
+        self.client.force_login(owner)
+        order=TrialOrder.objects.create(user=owner, order='VOID1', plan='day', price=29,
+                                        capture_requested_at=timezone.now())
+        unit={'amount':{'currency_code':'ILS','value':'29.00'},'payee':{'merchant_id':'SELLER'}}
+        result={'purchase_units':[unit], 'status':'VOIDED', 'id':'VOID1'}
+        url='/orders/check/'
+        for invalid in [dict(result,id='OTHER'),dict(result,status='PENDING'),
+                        *[dict(result,purchase_units=[dict(unit,**override)]) for override in (
+                            {'payee':{'merchant_id':'OTHER'}},{'amount':{'currency_code':'USD','value':'29.00'}},
+                            {'payments':{'captures':[{'status':'PENDING'}]}})]]:
+            lookup.return_value=invalid
+            self.assertEqual(self.client.post(url,{'order':'VOID1'}).status_code,503)
+            self.assertContains(self.client.get('/'),'pendingOrders')
+        lookup.return_value=result
+        self.assertContains(self.client.post(url,{'order':'VOID1'}),'ההזמנה בוטלה')
+        self.assertNotContains(self.client.get('/'),'pendingOrders')
+        lookup.reset_mock()
+        for action in ('lookup','capture'):
+            self.assertNotContains(self.client.post('/confirm/?token=VOID1',{'action':action}),'<button')
+        lookup.assert_not_called()
+        charge.assert_not_called()
+        order.refresh_from_db()
+        self.assertIsNone(order.paid_at)
+        self.assertIsNone(order.capture)
+
+    @patch('billing.views.call')
+    @patch('billing.views.lookup_order')
     def test_pending_orders_are_private_and_never_capture(self, lookup, charge):
         from django.utils import timezone
         owner = get_user_model().objects.create_user('pendingbuyer')

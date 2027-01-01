@@ -9,6 +9,7 @@ class TrialOrder(models.Model):
     price=models.DecimalField(max_digits=8,decimal_places=2)
     capture=models.CharField(max_length=64,unique=True,null=True)
     capture_requested_at=models.DateTimeField(null=True)
+    void_verified_at=models.DateTimeField(null=True)
     paid_at=models.DateTimeField(null=True)
     refund_verified_at=models.DateTimeField(null=True)
 

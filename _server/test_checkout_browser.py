@@ -109,3 +109,33 @@ class CheckoutBrowser(LiveServerTestCase):
                 page.goto(self.live_server_url+'/')
                 page.click('[action="/logout/"] button')
             browser.close()
+
+    @patch('billing.views.call')
+    @patch('billing.views.lookup_order')
+    def test_void(self, lookup, charge):
+        from billing.models import TrialOrder
+        from django.utils import timezone
+        password = secrets.token_urlsafe(20)
+        owner = get_user_model().objects.create_user("voidbuyer", password=password)
+        TrialOrder.objects.create(user=owner, order="VOID1", plan="month", price=99,
+                                  capture_requested_at=timezone.now())
+        lookup.return_value = {"id":"VOID1", "status":"VOIDED", "purchase_units":[{
+            "payee":{"merchant_id":"test"}, "amount":{"currency_code":"ILS","value":"99.00"}}]}
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+            page = browser.new_page(viewport={"width":320,"height":800})
+            page.goto(self.live_server_url+'/login/')
+            page.fill('#id_username','voidbuyer')
+            page.fill('#id_password',password)
+            page.click('button')
+            page.press('#pendingOrders button','Enter')
+            page.get_by_text('ההזמנה בוטלה',exact=False).wait_for()
+            page.goto(self.live_server_url+'/confirm/?token=VOID1')
+            self.assertIn('ההזמנה בוטלה',page.inner_text('body'))
+            self.assertEqual(page.locator('button').count(),0)
+            page.click('a[href="/"]')
+            page.wait_for_selector('form[action="/logout/"]')
+            self.assertEqual(page.locator('#pendingOrders,#enterLessons').count(),0)
+            lookup.assert_called_once_with('VOID1')
+            charge.assert_not_called()
+            browser.close()

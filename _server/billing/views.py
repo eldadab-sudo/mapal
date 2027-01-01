@@ -91,7 +91,7 @@ def confirm(request, lookup_only=False):
     if lookup_only and not order.capture_requested_at:
         raise Http404
     context = {'order': order, 'live': settings.LIVE}
-    if request.method=='POST' and not order.capture:
+    if request.method=='POST' and not order.capture and not order.void_verified_at:
         action = 'lookup' if lookup_only else request.POST.get('action', 'capture')
         if action not in ('capture', 'lookup'):
             return HttpResponse(status=400)
@@ -106,13 +106,24 @@ def confirm(request, lookup_only=False):
                     capture_requested_at__isnull=True).update(capture_requested_at=timezone.now())
                 data=call('/'+order.order+'/capture',{},'capture-'+order.order)
             unit,=data['purchase_units']
+            if action == 'lookup' and data['status'] == 'VOIDED':
+                # A failed request or a declined attempt alone is not a voided order.
+                if not (data['id'] == order.order
+                        and unit['payee']['merchant_id'] == settings.PAYPAL_SELLER
+                        and unit['amount'] == {'currency_code':'ILS','value':str(order.price)}
+                        and unit.get('payments', {}) in ({}, {'captures': []})):
+                    raise ValueError('Unverified cancellation')
+                TrialOrder.objects.filter(pk=order.pk, capture=None, paid_at=None,
+                    void_verified_at=None).update(void_verified_at=timezone.now())
+                order.refresh_from_db()
+                return render(request, 'confirm.html', context)
             payment,=unit['payments']['captures']
             if not (data['id']==order.order and data['status']==payment['status']=='COMPLETED'
                     and unit['payee']['merchant_id']==settings.PAYPAL_SELLER
                     and payment['amount']=={'currency_code':'ILS','value':str(order.price)}
                     and isinstance(payment['id'],str) and 0 < len(payment['id'].strip()) <= 64):
                 raise ValueError("Unverified capture")
-            TrialOrder.objects.filter(pk=order.pk,capture=None).update(
+            TrialOrder.objects.filter(pk=order.pk,capture=None,void_verified_at=None).update(
                 capture=payment['id'],paid_at=timezone.now())
             order.refresh_from_db()
         except (requests.RequestException,KeyError,TypeError,ValueError,IntegrityError):

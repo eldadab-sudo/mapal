@@ -51,7 +51,7 @@ def account(request):
     status = membership(request.user, live=settings.LIVE)
     pending = billing.TrialOrder.objects.filter(
         user=request.user, live=settings.LIVE, capture_requested_at__isnull=False,
-        capture__isnull=True, refund_verified_at__isnull=True
+        capture__isnull=True, refund_verified_at__isnull=True, void_verified_at__isnull=True
     ).order_by("-capture_requested_at")
     return render(request,"account.html",{
         "pending":pending,
