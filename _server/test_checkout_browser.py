@@ -11,15 +11,18 @@ class CheckoutBrowser(LiveServerTestCase):
     host="127.0.0.1"
     @patch('billing.views.redirect')
     @patch('billing.views.call')
-    def test_order(self,provider,approval):
+    @patch('billing.views.lookup_order')
+    def test_order(self,lookup,provider,approval):
+        import requests
         approval.return_value=redirect('/confirm/?token=ABC')
         password=secrets.token_urlsafe(18)
         get_user_model().objects.create_user("buyer",password=password)
         payment={"id":"capture1","status":"COMPLETED","amount":{"value":"99.00","currency_code":"ILS"}}
         provider.side_effect=[
             {"id":"ABC","links":[{"rel":"payer-action","href":"https://www.sandbox.paypal.com/checkoutnow?token=ABC"}]},
-            {"id":"ABC","status":"COMPLETED","purchase_units":[
-                {"payee":{"merchant_id":"test"},"payments":{"captures":[payment]}}]}]
+            requests.Timeout()]
+        lookup.return_value={"id":"ABC","status":"COMPLETED","purchase_units":[
+                {"payee":{"merchant_id":"test"},"payments":{"captures":[payment]}}]}
         from billing.models import TrialOrder
         from django.utils import timezone
         other=get_user_model().objects.create_user("second",password=password)
@@ -38,12 +41,17 @@ class CheckoutBrowser(LiveServerTestCase):
             page.select_option('[name=plan]','month')
             page.click('form[action="/checkout/"] button')
             approval.assert_called_once_with('https://www.sandbox.paypal.com/checkoutnow?token=ABC')
-            page.click('button')
+            page.click('button[value=capture]')
+            page.wait_for_selector('[role=alert]')
+            self.assertFalse(page.locator('button[value=capture]').count())
+            self.assertEqual(page.evaluate('document.documentElement.scrollWidth'),360)
+            page.click('button[value=lookup]')
             page.get_by_text("מנוי הבדיקה עודכן",exact=False).wait_for()
             page.reload()
             page.click('a[href="/"]')
             page.get_by_text('מנוי בדיקה פעיל',exact=True).wait_for()
             self.assertEqual(provider.call_count,2)
+            lookup.assert_called_once_with("ABC")
             page.click("#enterLessons")
             page.wait_for_selector("#year", state="attached")
             page.click("#begin")

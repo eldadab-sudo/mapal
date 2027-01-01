@@ -1,5 +1,6 @@
 from uuid import uuid4
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, quote
+from django.db import IntegrityError
 import requests
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -34,6 +35,16 @@ def call(path,body,key):
                          timeout=12,allow_redirects=False)
     result.raise_for_status()
     return result.json()
+
+def lookup_order(order_id):
+    response = requests.get(
+        api() + "/v2/checkout/orders/" + quote(order_id, safe=""),
+        headers={"Authorization": "Bearer " + access_token()},
+        timeout=12, allow_redirects=False)
+    if response.status_code != 200:
+        raise ValueError("Order lookup failed")
+    return response.json()
+
 
 def unavailable():
     return HttpResponse('התשלום לא אומת. לפני ניסיון נוסף בדקו את מצב העסקה ב־PayPal.',status=503)
@@ -74,21 +85,28 @@ def confirm(request):
     if not enabled():
         raise Http404
     order=get_object_or_404(TrialOrder,live=settings.LIVE,user=request.user,order=request.GET.get('token'))
+    context = {'order': order, 'live': settings.LIVE}
     if request.method=='POST' and not order.capture:
+        action = request.POST.get('action', 'capture')
+        if action not in ('capture', 'lookup'):
+            return HttpResponse(status=400)
         if settings.LIVE and request.POST.get('order') != order.order:
             return HttpResponse('יש לאשר את ההזמנה המוצגת',status=400)
         try:
-            data=call('/'+order.order+'/capture',{},'capture-'+order.order)
+            if action == 'lookup':
+                data = lookup_order(order.order)
+            else:
+                data=call('/'+order.order+'/capture',{},'capture-'+order.order)
             unit,=data['purchase_units']
             payment,=unit['payments']['captures']
             if not (data['id']==order.order and data['status']==payment['status']=='COMPLETED'
                     and unit['payee']['merchant_id']==settings.PAYPAL_SELLER
                     and payment['amount']=={'currency_code':'ILS','value':str(order.price)}
-                    and payment['id']):
-                return unavailable()
+                    and isinstance(payment['id'],str) and 0 < len(payment['id'].strip()) <= 64):
+                raise ValueError("Unverified capture")
             TrialOrder.objects.filter(pk=order.pk,capture=None).update(
                 capture=payment['id'],paid_at=timezone.now())
             order.refresh_from_db()
-        except (requests.RequestException,KeyError,TypeError,ValueError):
-            return unavailable()
-    return render(request,'confirm.html',{'order':order,'live':settings.LIVE})
+        except (requests.RequestException,KeyError,TypeError,ValueError,IntegrityError):
+            return render(request, 'confirm.html', {**context, 'uncertain': True}, status=503)
+    return render(request,'confirm.html',context)

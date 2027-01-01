@@ -1,7 +1,19 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{max-width:30rem;margin:6vh auto;padding:1rem;color:#143c3b;font:1.1rem/1.55 Arial;overflow-wrap:anywhere}
+h1{font-size:1.5rem}button,a{display:block;font:inherit;padding:.75rem;margin:1rem 0;color:#00594e}
+button{border:2px solid #006b59;border-radius:12px;background:white;cursor:pointer}
+button[value=capture]{background:#006b59;color:white}
+</style>
 <title>מפ״ל · אישור הזמנה</title><h1>{% if live %}תשלום חד־פעמי{% else %}בדיקה בלבד{% endif %} · {{ order.price }} ₪</h1>
 {% if order.refund_verified_at %}<p>התקבל אישור להחזר מלא. הזמנה זו אינה מקנה גישה.</p>{% elif order.capture %}<p>{% if live %}התשלום אומת והמנוי עודכן.{% else %}התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.{% endif %}</p>
 {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ order.order }}">
 <p>מנוי {% if order.plan == "day" %}יומי{% elif order.plan == "month" %}חודשי{% else %}שנתי{% endif %} ללא חידוש אוטומטי</p>
-<button>{% if live %}אישור חיוב בסך {{ order.price }} ₪{% else %}אישור תשלום מדומה{% endif %}</button></form>{% endif %}
+{% if uncertain %}
+<p role="alert">טרם הצלחנו לאמת את התשלום. אם כבר אישרתם אותו, בדקו את מצב ההזמנה לפני רכישה נוספת.</p>
+{% else %}
+<button name="action" value="capture">{% if live %}אישור חיוב בסך {{ order.price }} ₪{% else %}אישור תשלום מדומה{% endif %}</button>
+{% endif %}
+<p>כבר אישרתם תשלום? אפשר לבדוק את ההזמנה בלי לבקש חיוב נוסף.</p>
+<button name="action" value="lookup">בדיקת מצב ההזמנה</button></form>{% endif %}
 <a href="/">חזרה לחשבון</a></html>

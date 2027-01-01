@@ -41,6 +41,36 @@ from billing.models import TrialOrder
 @override_settings(PAYPAL_ID='demo',PAYPAL_SECRET='demo',PAYPAL_SELLER='SELLER')
 class CheckoutTests(TestCase):
     @patch('billing.views.call')
+    @patch('billing.views.access_token', return_value='test')
+    @patch('billing.views.requests.get')
+    def test_read_only_recovery(self, get, token, charge):
+        owner = get_user_model().objects.create_user('owner')
+        self.client.force_login(owner)
+        order = TrialOrder.objects.create(user=owner, plan='day', price=29, order='ABC')
+        url = '/confirm/?token=ABC'
+        data = {'action':'lookup','order':'ABC'}
+        other = Client()
+        other.force_login(get_user_model().objects.create_user('another'))
+        self.assertEqual(other.post(url,data).status_code,404)
+        self.assertEqual(self.client.post(url,{'action':'unknown'}).status_code,400)
+        get.assert_not_called()
+        get.return_value.status_code = 200
+        payment = {'id':'PAID','status':'COMPLETED','amount':{'currency_code':'ILS','value':'1.00'}}
+        unit = {'payee':{'merchant_id':'SELLER'},'payments':{'captures':[payment]}}
+        get.return_value.json.return_value = {'id':'ABC','status':'COMPLETED','purchase_units':[unit]}
+        self.assertEqual(self.client.post(url,data).status_code,503)
+        order.refresh_from_db()
+        self.assertIsNone(order.capture)
+        payment['amount']['value']='29.00'
+        for _ in range(2):
+            self.assertContains(self.client.post(url,data),'מנוי הבדיקה עודכן')
+        order.refresh_from_db()
+        self.assertEqual(order.capture,'PAID')
+        self.assertEqual(get.call_count,2)
+        self.assertTrue(get.call_args.args[0].endswith('/orders/ABC'))
+        charge.assert_not_called()
+
+    @patch('billing.views.call')
     def test_checkout(self,call):
         user=get_user_model().objects.create_user('adult')
         self.client.force_login(user)
