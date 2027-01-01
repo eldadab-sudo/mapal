@@ -81,13 +81,18 @@ def create(request):
 @never_cache
 @login_required
 @require_http_methods(['GET','POST'])
-def confirm(request):
+def confirm(request, lookup_only=False):
     if not enabled():
         raise Http404
-    order=get_object_or_404(TrialOrder,live=settings.LIVE,user=request.user,order=request.GET.get('token'))
+    if lookup_only and request.method != 'POST':
+        return HttpResponse(status=405)
+    token = request.POST.get('order') if lookup_only else request.GET.get('token')
+    order=get_object_or_404(TrialOrder,live=settings.LIVE,user=request.user,order=token)
+    if lookup_only and not order.capture_requested_at:
+        raise Http404
     context = {'order': order, 'live': settings.LIVE}
     if request.method=='POST' and not order.capture:
-        action = request.POST.get('action', 'capture')
+        action = 'lookup' if lookup_only else request.POST.get('action', 'capture')
         if action not in ('capture', 'lookup'):
             return HttpResponse(status=400)
         if settings.LIVE and request.POST.get('order') != order.order:
@@ -96,6 +101,9 @@ def confirm(request):
             if action == 'lookup':
                 data = lookup_order(order.order)
             else:
+                # Persist before contacting PayPal so a lost response can be reconciled.
+                TrialOrder.objects.filter(pk=order.pk, capture__isnull=True,
+                    capture_requested_at__isnull=True).update(capture_requested_at=timezone.now())
                 data=call('/'+order.order+'/capture',{},'capture-'+order.order)
             unit,=data['purchase_units']
             payment,=unit['payments']['captures']

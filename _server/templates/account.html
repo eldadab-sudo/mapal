@@ -36,8 +36,23 @@ button{background:#006b59;color:white;font-weight:bold;cursor:pointer;margin:16p
 <p>סיום התקופה לפי שעון ישראל<br><bdi dir="ltr">{{ trial.expires|date:"d/m/Y H:i" }}</bdi></p>
 {% else %}<strong>{% if live %}אין מנוי פעיל{% else %}אין מנוי בדיקה פעיל{% endif %}</strong>{% endif %}
 <p>אין חידוש אוטומטי. תקופה נוספת מתחילה בתום התקופה הפעילה.</p></section>
-<p>{% if not live %}סביבת בדיקה בלבד. אין מנוי בתשלום.{% endif %} נתוני הלמידה בדפדפן אינם מקושרים לחשבון הזה.</p>
+<p>{% if not live %}סביבת בדיקה בלבד. אין מנוי בתשלום.{% endif %} ההתקדמות נשמרת בנפרד לכל חשבון בדפדפן הזה בלבד.</p>
 {% if trial.active %}<a href="/learn/" id="enterLessons">כניסה ללמידה</a>{% endif %}
+{% if pending %}
+<section id="pendingOrders" aria-labelledby="pendingTitle">
+<h2 id="pendingTitle">תשלומים שטרם אומתו</h2>
+<p>לפני רכישה נוספת כדאי לבדוק את מצב ההזמנה. הבדיקה לא תבקש חיוב נוסף.</p>
+{% for order in pending %}
+<form action="/orders/check/" method="post">{% csrf_token %}
+<input type="hidden" name="order" value="{{ order.order }}">
+<p id="attempt-{{ order.pk }}">מנוי {% if order.plan == "day" %}יומי{% elif order.plan == "month" %}חודשי{% else %}שנתי{% endif %} · {{ order.price }} ₪
+<br><bdi dir="ltr">{{ order.capture_requested_at|date:"d/m/Y H:i" }}</bdi> לפי שעון ישראל</p>
+{% if checkout %}<button type="submit" aria-describedby="attempt-{{ order.pk }}">בדיקת מצב ההזמנה</button>{% endif %}
+</form>
+{% endfor %}
+{% if not checkout %}<p>בדיקת התשלום אינה זמינה כרגע. נסו שוב מאוחר יותר.</p>{% endif %}
+</section>
+{% endif %}
 {% if checkout %}<form action="/checkout/" method="post">{% csrf_token %}<label>{% if live %}בחירת מנוי בתשלום חד־פעמי{% else %}בדיקת PayPal ללא חיוב{% endif %} <select name="plan"><option value="day">יומי 29 ₪</option><option value="month">חודשי 99 ₪</option><option value="year">שנתי 699 ₪</option></select></label>{% if live %}
 <p>המנוי מאפשר כניסה לשיעורים דרך החשבון. התכנים זמינים גם <a href="https://eldadab-sudo.github.io/mapal/">באתר החינמי</a>. ההתקדמות נשמרת במכשיר בלבד.</p>
 <label><input type="checkbox" name="terms" value="accepted" required> קראתי ואישרתי את <a href="{{ terms }}" target="_blank" rel="noopener noreferrer">תנאי הרכישה והביטול</a></label>

@@ -41,6 +41,30 @@ from billing.models import TrialOrder
 @override_settings(PAYPAL_ID='demo',PAYPAL_SECRET='demo',PAYPAL_SELLER='SELLER')
 class CheckoutTests(TestCase):
     @patch('billing.views.call')
+    @patch('billing.views.lookup_order')
+    def test_pending_orders_are_private_and_never_capture(self, lookup, charge):
+        from django.utils import timezone
+        owner = get_user_model().objects.create_user('pendingbuyer')
+        other = get_user_model().objects.create_user('outsider')
+        self.client.force_login(owner)
+        for token, user, live in [('OWN',owner,False), ('OTHER',other,False), ('LIVE',owner,True),
+                                  ('UNSENT',owner,False)]:
+            TrialOrder.objects.create(user=user, order=token, plan='day', price=29, live=live,
+                capture_requested_at=None if token=='UNSENT' else timezone.now())
+        response = self.client.get('/')
+        self.assertEqual([o.order for o in response.context['pending']], ['OWN'])
+        lookup.assert_not_called()
+        url = '/orders/check/'
+        self.assertEqual(self.client.get(url).status_code,405)
+        for token in ('OTHER','LIVE','UNSENT'):
+            self.assertEqual(self.client.post(url,{'order':token}).status_code,404)
+        lookup.assert_not_called()
+        lookup.return_value = {'status':'PENDING'}
+        self.assertEqual(self.client.post(url,{'order':'OWN','action':'capture'}).status_code,503)
+        lookup.assert_called_once_with('OWN')
+        charge.assert_not_called()
+
+    @patch('billing.views.call')
     @patch('billing.views.access_token', return_value='test')
     @patch('billing.views.requests.get')
     def test_read_only_recovery(self, get, token, charge):

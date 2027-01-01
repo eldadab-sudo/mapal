@@ -49,7 +49,12 @@ def signup(request):
 @login_required
 def account(request):
     status = membership(request.user, live=settings.LIVE)
+    pending = billing.TrialOrder.objects.filter(
+        user=request.user, live=settings.LIVE, capture_requested_at__isnull=False,
+        capture__isnull=True, refund_verified_at__isnull=True
+    ).order_by("-capture_requested_at")
     return render(request,"account.html",{
+        "pending":pending,
         "alias":request.user.username, "checkout":billing.enabled(),
         "trial":status, "live":settings.LIVE, "terms":settings.TERMS_URL,
     })
@@ -89,6 +94,7 @@ urlpatterns = [
     path("lesson-session/", lesson_session),
     path("recovery-code/", recovery.issue), path("recover/", recovery.recover),
     path("learn/",learn), path("learn/<str:asset>",learn),
+    path("orders/check/",billing.confirm,{"lookup_only":True}),
     path("checkout/",billing.create),path("confirm/",billing.confirm),
     path("",account),
     path("signup/",signup),
