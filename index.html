@@ -807,8 +807,8 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <a id="profileContinue" aria-describedby="regStatus" hidden href="#start">מעבר ללמידה</a></section>
 <section id="pricing" aria-labelledby="pricing-h">
 <h2 id="pricing-h">עלויות ומנויים</h2>
-<div class="pageAvatar"><div class="avatarPose pose-value" role="img" aria-label="מפ״ל מציג להורים את המסלולים"></div><p>להורים: בוחרים מסלול שמתאים למשפחה, ומתחילים ללמוד מיד.</p></div>
-<p>במהלך ההשקה הלמידה פתוחה בחינם. המחירון מיועד למנויים בתשלום בהמשך. כרגע אין רכישה או חיוב אוטומטי.</p>
+<div class="pageAvatar"><div class="avatarPose pose-value" role="img" aria-label="מפ״ל מציג להורים את המסלולים"></div><p>אפשר להתחיל ללמוד בחינם, בלי לבחור מנוי.</p></div>
+<p>המחירים להמחשה בלבד. רכישת מנויים עדיין אינה זמינה.</p>
 <h3>מנוי אישי לתלמיד</h3>
 <div class="rates">
  <div>יומי<strong>29 ₪</strong>ל־24 שעות</div>
@@ -2554,7 +2554,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 
 
 <script src="practice.js?v=7"></script>
-<script src="studio.js?v=34"></script>
+<script src="studio.js?v=35"></script>
 <script src="progress.js?v=2"></script>
 
 
@@ -2733,7 +2733,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 .schoolSubPanel input,.schoolSubPanel select{width:100%;box-sizing:border-box;min-height:52px;border:2px solid #90caf9;border-radius:12px;padding:10px 12px;font-size:18px;background:#fff}
 .schoolSubBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .schoolSubBtns a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:14px;font-weight:900;font-size:18px;text-decoration:none;color:#fff}
-.schoolSubBtns a.wa{background:#1faa55}
+.schoolSubBtns a.wa{background:#08763c}
 .schoolSubBtns a.mail{background:#1565c0}
 .schoolSubBtns svg{width:26px;height:26px;fill:#fff;flex:0 0 auto}
 .schoolSubBtns a:active{transform:scale(.98)}
@@ -2806,78 +2806,63 @@ if(typeof renderAdaptive==="function") renderAdaptive();
     panel.className="schoolSubPanel";
     panel.id="schoolJoin";
     panel.innerHTML=
-      '<h3>פנייה לשירות לקוחות — מנוי שנתי לבתי ספר</h3>'
-      +'<p>לנציגי בית הספר בלבד. אין לכלול פרטי תלמידים. הטופס מכין טיוטה בלבד. בחרו בעצמכם את כתובת הנמען או את איש הקשר לפני השליחה.</p>'
-      +'<label for="schoolName">שם בית הספר</label>'
-      +'<input id="schoolName" autocomplete="organization" placeholder="לדוגמה: בית ספר אלון">'
-      +'<label for="schoolAddress">כתובת</label>'
-      +'<input id="schoolAddress" autocomplete="street-address" placeholder="רחוב ומספר, יישוב">'
-      +'<label for="schoolRep">שם הנציג</label>'
-      +'<input id="schoolRep" autocomplete="name" placeholder="שם מלא של איש הקשר">'
-      +'<label for="schoolPhone">טלפון</label>'
-      +'<input id="schoolPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="050-0000000">'
+      '<h3>בקשת הצעת מחיר לבית הספר</h3>'
+      +'<p>לנציגי בית הספר בלבד. אין להוסיף פרטי תלמידים. הטיוטה נשארת בדף עד שתבחרו איך לשתף אותה.</p>'
+      +'<form autocomplete="off" novalidate>'
+      +'<label for="schoolName">שם בית הספר (רשות)</label>'
+      +'<input id="schoolName" maxlength="100">'
       +'<label for="schoolStudents">מספר תלמידים</label>'
-      +'<input id="schoolStudents" type="number" min="1" inputmode="numeric" placeholder="לדוגמה: 300">'
-      +'<label for="schoolDivision">חטיבה</label>'
-      +'<select id="schoolDivision"><option value="">בוחרים חטיבה</option>'
+      +'<input id="schoolStudents" type="text" required inputmode="numeric" aria-describedby="schoolFormMsg" placeholder="לדוגמה 300">'
+      +'<label for="schoolDivision">חטיבה (רשות)</label>'
+      +'<select id="schoolDivision"><option value="">ללא בחירה</option>'
       +'<option>יסודי</option><option>חטיבה</option><option>תיכון</option></select>'
-      +'<p id="schoolFormMsg" role="status">ממלאים את כל השדות, שולחים בלחיצה, ובוחרים את הנמען:</p>'
+      +'<p id="schoolFormMsg" role="alert"></p>'
+      +'<button type="submit" class="btn">תצוגה מקדימה</button></form>'
+      +'<div id="schoolPreview" hidden><h4 tabindex="-1">טיוטה לבדיקה</h4>'
+      +'<p style="white-space:pre-line;overflow-wrap:anywhere"></p>'
+      +'<p>פתיחת יישום שיתוף מעבירה אליו את הטיוטה. ביישום בוחרים נמען ומאשרים שליחה.</p>'
       +'<div class="schoolSubBtns">'
-      +'<a class="wa" id="schoolWa" href="https://api.whatsapp.com/send?text=" target="_blank" rel="noopener" '
-      +'aria-label="שליחת פנייה לשירות לקוחות בוואטסאפ">'+WA_SVG+'<span>שליחה בוואטסאפ</span></a>'
-      +'<a class="mail" id="schoolMail" href="mailto:?subject=" '
-      +'aria-label="שליחת פנייה לשירות לקוחות במייל">'+MAIL_SVG+'<span>שליחה במייל</span></a>'
-      +'</div>';
+      +'<a class="wa" id="schoolWa" target="_blank" rel="noopener noreferrer">'+WA_SVG+'<span>פתיחה בוואטסאפ</span></a>'
+      +'<a class="mail" id="schoolMail">'+MAIL_SVG+'<span>פתיחה במייל</span></a>'
+      +'</div></div>';
     return panel;
   }
 
   function wireForm(panel){
-    var FIELDS=[["schoolName","שם בית הספר"],["schoolAddress","כתובת"],["schoolRep","שם הנציג"],
-                ["schoolPhone","טלפון"],["schoolStudents","מספר תלמידים"],["schoolDivision","חטיבה"]];
-    function val(id){ var e=panel.querySelector("#"+id); return e?String(e.value||"").trim():""; }
-    function missing(){ return FIELDS.filter(function(f){ return !val(f[0]); }); }
-    function refresh(){
-      var text="שלום שירות לקוחות, אשמח לפרטים על מנוי שנתי לבתי ספר במפ״ל.\n"
-        +"שם בית הספר: "+val("schoolName")+"\n"
-        +"כתובת: "+val("schoolAddress")+"\n"
-        +"שם הנציג: "+val("schoolRep")+"\n"
-        +"טלפון: "+val("schoolPhone")+"\n"
-        +"מספר תלמידים: "+val("schoolStudents")+"\n"
-        +"חטיבה: "+val("schoolDivision")+"\n"
-        +"אשמח להצעה אישית ולהפעלה. תודה רבה.";
-      var msg=encodeURIComponent(text);
-      var wa=panel.querySelector("#schoolWa"), mail=panel.querySelector("#schoolMail");
-      if(wa) wa.href="https://api.whatsapp.com/send?text="+msg;
-      if(mail) mail.href="mailto:?subject="
-        +encodeURIComponent("מנוי שנתי לבתי ספר במפ״ל — פנייה לשירות לקוחות")+"&body="+msg;
+    const form=panel.querySelector('form');
+    const count=form.querySelector('#schoolStudents');
+    const note=form.querySelector('#schoolFormMsg');
+    const preview=panel.querySelector('#schoolPreview');
+    function invalidate(){
+      preview.hidden=true;
+      preview.querySelector('p').textContent='';
+      preview.querySelectorAll('a').forEach(link=>link.removeAttribute('href'));
+      count.removeAttribute('aria-invalid');
+      note.textContent='';
     }
-    FIELDS.forEach(function(f){
-      var e=panel.querySelector("#"+f[0]);
-      if(e){ e.addEventListener("input",refresh); e.addEventListener("change",refresh); }
-    });
-    ["schoolWa","schoolMail"].forEach(function(id){
-      var a=panel.querySelector("#"+id);
-      if(!a) return;
-      a.addEventListener("click",function(ev){
-        refresh();
-        var miss=missing(), note=panel.querySelector("#schoolFormMsg");
-        FIELDS.forEach(function(f){
-          var e=panel.querySelector("#"+f[0]); if(e) e.style.outline="";
-        });
-        if(miss.length){
-          ev.preventDefault();
-          miss.forEach(function(f){
-            var e=panel.querySelector("#"+f[0]); if(e) e.style.outline="3px solid #d32f2f";
-          });
-          if(note) note.textContent="ממלאים את השדות המסומנים ושולחים: "
-            +miss.map(function(f){return f[1];}).join(", ")+".";
-          var first=panel.querySelector("#"+miss[0][0]); if(first) first.focus();
-        } else if(note){
-          note.textContent="הפנייה מוכנה לשליחה. בוחרים את הנמען ומאשרים שליחה.";
-        }
-      });
-    });
-    refresh();
+    form.addEventListener('input',invalidate);
+    form.addEventListener('change',invalidate);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      invalidate();
+      const number=count.value.trim();
+      if(!/^[1-9][0-9]*$/.test(number)||!Number.isSafeInteger(Number(number))){
+        count.setAttribute('aria-invalid','true');
+        note.textContent='יש להזין מספר שלם וחיובי של תלמידים, למשל 300.';
+        count.focus();
+        return;
+      }
+      const name=form.querySelector('#schoolName').value.trim();
+      const division=form.querySelector('#schoolDivision').value;
+      const text=['שלום, נשמח לקבל הצעת מחיר למנוי שנתי במפ״ל.',
+        name && 'בית הספר '+name, 'מספר התלמידים '+number, division].filter(Boolean).join('\n');
+      preview.querySelector('p').textContent=text;
+      const msg=encodeURIComponent(text);
+      preview.querySelector('#schoolWa').href='https://api.whatsapp.com/send?text='+msg;
+      preview.querySelector('#schoolMail').href='mailto:?subject='+encodeURIComponent('מנוי שנתי במפ״ל')+'&body='+msg;
+      preview.hidden=false;
+      preview.querySelector('h4').focus();
+    };
   }
 
   function run(){

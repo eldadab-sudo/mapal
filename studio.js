@@ -406,7 +406,7 @@
      (!task||params.getAll('goal').length===1&&[60,80,100].includes(goal))){
    const [g,j,k,l]=value.split('-').map(Number);
    const course=g>=1&&g<=12&&subjectsFor(g)[j];
-   if(course?.topics[k]){
+   if(course?.topics?.[k]){
     function enter(){
      clearLink();
      const existing=inbox.find(a=>a.grade===g&&a.subject===j&&a.topic===k&&(a.assignedLevel||a.level)===l&&a.goal===goal);

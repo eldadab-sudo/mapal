@@ -13,6 +13,23 @@ with sync_playwright() as p:
         page.click("#schoolInquiry")
         assert page.is_visible('.schoolSubPanel')
         assert page.locator('#pupils,.schoolRates').count()==0
-        assert page.locator('.schoolSubPanel input,.schoolSubPanel select').count() >= 6
+        assert page.locator('.schoolSubPanel input,.schoolSubPanel select').count() == 3
+        count=page.locator('#schoolStudents')
+        for value in ['', '0', '-1', '2.5','1e3']:
+            count.fill(value)
+            count.press('Enter')
+            assert count.get_attribute('aria-invalid')=='true'
+            assert page.locator('#schoolStudents:focus').count()
+            assert not page.locator('#schoolPreview a[href]').count()
+        count.fill('300')
+        count.press('Enter')
+        assert page.locator('#schoolPreview h4:focus').count()
+        assert '300' in page.inner_text('#schoolPreview p:first-of-type')
+        assert page.locator('#schoolPreview a[href]').count()==2
+        page.fill('#schoolName','בדיקה & <בית>')
+        assert not page.locator('#schoolPreview a[href]').count()
+        page.click('#schoolJoin button[type=submit]')
+        assert 'בדיקה & <בית>' in page.inner_text('#schoolPreview')
+        assert '%26' in page.get_attribute('#schoolMail','href')
         assert page.evaluate('document.body.scrollWidth')==width
         print(width,'OK')
