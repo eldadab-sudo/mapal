@@ -371,8 +371,9 @@
   $('erase').hidden=true;
   $('endGuest').onclick=()=>location.replace(location.pathname+'#home');
   $('register').querySelector('p').textContent='במצב אורח אפשר לבחור כיתה ורמת התחלה ללמידה הנוכחית בלבד.';
-  $('register').querySelectorAll('p')[1].textContent='לשמירת פרופיל קבוע יש לסיים את מצב האורח.';
-  $('register').querySelectorAll('p')[2].hidden=true;
+  $('temporaryHelp').textContent='הבחירה וההתקדמות יימחקו ברענון הדף או בסיום מצב האורח.';
+  $('regSubmit').setAttribute('aria-describedby','temporaryHelp');
+  $('saveHelp').hidden=true;
   $('regSubmit').textContent='בחירה זמנית';
  }
  $('erase').onclick=()=>{
@@ -476,6 +477,7 @@
  profileContinue.hidden=!registered;
  function invalidateChoice(){
   profileContinue.hidden=true;
+  $('temporaryStudy').setAttribute('aria-describedby','temporaryHelp');
   $('regStatus').textContent=guestMode?'לחצו על ״בחירה זמנית״ כדי להשתמש בבחירה החדשה.':'הבחירה החדשה עדיין לא נשמרה.';
  }
  $('profile').addEventListener('change',invalidateChoice);
@@ -493,13 +495,17 @@
   }catch{
    profileContinue.hidden=true;
    $('regStatus').textContent='השמירה חסומה. לחצו על ״להתחיל בלי לשמור״ כדי ללמוד בכיתה וברמה שבחרתם עד לרענון הדף.';
+   temporaryStudy.setAttribute('aria-describedby','regStatus temporaryHelp');
+   temporaryStudy.focus();
    return;
   }
+  temporaryStudy.setAttribute('aria-describedby','temporaryHelp');
   profileContinue.hidden=false;
   registered=true;Object.assign(profile,data);grade=data.grade;level=data.level;subject=null;delete last.grade;
   $('back').click();
   $('regStatus').textContent=guestMode?'הבחירה זמנית עד לרענון או לסיום.':'הפרופיל נשמר. אפשר לעבור ללמידה.';
   $('regSubmit').textContent=guestMode?'בחירה זמנית':'עדכון הפרופיל';
+  profileContinue.focus();
  };
  setupTeacher();
  $('year').prepend(new Option('בחירת כיתה','0'));

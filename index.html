@@ -797,14 +797,14 @@ section,.panel,#schoolPanel,#exam,#topicBox,.stageWrap{scroll-margin-top:10px!im
 <section id="register" aria-labelledby="regTitle">
 <h2 id="regTitle">הרשמה</h2>
 <div class="pageAvatar"><div class="avatarPose pose-guide" role="img" aria-label="מפ״ל מצביע ומכוון להרשמה"></div><p>בחרו כיתה ורמה כדי להתחיל ללמוד בחינם.</p></div>
-<p>במכשיר משותף כדאי לבחור ״להתחיל בלי לשמור״. ההתקדמות תימחק ברענון הדף או בסיום מצב האורח.</p>
-<p>אם תשמרו כאן, כל מי שמשתמש בדפדפן הזה יוכל לראות את ההתקדמות ולעדכן אותה. השמירה היא במכשיר הזה בלבד, בלי חשבון או סיסמה.</p>
+<p id="temporaryHelp">במכשיר משותף כדאי לבחור ״להתחיל בלי לשמור״. ההתקדמות תימחק ברענון הדף או בסיום מצב האורח.</p>
+<p id="saveHelp">אם תשמרו כאן, כל מי שמשתמש בדפדפן הזה יוכל לראות את ההתקדמות ולעדכן אותה. השמירה היא במכשיר הזה בלבד, בלי חשבון או סיסמה.</p>
 <form id="profile"><label for="regGrade">כיתה</label><select id="regGrade"></select>
 <label for="regLevel">רמת התחלה</label><select id="regLevel"></select>
-<button class="publicAction" id="regSubmit">שמירה בדפדפן הזה</button></form>
+<button class="publicAction" id="regSubmit" aria-describedby="saveHelp">שמירה בדפדפן הזה</button></form>
 <p id="regStatus" role="status"></p>
-<button id="temporaryStudy" class="publicAction" hidden>להתחיל בלי לשמור</button>
-<a id="profileContinue" hidden href="#start">מעבר ללמידה</a></section>
+<button id="temporaryStudy" aria-describedby="temporaryHelp" class="publicAction" hidden>להתחיל בלי לשמור</button>
+<a id="profileContinue" aria-describedby="regStatus" hidden href="#start">מעבר ללמידה</a></section>
 <section id="pricing" aria-labelledby="pricing-h">
 <h2 id="pricing-h">עלויות ומנויים</h2>
 <div class="pageAvatar"><div class="avatarPose pose-value" role="img" aria-label="מפ״ל מציג להורים את המסלולים"></div><p>להורים: בוחרים מסלול שמתאים למשפחה, ומתחילים ללמוד מיד.</p></div>
@@ -2554,7 +2554,7 @@ if(typeof renderAdaptive==="function") renderAdaptive();
 
 
 <script src="practice.js?v=7"></script>
-<script src="studio.js?v=33"></script>
+<script src="studio.js?v=34"></script>
 <script src="progress.js?v=2"></script>
 
 
