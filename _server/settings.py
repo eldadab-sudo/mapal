@@ -9,6 +9,7 @@ ALLOWED_HOSTS = ["127.0.0.1", "localhost"] if LOCAL else [os.environ["MAPAL_HOST
 ROOT_URLCONF = "portal"
 INSTALLED_APPS = ["django.contrib." + app for app in ("auth","contenttypes","sessions")] + ["axes"]
 MIDDLEWARE = [
+    "readiness.probe",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
