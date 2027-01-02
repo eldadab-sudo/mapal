@@ -125,7 +125,8 @@ class CheckoutTests(TestCase):
         charge.assert_not_called()
 
     @patch('billing.views.call')
-    def test_checkout(self,call):
+    @patch('billing.views.lookup_order')
+    def test_checkout(self,lookup,call):
         user=get_user_model().objects.create_user('adult')
         self.client.force_login(user)
         with override_settings(PAYPAL_SECRET=None):
@@ -145,16 +146,27 @@ class CheckoutTests(TestCase):
         payment={'status':'COMPLETED','id':'TEST','amount':{'currency_code':'ILS','value':'1.00'}}
         unit={'payee':{'merchant_id':'SELLER'},'payments':{'captures':[payment]}}
         call.return_value={'status':'COMPLETED','id':'ORDER','purchase_units':[unit]}
-        self.assertEqual(self.client.post(url).status_code,503)
+        capture={'action':'capture','order':'ORDER'}
+        check={'action':'lookup','order':'ORDER'}
+        self.assertEqual(self.client.post(url).status_code,400)
+        self.assertEqual(self.client.post(url,{'action':['lookup','capture']}).status_code,400)
+        self.assertEqual(call.call_count,1)
+        self.assertEqual(self.client.post(url,capture).status_code,503)
+        self.assertNotContains(self.client.post(url,capture),'value="capture"')
+        self.assertNotContains(self.client.get(url),'value="capture"')
+        self.assertEqual(call.call_count,2)
+        lookup.assert_not_called()
+        lookup.return_value=call.return_value
         payment['amount']['value']='29.00'
         unit['payee']['merchant_id']='OTHER'
-        self.assertEqual(self.client.post(url).status_code,503)
+        self.assertEqual(self.client.post(url,check).status_code,503)
         self.assertIsNone(TrialOrder.objects.get().capture)
         unit['payee']['merchant_id']='SELLER'
-        self.assertEqual(self.client.post(url).status_code,200)
+        self.assertEqual(self.client.post(url,check).status_code,200)
         self.assertEqual(TrialOrder.objects.get().capture,'TEST')
-        self.client.post(url)
-        self.assertEqual(call.call_count,4)
+        self.client.post(url,capture)
+        self.assertEqual(call.call_count,2)
+        self.assertEqual(lookup.call_count,2)
         self.assertContains(self.client.get('/'),'מנוי בדיקה פעיל')
         self.assertContains(other.get('/'),'אין מנוי בדיקה פעיל')
 
@@ -209,12 +221,12 @@ class LiveIsolation(TestCase):
         self.assertEqual(self.client.post('/checkout/',data).url,link)
         url='/confirm/?token=NEW'
         self.assertContains(self.client.get(url),'אישור חיוב')
-        self.assertEqual(self.client.post(url,{'order':'OLD'}).status_code,400)
+        self.assertEqual(self.client.post(url,{'order':'OLD','action':'capture'}).status_code,400)
         payment={'status':'COMPLETED','id':'PAY','amount':{'currency_code':'ILS','value':'29.00'}}
         unit={'payee':{'merchant_id':'SELLER'},'payments':{'captures':[payment]}}
         provider.return_value={'status':'COMPLETED','id':'NEW','purchase_units':[unit]}
         for _ in range(2):
-            self.assertContains(self.client.post(url,{'order':'NEW'}),'המנוי עודכן')
+            self.assertContains(self.client.post(url,{'order':'NEW','action':'capture'}),'המנוי עודכן')
         self.assertEqual(provider.call_count,2)
         self.assertContains(self.client.get('/'),'כניסה ללמידה')
         for path in ['/learn/','/learn/studio.js']:

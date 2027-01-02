@@ -92,8 +92,8 @@ def confirm(request, lookup_only=False):
         raise Http404
     context = {'order': order, 'live': settings.LIVE}
     if request.method=='POST' and not order.capture and not order.void_verified_at:
-        action = 'lookup' if lookup_only else request.POST.get('action', 'capture')
-        if action not in ('capture', 'lookup'):
+        action = 'lookup' if lookup_only else request.POST.get('action')
+        if action not in ('capture', 'lookup') or (not lookup_only and len(request.POST.getlist('action')) != 1):
             return HttpResponse(status=400)
         if settings.LIVE and request.POST.get('order') != order.order:
             return HttpResponse('יש לאשר את ההזמנה המוצגת',status=400)
@@ -101,9 +101,16 @@ def confirm(request, lookup_only=False):
             if action == 'lookup':
                 data = lookup_order(order.order)
             else:
-                # Persist before contacting PayPal so a lost response can be reconciled.
-                TrialOrder.objects.filter(pk=order.pk, capture__isnull=True,
-                    capture_requested_at__isnull=True).update(capture_requested_at=timezone.now())
+                # Only the request that atomically records the first attempt may capture.
+                claimed = TrialOrder.objects.filter(
+                    pk=order.pk, capture__isnull=True, capture_requested_at__isnull=True,
+                    void_verified_at__isnull=True, refund_verified_at__isnull=True,
+                    paid_at__isnull=True,
+                ).update(capture_requested_at=timezone.now())
+                if not claimed:
+                    order.refresh_from_db()
+                    context['uncertain'] = True
+                    return render(request, 'confirm.html', context)
                 data=call('/'+order.order+'/capture',{},'capture-'+order.order)
             unit,=data['purchase_units']
             if action == 'lookup' and data['status'] == 'VOIDED':

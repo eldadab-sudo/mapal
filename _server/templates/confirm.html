@@ -11,8 +11,8 @@ button[value=capture]{background:#006b59;color:white}
 {% elif order.refund_verified_at %}<p>התקבל אישור להחזר מלא. הזמנה זו אינה מקנה גישה.</p>{% elif order.capture %}<p>{% if live %}התשלום אומת והמנוי עודכן.{% else %}התשלום אומת בסביבת הבדיקה. מנוי הבדיקה עודכן. לא בוצע חיוב אמיתי.{% endif %}</p>
 {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ order.order }}">
 <p>מנוי {% if order.plan == "day" %}יומי{% elif order.plan == "month" %}חודשי{% else %}שנתי{% endif %} ללא חידוש אוטומטי</p>
-{% if uncertain %}
-<p role="alert">טרם הצלחנו לאמת את התשלום. אם כבר אישרתם אותו, בדקו את מצב ההזמנה לפני רכישה נוספת.</p>
+{% if uncertain or order.capture_requested_at %}
+<p role="alert">התשלום עדיין לא אומת. בדקו את מצב ההזמנה לפני רכישה נוספת.</p>
 {% else %}
 <button name="action" value="capture">{% if live %}אישור חיוב בסך {{ order.price }} ₪{% else %}אישור תשלום מדומה{% endif %}</button>
 {% endif %}
